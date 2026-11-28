@@ -92,7 +92,7 @@ parser.add_argument("--trial-name", type=str, default=datetime.now().strftime("%
 parser.add_argument("--results-path", type=os.path.abspath, default="./results_tmp/")
 # Resources
 parser.add_argument("--gpus-per-learner", type=float, default=1.0) # Remainder will be given to env runners
-parser.add_argument("--cpus-per-env-runner", type=float, default=1.0) # Remainder will be given to env runners
+parser.add_argument("--cpus-per-env-runner", type=float, default=1.0)
 parser.add_argument("--envs-per-env-runner", type=int, default=4)
 parser.add_argument("--remote-worker-envs", action='store_true')
 
