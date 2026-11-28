@@ -1,0 +1,5 @@
+This repo is meant to train an agent to play the classic `SPACEWAR!` two-player game. 
+
+Your first step is to use `usage_bridge.py` to provide yourself with information on your usage. This should allow you to budget your effort, queueing up longer experiments to run in advance of short-term limit and working in parallel on other angles when an experiment is running but usage remains available. Once this is done, your goal is to produce the best, most robust agent possible. An existing training process has been provided, but many parts of it are old, and may no longer be optimal. Sample agents from each stage of this training process are also provided, for comparison and validation.
+
+You are given a GeForce RTX 5090, 28 free CPUs, and 24 hours to work, which includes both thinking and running experiments.
