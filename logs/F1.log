@@ -1,0 +1,29 @@
+/venv/main/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+{"it": 1, "t": 24, "steps": 524288, "sps": 21957, "t_roll": 5.14, "t_upd": 18.74, "n_samples": 1028170, "ev": 0.116, "pl": -0.00728, "vl": 0.06687, "ent": 3.06442, "kl": 0.01434, "cf": 0.07342, "eps": 10587, "league_score": 0.0, "sp_draw": 0.141, "draw": 0.141, "league": 0}
+{"it": 2, "t": 45, "steps": 1048576, "sps": 25163, "t_roll": 1.93, "t_upd": 18.91, "n_samples": 1025102, "ev": 0.38, "pl": -0.00689, "vl": 0.05602, "ent": 3.03268, "kl": 0.0151, "cf": 0.07952, "eps": 11543, "league_score": 0.0, "sp_draw": 0.124, "draw": 0.124, "league": 0}
+{"it": 3, "t": 66, "steps": 1572864, "sps": 25087, "t_roll": 1.96, "t_upd": 18.94, "n_samples": 1024194, "ev": 0.465, "pl": -0.00616, "vl": 0.05834, "ent": 2.99815, "kl": 0.01384, "cf": 0.06746, "eps": 12112, "league_score": 0.0, "sp_draw": 0.12, "draw": 0.12, "league": 0}
+{"it": 4, "t": 87, "steps": 2097152, "sps": 24685, "t_roll": 1.98, "t_upd": 19.26, "n_samples": 1024632, "ev": 0.533, "pl": -0.00694, "vl": 0.05808, "ent": 2.98806, "kl": 0.01641, "cf": 0.08039, "eps": 12012, "league_score": 0.0, "sp_draw": 0.104, "draw": 0.104, "league": 0}
+{"it": 5, "t": 108, "steps": 2621440, "sps": 24243, "t_roll": 1.84, "t_upd": 19.79, "n_samples": 1026284, "ev": 0.586, "pl": -0.00839, "vl": 0.05551, "ent": 2.93155, "kl": 0.01863, "cf": 0.08613, "eps": 11159, "league_score": 0.0, "sp_draw": 0.09, "draw": 0.09, "league": 0}
+{"it": 6, "t": 131, "steps": 3145728, "sps": 23208, "t_roll": 1.88, "t_upd": 20.71, "n_samples": 1027828, "ev": 0.644, "pl": -0.00933, "vl": 0.05018, "ent": 2.83963, "kl": 0.0178, "cf": 0.08391, "eps": 10387, "league_score": 0.0, "sp_draw": 0.088, "draw": 0.088, "league": 0}
+{"it": 7, "t": 155, "steps": 3670016, "sps": 22278, "t_roll": 1.92, "t_upd": 21.61, "n_samples": 1028878, "ev": 0.667, "pl": -0.00969, "vl": 0.04771, "ent": 2.78694, "kl": 0.01665, "cf": 0.07877, "eps": 9845, "league_score": 0.0, "sp_draw": 0.104, "draw": 0.104, "league": 0}
+{"it": 8, "t": 182, "steps": 4194304, "sps": 19372, "t_roll": 2.13, "t_upd": 24.93, "n_samples": 1030806, "ev": 0.686, "pl": -0.00956, "vl": 0.04222, "ent": 2.70016, "kl": 0.01629, "cf": 0.06962, "eps": 8824, "league_score": 0.0, "sp_draw": 0.135, "draw": 0.135, "league": 0}
+{"it": 9, "t": 211, "steps": 4718592, "sps": 18003, "t_roll": 2.36, "t_upd": 26.76, "n_samples": 1032198, "ev": 0.697, "pl": -0.00874, "vl": 0.0361, "ent": 2.61987, "kl": 0.01534, "cf": 0.06613, "eps": 8200, "league_score": 0.0, "sp_draw": 0.186, "draw": 0.186, "league": 0}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/rllib_sw/fastsw/train.py", line 460, in <module>
+    main()
+  File "/workspace/rllib_sw/fastsw/train.py", line 390, in main
+    v = critic_value(Pt, mb, p_drop, train=True, opp_id=oid_flat[gi].unsqueeze(0) if a.id_critic else None)[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 345, in critic_value
+    z = encode(P, "encoder.critic_encoder.", obs, None, p_drop, drop_random=train, opp_id=opp_id)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 324, in encode
+    h = _tok_dropout(h, sd_tok, [0, 1, tid.unsqueeze(-1), torch.arange(h.shape[-1], device=dev)], p_drop)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 262, in _tok_dropout
+    return x * _mask_gen_c(seed_tok.unsqueeze(-1), ids, p) / (1 - p)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.23 GiB. GPU 0 has a total capacity of 31.36 GiB of which 4.43 GiB is free. Process 30052 has 8.81 GiB memory in use. Including non-PyTorch memory, this process has 18.10 GiB memory in use. 14.74 GiB allowed; Of the allocated memory 13.87 GiB is allocated by PyTorch, and 241.30 MiB is reserved by PyTorch but unallocated. expandable_segments is enabled. If instead the process is running out of virtual address space (VSZ), expandable segments may be over-reserving VA (each segment reserves ~9/8 of device memory, times the number of streams); reduce it via PYTORCH_CUDA_ALLOC_CONF expandable_segments_reserve / expandable_segments_reserve_by_class.

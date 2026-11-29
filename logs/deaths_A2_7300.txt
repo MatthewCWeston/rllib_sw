@@ -1,0 +1,20 @@
+W1129 18:23:24.270000 70120 site-packages/torch/utils/cpp_extension.py:183] [0/0] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+W1129 18:23:24.327000 70118 site-packages/torch/utils/cpp_extension.py:183] [0/0] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+W1129 18:23:24.387000 70119 site-packages/torch/utils/cpp_extension.py:183] [0/0] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+W1129 18:23:24.422000 70121 site-packages/torch/utils/cpp_extension.py:183] [0/0] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+W1129 18:23:24.489000 70122 site-packages/torch/utils/cpp_extension.py:183] [0/0] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+W1129 18:23:24.568000 70123 site-packages/torch/utils/cpp_extension.py:183] [0/0] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+ORIGINAL ENV it07300.pt vs pfsp (rop 0.0): W-D-L 1276-29-615 score 0.672 mean len 187
+  A deaths: hyperfail=358 star=116 missile=149
+  B deaths: hyperfail=634 star=171 missile=479
+  mean jumps A 1.32 B 1.65 | mean shots A 18.3 B 16.7
+  A made 0 jumps:  169 games, A score 0.825
+  A made 1 jumps: 1135 games, A score 0.688
+  A made 2 jumps:  465 games, A score 0.612
+  A made 3 jumps:  134 games, A score 0.567
+  jumps(A)-jumps(B)=-2:  133 games, A score 0.902
+  jumps(A)-jumps(B)=-1:  374 games, A score 0.809
+  jumps(A)-jumps(B)=+0: 1145 games, A score 0.593
+  jumps(A)-jumps(B)=+1:  204 games, A score 0.642
+  A's hyperfail deaths by jump number: [186, 124, 43, 4, 1]
+  B's hyperfail deaths by jump number: [223, 212, 121, 54, 19]

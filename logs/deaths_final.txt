@@ -1,0 +1,15 @@
+ORIGINAL ENV final_agent.pt vs pfsp (rop 0.0): W-D-L 2409-56-1375 score 0.635 mean len 192
+  A deaths: hyperfail=754 star=331 missile=309
+  B deaths: hyperfail=1180 star=326 missile=922
+  mean jumps A 1.32 B 1.59 | mean shots A 20.8 B 16.6
+  A made 0 jumps:  359 games, A score 0.830
+  A made 1 jumps: 2288 games, A score 0.617
+  A made 2 jumps:  873 games, A score 0.632
+  A made 3 jumps:  260 games, A score 0.579
+  A made 4 jumps:   48 games, A score 0.427
+  jumps(A)-jumps(B)=-2:  218 games, A score 0.890
+  jumps(A)-jumps(B)=-1:  701 games, A score 0.802
+  jumps(A)-jumps(B)=+0: 2503 games, A score 0.567
+  jumps(A)-jumps(B)=+1:  321 games, A score 0.564
+  A's hyperfail deaths by jump number: [427, 216, 84, 21, 6]
+  B's hyperfail deaths by jump number: [392, 383, 277, 93, 29]

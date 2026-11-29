@@ -1,0 +1,72 @@
+18:25 endgame: waiting for training to finish
+21:00 training finished; stopping trackers
+candidates: runs/A2/it07800.pt runs/A2/it07900.pt runs/A2/it08100.pt runs/A2/it08000.pt runs/A2/it08300.pt runs/A2/it07500.pt runs/A2/it08400.pt runs/A2/final.pt
+runs/A2/it07800.pt mean 0.689 min 0.500 basic-min 0.945 ok=True
+runs/A2/it07900.pt mean 0.683 min 0.494 basic-min 0.917 ok=True
+runs/A2/it08100.pt mean 0.679 min 0.417 basic-min 0.928 ok=True
+runs/A2/it08000.pt mean 0.676 min 0.497 basic-min 0.923 ok=True
+runs/A2/it08300.pt mean 0.673 min 0.492 basic-min 0.938 ok=True
+runs/A2/it07500.pt mean 0.673 min 0.396 basic-min 0.934 ok=True
+runs/A2/it08400.pt mean 0.683 min 0.501 basic-min 0.950 ok=True
+runs/A2/final.pt mean 0.680 min 0.483 basic-min 0.918 ok=True
+21:07 FINAL = runs/A2/it07800.pt
+launched probe P_final vs runs/final_agent.pt
+launched probe P_pfsp vs checkpoints_release/pfsp
+=== final eval of runs/final_agent.pt  Sun Nov 29 21:07:17 UTC 2026
+[orig env, rop=0] ORIGINAL ENV: final_agent.pt vs pfsp: W-D-L 2447-62-1331 score 0.645 +- 0.008 (n=3840)
+[orig env, rop=1] ORIGINAL ENV: final_agent.pt vs pfsp: W-D-L 2615-292-933 score 0.719 +- 0.007 (n=3840)
+[orig env, rop=0] ORIGINAL ENV: final_agent.pt vs 1111: W-D-L 3750-0-90 score 0.977 +- 0.002 (n=3840)
+[orig env, rop=1] ORIGINAL ENV: final_agent.pt vs 1111: W-D-L 3601-40-199 score 0.943 +- 0.004 (n=3840)
+[orig env, rop=0] ORIGINAL ENV: final_agent.pt vs 1110: W-D-L 3784-1-55 score 0.986 +- 0.002 (n=3840)
+[orig env, rop=1] ORIGINAL ENV: final_agent.pt vs 1110: W-D-L 3622-30-188 score 0.947 +- 0.004 (n=3840)
+=== cpu part done Sun Nov 29 21:12:39 UTC 2026
+21:19 probes finished
+=== final eval of runs/final_agent.pt  Sun Nov 29 21:19:55 UTC 2026
+[gpu env, sampled] agent                          pfsp@0       1111@0       1110@0       pfsp@1       1111@1       1110@1   mean    min
+[gpu env, sampled] final_agent               0.653(0.02)  0.976(0.00)  0.990(0.00)  0.716(0.07)  0.945(0.02)  0.951(0.01)   0.872  0.653
+[gpu env, greedy both] vs pfsp: W-D-L 2579-68-1449 score 0.638
+[gpu env, greedy both] vs 1111: W-D-L 4015-1-80 score 0.980
+[gpu env, greedy both] vs 1110: W-D-L 4039-0-57 score 0.986
+[RR rop=0] round robin: 7 agents, 2048 games/pair, start=fixed, 63s
+[RR rop=0]   final_agent                  BT-Elo   210.6
+[RR rop=0]   X4_it05400                   BT-Elo   174.0
+[RR rop=0]   A2_it05000                   BT-Elo   147.5
+[RR rop=0]   it02200                      BT-Elo    42.2
+[RR rop=0]   pfsp                         BT-Elo   -25.2
+[RR rop=0]   1111                         BT-Elo  -237.2
+[RR rop=0]   1110                         BT-Elo  -311.8
+[RR rop=0] pairwise score (row vs col, W-D-L):
+[RR rop=0]   final_agent          -       0.43(878-20-1150) 0.66(1311-82-655) 0.83(1677-58-313) 0.65(1316-33-699) 0.98(2003-2-43) 0.99(2026-0-22)
+[RR rop=0]   X4_it05400     0.57(1150-20-878)       -       0.56(1140-24-884) 0.61(1251-8-789) 0.71(1449-27-572) 0.88(1808-4-236) 0.94(1924-13-111)
+[RR rop=0]   A2_it05000     0.34(655-82-1311) 0.44(884-24-1140)       -       0.81(1637-62-349) 0.59(1183-41-824) 0.97(1995-2-51) 0.93(1905-0-143)
+[RR rop=0]   it02200        0.17(313-58-1677) 0.39(789-8-1251) 0.19(349-62-1637)       -       0.53(1069-35-944) 0.99(2030-0-18) 1.00(2046-0-2)
+[RR rop=0]   pfsp           0.35(699-33-1316) 0.29(572-27-1449) 0.41(824-41-1183) 0.47(944-35-1069)       -       0.66(1350-6-692) 0.55(1131-4-913)
+[RR rop=0]   1111           0.02(43-2-2003) 0.12(236-4-1808) 0.03(51-2-1995) 0.01(18-0-2030) 0.34(692-6-1350)       -       0.74(1521-6-521)
+[RR rop=0]   1110           0.01(22-0-2026) 0.06(111-13-1924) 0.07(143-0-1905) 0.00(2-0-2046) 0.45(913-4-1131) 0.26(521-6-1521)       -      
+[RR rop=1] round robin: 7 agents, 2048 games/pair, start=random orbits, 46s
+[RR rop=1]   final_agent                  BT-Elo   190.3
+[RR rop=1]   X4_it05400                   BT-Elo   183.8
+[RR rop=1]   A2_it05000                   BT-Elo   137.5
+[RR rop=1]   it02200                      BT-Elo    65.0
+[RR rop=1]   pfsp                         BT-Elo    -0.9
+[RR rop=1]   1111                         BT-Elo  -255.8
+[RR rop=1]   1110                         BT-Elo  -320.0
+[RR rop=1] pairwise score (row vs col, W-D-L):
+[RR rop=1]   final_agent          -       0.46(813-245-990) 0.60(1117-239-692) 0.70(1337-197-514) 0.73(1421-146-481) 0.95(1928-22-98) 0.95(1938-10-100)
+[RR rop=1]   X4_it05400     0.54(990-245-813)       -       0.61(1158-178-712) 0.69(1331-154-563) 0.69(1346-143-559) 0.88(1768-56-224) 0.93(1897-17-134)
+[RR rop=1]   A2_it05000     0.40(692-239-1117) 0.39(712-178-1158)       -       0.70(1307-253-488) 0.66(1231-235-582) 0.92(1880-20-148) 0.92(1882-7-159)
+[RR rop=1]   it02200        0.30(514-197-1337) 0.31(563-154-1331) 0.30(488-253-1307)       -       0.60(1030-384-634) 0.95(1947-15-86) 0.96(1951-14-83)
+[RR rop=1]   pfsp           0.27(481-146-1421) 0.31(559-143-1346) 0.34(582-235-1231) 0.40(634-384-1030)       -       0.79(1576-67-405) 0.79(1592-50-406)
+[RR rop=1]   1111           0.05(98-22-1928) 0.12(224-56-1768) 0.08(148-20-1880) 0.05(86-15-1947) 0.21(405-67-1576)       -       0.64(1277-70-701)
+[RR rop=1]   1110           0.05(100-10-1938) 0.07(134-17-1897) 0.08(159-7-1882) 0.04(83-14-1951) 0.21(406-50-1592) 0.36(701-70-1277)       -      
+exported runs/final_agent.pt -> /workspace/rllib_sw/exported/final_agent: logits max|diff| seeded-dropout 5.82e-05, no-dropout 5.72e-05
+[exported RLlib ckpt, orig env] ORIGINAL ENV: final_agent vs pfsp: W-D-L 1231-28-661 score 0.648 +- 0.011 (n=1920)
+=== done Sun Nov 29 21:24:35 UTC 2026
+21:24 repo-tool check (agent_comparison/BradleyTerry_rllib.py)
+│ Checkpoint   │   Rating │
+│ final_agent  │    4.641 │
+│ release_1110 │    0.274 │
+│ release_1111 │    0.796 │
+│ release_pfsp │    0.989 │
+DIFFERENCE: 4.582756732247822
+21:39 endgame done

@@ -1,0 +1,24 @@
+/venv/main/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+{"it": 1, "t": 8, "steps": 131072, "sps": 17183, "t_roll": 3.88, "t_upd": 3.74, "n_samples": 130883, "ev": 0.768, "pl": 0.0, "vl": 0.00995, "ent": 0.21898, "kl": 0.0, "cf": 0.0, "eps": 219, "league_score": 0.473, "sp_draw": 0.0, "draw": 0.205, "league": 1}
+{"it": 2, "t": 12, "steps": 262144, "sps": 33742, "t_roll": 0.74, "t_upd": 3.14, "n_samples": 130580, "ev": 0.856, "pl": 1e-05, "vl": 0.00804, "ent": 0.16269, "kl": 0.0, "cf": 0.0, "eps": 469, "league_score": 0.503, "sp_draw": 0.0, "draw": 0.179, "league": 1}
+[W1129 06:54:41.632860579 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 9437184, total: 33670758400).
+[W1129 06:54:41.651612167 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 15728640, total: 33670758400).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/rllib_sw/fastsw/train.py", line 460, in <module>
+    main()
+  File "/workspace/rllib_sw/fastsw/train.py", line 352, in main
+    values[j] = critic_value(P, {k: v[j].unsqueeze(0) for k, v in flat.items()},
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 430, in critic_value
+    z = encode(P, "encoder.critic_encoder.", obs, None, p_drop, drop_random=train, opp_id=opp_id)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 394, in encode
+    a = _pair_attention(qkv_v, b_of, tid, n_s, sd, p_drop, G, B, M, Mv, NP, H, dh)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 312, in _pair_attention
+    scores = (q[qi] * k[kj]).sum(-1) / math.sqrt(dh)  # (NP, H)
+              ~~~~~~^~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.12 GiB. GPU 0 has a total capacity of 31.36 GiB of which 1.56 GiB is free. Process 189194 has 9.89 GiB memory in use. Process 191011 has 9.88 GiB memory in use. Including non-PyTorch memory, this process has 10.01 GiB memory in use. 14.74 GiB allowed; Of the allocated memory 7.57 GiB is allocated by PyTorch, and 278.74 MiB is reserved by PyTorch but unallocated. expandable_segments is enabled. If instead the process is running out of virtual address space (VSZ), expandable segments may be over-reserving VA (each segment reserves ~9/8 of device memory, times the number of streams); reduce it via PYTORCH_CUDA_ALLOC_CONF expandable_segments_reserve / expandable_segments_reserve_by_class.

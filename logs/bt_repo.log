@@ -1,0 +1,7 @@
+=== Sun Nov 29 21:24:35 UTC 2026 BradleyTerry_rllib, 1200 episodes: /workspace/rllib_sw/exported/final_agent vs release agents
+│ Checkpoint   │   Rating │
+│ final_agent  │    4.641 │
+│ release_1110 │    0.274 │
+│ release_1111 │    0.796 │
+│ release_pfsp │    0.989 │
+DIFFERENCE: 4.582756732247822

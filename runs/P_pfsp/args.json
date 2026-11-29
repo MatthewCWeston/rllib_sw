@@ -1,0 +1,61 @@
+{
+ "name": "P_pfsp",
+ "out": "runs",
+ "init": "checkpoints_release/pfsp",
+ "resume": null,
+ "league_init": [
+  "checkpoints_release/pfsp"
+ ],
+ "eval_agents": [
+  "checkpoints_release/pfsp"
+ ],
+ "n_envs": 4096,
+ "T": 32,
+ "blocks": 32,
+ "switch_every": 28,
+ "p_self": 0.0,
+ "p_exploit": 0.0,
+ "exploit_prefix": [
+  "ext:X"
+ ],
+ "p_basic": 0.0,
+ "basic_prefix": [
+  "checkpoints_release/",
+  "ext:1110"
+ ],
+ "id_critic": true,
+ "n_ids": 200,
+ "bias_logits": "",
+ "draw_reward": -0.5,
+ "step_cost": 0.001,
+ "pfsp_floor": 0.02,
+ "pfsp_uniform": 0.0,
+ "random_orbit_prob": 0.75,
+ "lr": 0.0001,
+ "epochs": 8,
+ "minibatch": 16384,
+ "clip": 0.3,
+ "gamma": 0.999,
+ "lam": 0.8,
+ "ent": 0.0,
+ "vf_coef": 1.0,
+ "max_grad_norm": 10.0,
+ "dropout": null,
+ "snapshot_every": 1000000,
+ "eval_every": 25,
+ "eval_games": 1024,
+ "iters": 150,
+ "hours": 3.0,
+ "seed": 7,
+ "no_init_in_league": true,
+ "league_dir": null,
+ "follow": null,
+ "follow_every": 10,
+ "reset_every": 0,
+ "reset_from": "follow",
+ "publish_dir": null,
+ "publish_every": 50,
+ "mem_frac": 0.3,
+ "vf_warmup": 10,
+ "target_kl": 0.0
+}

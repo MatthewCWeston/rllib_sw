@@ -1,0 +1,38 @@
+/venv/main/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+league += ext:A_lr5e-5_it00020
+league += ext:A_lr5e-5_it00040
+league += ext:A_lr5e-5_it00060
+league += ext:A_lr5e-5_it00080
+league += ext:A_lr5e-5_it00100
+league += ext:B_lr1.5e-4_it00020
+league += ext:B_lr1.5e-4_it00040
+league += ext:B_lr1.5e-4_it00060
+league += ext:B_lr1.5e-4_it00080
+league += ext:B_lr1.5e-4_it00100
+[W1128 23:57:38.536875157 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 1048576, total: 33670758400).
+[W1128 23:57:40.409686768 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 15728640, total: 33670758400).
+[W1128 23:57:40.463729684 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 13631488, total: 33670758400).
+[W1128 23:57:40.499826571 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 13631488, total: 33670758400).
+[W1128 23:57:42.652942229 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 11534336, total: 33670758400).
+[W1128 23:57:42.712747640 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 13631488, total: 33670758400).
+[W1128 23:57:42.768271559 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 13631488, total: 33670758400).
+[W1128 23:57:42.773770588 CUDACachingAllocator.cpp:623] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 13631488, total: 33670758400).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/rllib_sw/fastsw/train.py", line 408, in <module>
+    main()
+  File "/workspace/rllib_sw/fastsw/train.py", line 261, in main
+    lg1 = actor_logits(P1, o1, torch.cat([ss, ss], 0), p_drop)  # (2B, nb, 9)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 341, in actor_logits
+    return head(P, "pi.", encode(P, "encoder.actor_encoder.", obs, seeds, p_drop, id_shift=id_shift))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 324, in encode
+    h = _tok_dropout(h, sd_tok, [0, 1, tid.unsqueeze(-1), torch.arange(h.shape[-1], device=dev)], p_drop)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllib_sw/fastsw/model.py", line 262, in _tok_dropout
+    return x * _mask_gen_c(seed_tok.unsqueeze(-1), ids, p) / (1 - p)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 168.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 153.00 MiB is free. Process 22205 has 12.51 GiB memory in use. Process 22542 has 12.15 GiB memory in use. Including non-PyTorch memory, this process has 6.53 GiB memory in use. 9.41 GiB allowed; Of the allocated memory 2.52 GiB is allocated by PyTorch, and 90.45 MiB is reserved by PyTorch but unallocated. expandable_segments is enabled. If instead the process is running out of virtual address space (VSZ), expandable segments may be over-reserving VA (each segment reserves ~9/8 of device memory, times the number of streams); reduce it via PYTORCH_CUDA_ALLOC_CONF expandable_segments_reserve / expandable_segments_reserve_by_class.
