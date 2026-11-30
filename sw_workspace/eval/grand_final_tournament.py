@@ -35,6 +35,8 @@ def main():
         ("rt_classic_exp", EXP_DIR / "rt_vs_league_classic" / "best_exploiter.pkl"),
         ("rt_rand_exp", EXP_DIR / "rt_vs_league_rand" / "best_exploiter.pkl"),
         ("rt_hard_exp", EXP_DIR / "rt_vs_hardened_final" / "best_exploiter.pkl"),
+        ("rt_apex_5050", EXP_DIR / "rt_vs_apex_5050" / "best_exploiter.pkl"),
+        ("rt_apex_classic", EXP_DIR / "rt_vs_apex_classic" / "best_exploiter.pkl"),
         ("ab3_p1_champ", EXP_DIR / "ab3_entity_v2_joint24" / "best.pkl"),
         ("ab1_orig_fixed", EXP_DIR / "ab1_orig_fixed_ppo" / "best.pkl"),
     ]

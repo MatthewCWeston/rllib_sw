@@ -90,3 +90,80 @@ class SpaceWarChampionPlayer:
                     acts.append(int(rng.choice(n, p=e / np.sum(e))))
                 p += n
             return acts
+
+
+class SpaceWarOnnxPlayer:
+    """Zero-PyTorch, ultra-fast (~0.68 ms/step on 1 CPU thread) ONNXRuntime drop-in player for SW_1v1_env."""
+    def __init__(self, onnx_path: str, greedy: bool = False, num_threads: int = 1):
+        import onnxruntime as ort
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = num_threads
+        opts.inter_op_num_threads = num_threads
+        self.sess = ort.InferenceSession(onnx_path, opts, providers=["CPUExecutionProvider"])
+        self.greedy = greedy
+
+    def reset(self):
+        pass
+
+    def act(self, obs_dict: Dict[str, Any], rng: Optional[np.random.Generator] = None) -> List[int]:
+        mf_raw = np.asarray(obs_dict["missiles_friendly"], dtype=np.float32)
+        mh_raw = np.asarray(obs_dict["missiles_hostile"], dtype=np.float32)
+        mf_idx = np.where(mf_raw[:32] > 0.5)[0][:8]
+        mf_mask = np.zeros((1, 8), dtype=np.float32)
+        mf_obs = np.zeros((1, 8, 9), dtype=np.float32)
+        if len(mf_idx) > 0:
+            mf_mask[0, :len(mf_idx)] = 1.0
+            mf_obs[0, :len(mf_idx)] = mf_raw[32:].reshape(32, 9)[mf_idx]
+        mh_idx = np.where(mh_raw[:32] > 0.5)[0][:8]
+        mh_mask = np.zeros((1, 8), dtype=np.float32)
+        mh_obs = np.zeros((1, 8, 9), dtype=np.float32)
+        if len(mh_idx) > 0:
+            mh_mask[0, :len(mh_idx)] = 1.0
+            mh_obs[0, :len(mh_idx)] = mh_raw[32:].reshape(32, 9)[mh_idx]
+
+        logits = self.sess.run(None, {
+            "self_obs": np.asarray(obs_dict["self"], dtype=np.float32)[None, :],
+            "opp_obs": np.asarray(obs_dict["opponent"], dtype=np.float32)[None, :],
+            "mf_obs": mf_obs, "mf_mask": mf_mask,
+            "mh_obs": mh_obs, "mh_mask": mh_mask,
+        })[0][0]
+
+        if rng is None:
+            rng = np.random.default_rng()
+        if logits.shape[0] == 24:
+            if self.greedy:
+                idx = int(np.argmax(logits))
+            else:
+                e = np.exp(logits - np.max(logits))
+                idx = int(rng.choice(24, p=e / np.sum(e)))
+            return [idx // 12, (idx // 4) % 3, (idx // 2) % 2, idx % 2]
+        acts, p = [], 0
+        for n in (2, 3, 2, 2):
+            sub = logits[p:p + n]
+            if self.greedy:
+                acts.append(int(np.argmax(sub)))
+            else:
+                e = np.exp(sub - np.max(sub))
+                acts.append(int(rng.choice(n, p=e / np.sum(e))))
+            p += n
+        return acts
+
+
+class SpaceWarNashEnsemblePlayer:
+    """Samples one ONNX policy per episode according to the Grand Final Nash equilibrium weights."""
+    def __init__(self, onnx_paths: List[str], weights: List[float], greedy: bool = False):
+        self.players = [SpaceWarOnnxPlayer(p, greedy=greedy) for p in onnx_paths]
+        w = np.asarray(weights, dtype=np.float64)
+        self.probs = w / np.sum(w)
+        self.active = self.players[0]
+
+    def reset(self, rng: Optional[np.random.Generator] = None):
+        if rng is None:
+            rng = np.random.default_rng()
+        idx = int(rng.choice(len(self.players), p=self.probs))
+        self.active = self.players[idx]
+        self.active.reset()
+
+    def act(self, obs_dict: Dict[str, Any], rng: Optional[np.random.Generator] = None) -> List[int]:
+        return self.active.act(obs_dict, rng=rng)
+

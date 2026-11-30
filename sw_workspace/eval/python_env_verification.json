@@ -1,0 +1,240 @@
+{
+  "champion_source": "/content/sw_workspace/experiments/league_v3_apex/main_0_latest.pkl",
+  "onnx_path": "/content/sw_workspace/final_agent/actor.onnx",
+  "env_file": "/content/rllib_sw/environments/SW_1v1_env.py",
+  "games_per_matchup": 1000,
+  "total_games": 10000,
+  "total_elapsed_sec": 295.3,
+  "bridge_parity": {
+    "steps_tested": 200,
+    "exact_greedy_action_matches": 200
+  },
+  "matchups": {
+    "champ_vs_pfsp_classic": {
+      "games": 1000,
+      "wins": 909,
+      "draws": 5,
+      "losses": 86,
+      "win_rate": 0.909,
+      "draw_rate": 0.005,
+      "loss_rate": 0.086,
+      "score": 0.9115,
+      "ci95": [
+        0.8923,
+        0.9276
+      ],
+      "mean_len": 172.0,
+      "elapsed_sec": 43.5
+    },
+    "champ_vs_pfsp_classic_greedy": {
+      "games": 1000,
+      "wins": 907,
+      "draws": 8,
+      "losses": 85,
+      "win_rate": 0.907,
+      "draw_rate": 0.008,
+      "loss_rate": 0.085,
+      "score": 0.911,
+      "ci95": [
+        0.8917,
+        0.9271
+      ],
+      "mean_len": 172.7,
+      "elapsed_sec": 41.5
+    },
+    "champ_vs_pfsp_random": {
+      "games": 1000,
+      "wins": 648,
+      "draws": 125,
+      "losses": 227,
+      "win_rate": 0.648,
+      "draw_rate": 0.125,
+      "loss_rate": 0.227,
+      "score": 0.7105,
+      "ci95": [
+        0.6816,
+        0.7378
+      ],
+      "mean_len": 118.2,
+      "elapsed_sec": 32.4
+    },
+    "champ_vs_pfsp_random_greedy": {
+      "games": 1000,
+      "wins": 670,
+      "draws": 135,
+      "losses": 195,
+      "win_rate": 0.67,
+      "draw_rate": 0.135,
+      "loss_rate": 0.195,
+      "score": 0.7375,
+      "ci95": [
+        0.7094,
+        0.7638
+      ],
+      "mean_len": 114.1,
+      "elapsed_sec": 28.4
+    },
+    "champ_greedy_vs_pfsp_classic": {
+      "games": 1000,
+      "wins": 909,
+      "draws": 2,
+      "losses": 89,
+      "win_rate": 0.909,
+      "draw_rate": 0.002,
+      "loss_rate": 0.089,
+      "score": 0.91,
+      "ci95": [
+        0.8907,
+        0.9262
+      ],
+      "mean_len": 164.4,
+      "elapsed_sec": 40.4
+    },
+    "champ_greedy_vs_pfsp_random": {
+      "games": 1000,
+      "wins": 678,
+      "draws": 137,
+      "losses": 185,
+      "win_rate": 0.678,
+      "draw_rate": 0.137,
+      "loss_rate": 0.185,
+      "score": 0.7465,
+      "ci95": [
+        0.7186,
+        0.7725
+      ],
+      "mean_len": 114.1,
+      "elapsed_sec": 27.5
+    },
+    "champ_vs_1111_classic": {
+      "games": 1000,
+      "wins": 983,
+      "draws": 2,
+      "losses": 15,
+      "win_rate": 0.983,
+      "draw_rate": 0.002,
+      "loss_rate": 0.015,
+      "score": 0.984,
+      "ci95": [
+        0.9742,
+        0.9901
+      ],
+      "mean_len": 77.6,
+      "elapsed_sec": 20.0
+    },
+    "champ_vs_1111_random": {
+      "games": 1000,
+      "wins": 907,
+      "draws": 33,
+      "losses": 60,
+      "win_rate": 0.907,
+      "draw_rate": 0.033,
+      "loss_rate": 0.06,
+      "score": 0.9235,
+      "ci95": [
+        0.9054,
+        0.9384
+      ],
+      "mean_len": 92.0,
+      "elapsed_sec": 22.3
+    },
+    "champ_vs_1110_classic": {
+      "games": 1000,
+      "wins": 994,
+      "draws": 3,
+      "losses": 3,
+      "win_rate": 0.994,
+      "draw_rate": 0.003,
+      "loss_rate": 0.003,
+      "score": 0.9955,
+      "ci95": [
+        0.989,
+        0.9982
+      ],
+      "mean_len": 62.8,
+      "elapsed_sec": 15.2
+    },
+    "champ_vs_1110_random": {
+      "games": 1000,
+      "wins": 933,
+      "draws": 19,
+      "losses": 48,
+      "win_rate": 0.933,
+      "draw_rate": 0.019,
+      "loss_rate": 0.048,
+      "score": 0.9425,
+      "ci95": [
+        0.9263,
+        0.9553
+      ],
+      "mean_len": 95.3,
+      "elapsed_sec": 22.5
+    }
+  },
+  "fortress_apex_main1_matchups": {
+    "fortress_vs_pfsp_classic": {
+      "games": 1000,
+      "wins": 902,
+      "draws": 7,
+      "losses": 91,
+      "win_rate": 0.902,
+      "draw_rate": 0.007,
+      "loss_rate": 0.091,
+      "score": 0.9055,
+      "ci95": [
+        0.8858,
+        0.9221
+      ],
+      "mean_len": 173.1,
+      "elapsed_sec": 45.6
+    },
+    "fortress_vs_pfsp_classic_greedy": {
+      "games": 1000,
+      "wins": 903,
+      "draws": 8,
+      "losses": 89,
+      "win_rate": 0.903,
+      "draw_rate": 0.008,
+      "loss_rate": 0.089,
+      "score": 0.907,
+      "ci95": [
+        0.8874,
+        0.9235
+      ],
+      "mean_len": 170.8,
+      "elapsed_sec": 44.3
+    },
+    "fortress_vs_pfsp_random": {
+      "games": 1000,
+      "wins": 634,
+      "draws": 144,
+      "losses": 222,
+      "win_rate": 0.634,
+      "draw_rate": 0.144,
+      "loss_rate": 0.222,
+      "score": 0.706,
+      "ci95": [
+        0.677,
+        0.7334
+      ],
+      "mean_len": 122.7,
+      "elapsed_sec": 31.3
+    },
+    "fortress_vs_1111_classic": {
+      "games": 1000,
+      "wins": 948,
+      "draws": 5,
+      "losses": 47,
+      "win_rate": 0.948,
+      "draw_rate": 0.005,
+      "loss_rate": 0.047,
+      "score": 0.9505,
+      "ci95": [
+        0.9352,
+        0.9623
+      ],
+      "mean_len": 100.7,
+      "elapsed_sec": 26.2
+    }
+  }
+}

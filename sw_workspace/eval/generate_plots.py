@@ -124,6 +124,7 @@ def plot_fig2_grand_final():
     axes[0].invert_yaxis()
     axes[0].set_xlabel("Round-Robin Elo (1,024 games/pair)")
     axes[0].set_title("A. Grand Final Elo Leaderboard")
+    axes[0].set_xlim(450, 1440)
     axes[0].legend(fontsize=8.5, loc="lower right")
 
     # Panel B: Combined (0.5*C + 0.5*R) Pairwise Heatmap for Top 12 + Benchmarks
@@ -163,9 +164,10 @@ def plot_fig2_grand_final():
 def plot_fig3_exploitability():
     runs = [
         ("rt_vs_release_pfsp", "vs Release pfsp (35M scratch)", "#dc2626", "-"),
-        ("rt_vs_league_5050", "vs Phase 2 League Champ (45M scratch)", "#2563eb", "-"),
         ("rt_vs_hardened_final", "vs Static Hardened (45M scratch)", "#f59e0b", "--"),
-        ("rt_vs_apex_5050", "vs Phase 3D Apex League (45M scratch)", "#10b981", "-"),
+        ("rt_vs_league_5050", "vs Phase 2 League Champ (45M scratch)", "#2563eb", "-"),
+        ("rt_vs_apex_5050", "vs Phase 3D apex_main1 (45M scratch)", "#8b5cf6", ":"),
+        ("rt_vs_apex_main0_5050", "vs #1 Champion apex_main0 (45M scratch)", "#10b981", "-"),
     ]
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8))
     for run_id, lbl, col, ls in runs:
@@ -176,13 +178,16 @@ def plot_fig3_exploitability():
         axes[0].plot(x, [r["exploit_classic"] * 100 for r in rows], "o" + ls, color=col, lw=2, label=lbl)
         axes[1].plot(x, [r["exploit_rand"] * 100 for r in rows], "s" + ls, color=col, lw=2, label=lbl)
 
-    for ax, title in [(axes[0], "A. Classic Start Exploitability (Lower = Stronger)"), (axes[1], "B. Random Orbits Exploitability (Lower = Stronger)")]:
+    for ax, title, leg_loc in [
+        (axes[0], "A. Classic Start Exploitability (Lower = Stronger)", "lower right"),
+        (axes[1], "B. Random Orbits Exploitability (Lower = Stronger)", "upper left"),
+    ]:
         ax.axhline(50.0, color="gray", ls=":", lw=1.2, label="50% (Nash parity)")
         ax.set_xlabel("Adversarial Exploiter Training Steps (Millions)")
         ax.set_ylabel("Exploiter Win Score vs Frozen Target (%)")
         ax.set_title(title)
-        ax.set_ylim(0, 102)
-        ax.legend(fontsize=8, loc="upper left")
+        ax.set_ylim(0, 105)
+        ax.legend(fontsize=7.8, loc=leg_loc, framealpha=0.92)
 
     fig.tight_layout()
     save_fig(fig, "fig3_redteam_exploitability.png")
@@ -193,11 +198,10 @@ def plot_fig4_telemetry():
     if not rows:
         print("Skipping fig4 (no telemetry.jsonl)")
         return
-    t0 = rows[0].get("elapsed_hours", 0.0)
-    hrs = [r.get("elapsed_hours", 0.0) for r in rows]
-    duty = [r["tpu"].get("duty_cycle_pct") if isinstance(r.get("tpu"), dict) and r["tpu"].get("duty_cycle_pct") is not None else 0.0 for r in rows]
-    hbm = [r["tpu"].get("hbm_used_gib") if isinstance(r.get("tpu"), dict) and r["tpu"].get("hbm_used_gib") is not None else 0.0 for r in rows]
-    ram = [r["ram"]["used_gib"] for r in rows]
+    hrs = [r["budget"]["elapsed_hours"] for r in rows if "budget" in r]
+    duty = [r["tpu"].get("duty_cycle_pct") if isinstance(r.get("tpu"), dict) and r["tpu"].get("duty_cycle_pct") is not None else 0.0 for r in rows if "budget" in r]
+    hbm = [r["tpu"].get("hbm_used_gib") if isinstance(r.get("tpu"), dict) and r["tpu"].get("hbm_used_gib") is not None else 0.0 for r in rows if "budget" in r]
+    ram = [r["system"]["ram_used_gib"] for r in rows if "budget" in r]
 
     fig, axes = plt.subplots(3, 1, figsize=(13, 6.8), sharex=True)
     axes[0].fill_between(hrs, duty, color="#2563eb", alpha=0.3)
