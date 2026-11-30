@@ -1,0 +1,1 @@
+{"run_id": "league_v3_apex", "pid": 453732, "status": "running", "timestamp": 1796061110.9179242, "elapsed_sec": 2099.3, "env_steps": 41811968, "steps_per_sec": 20088.5, "summary": "r=11/25 ent=0.49 ev=0.44 mexp=0.51 lexp=0.52 pool=16", "iter": 11, "entropy": 0.4895283321539561, "explained_var": 0.4430157423019409, "approx_kl": 0.0038648615746448437}

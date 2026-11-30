@@ -1,1 +1,1 @@
-{"run_id": "league_v2", "pid": 251623, "status": "running", "timestamp": 1796034923.402352, "elapsed_sec": 10778.6, "env_steps": 235667456, "steps_per_sec": 21901.2, "summary": "r=62/155 ent=0.71 ev=0.40 mexp=0.46 lexp=0.49 pool=42", "iter": 62, "entropy": 0.7084677696228028, "explained_var": 0.3981335639953613, "approx_kl": 0.006342223907510439}
+{"run_id": "league_v2", "pid": 251623, "status": "completed", "timestamp": 1796051112.4008672, "elapsed_sec": 26967.6, "env_steps": 589168640, "steps_per_sec": 21847.3, "summary": "best_comb=0.846"}

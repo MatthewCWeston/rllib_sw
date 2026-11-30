@@ -1,0 +1,1 @@
+{"run_id": "rt_vs_hardened_final", "pid": 445584, "status": "completed", "timestamp": 1796058955.4703846, "elapsed_sec": 951.9, "env_steps": 44957696, "steps_per_sec": 47227.1, "summary": "max_exploit=0.542"}
