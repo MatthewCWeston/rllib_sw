@@ -1,6 +1,6 @@
 # Seamless Continuation Guide (`neon_branch`)
 
-> **Snapshot Timestamp**: `2026-11-30T08:17Z` (`+10.4h` elapsed / `13.1h` remaining in 23.5h TPU v5e-1 budget)  
+> **Snapshot Timestamp**: `2026-11-30T10:37Z` (`+12.76h` elapsed / `10.74h` remaining in 23.5h TPU v5e-1 budget)  
 > **Hardware**: TPU v5e-1 (15.75 GiB HBM), 47 GiB RAM, Linux Python 3.13 (`jax 0.11.2`, `flax 0.11.2`, `optax 0.2.8`, `torch 2.14.1+cpu`, `onnxruntime 1.32.0`).  
 > **Strict Rule**: NEVER train against `checkpoints_release/{1110, 1111, pfsp}` — they are strictly held-out evaluation benchmarks. Never modify `environments/SW_1v1_env.py` rules/observations.
 
@@ -31,27 +31,41 @@
 
 **Winning Compute-Optimal Architecture**: `entity_v2` (`d_model=128`, `num_layers=2`, `num_heads=4`, `ff_dim=512`, `head_hidden=256`, `use_physics_features=True`, `action_mode="joint24"`, `use_gru=False`, **scalar antisymmetric critic**, native TPU BF16 + exact FP32 VPU short-sequence attention).
 
-### Phase 2 Status (`league_v2` — Precision AlphaStar League)
+### Phase 2 Status (`league_v2` — Precision AlphaStar League, Round 61/155, 231.9M env steps)
 - `league_v1` (stopped @r36): Diagnosed `lr=2e-4` & `ent_coef=0.0025` as too hot for converged elites (`kl=0.022`, `ent` rose `0.84 -> 1.14`).
-- `league_v2` (currently active at snapshot **Round 12/155**, `45.6M` env steps, `20.5k sps`, `3.90/15.75 GiB` HBM):
-  - Golden fine-tuning hyperparameters: `lr=8e-5 -> 1.2e-5`, `clip_param=0.15`, `ent_coef=0.0010 -> 0.00015`, `exp_lr=1.5e-4`, `exp_ent_coef=0.0015`, `random_orbit_prob=0.50`, `asym_res_prob=0.15`.
-  - Round-10 eval: `kl=0.0080`, `ent=(0.85, 0.89)`, internal League BT `(1.17, 1.08)`, `main_0` hit **88.1% Classic / 89.6% Classic-Greedy / 69.3% Random / 86.3% sniper**, `main_1` reached `68.5% C / 68.8% R` (`nash=0.36`), exploiters active (`mexp=0.52-0.54`, `lexp=0.52`).
-  - Exported & verified Round-10 snapshot in `sw_workspace/checkpoints_export/league_v2_r10/` (`actor.pt`, `actor.onnx`; JAX FP32 vs PyTorch vs ONNX max logit err `7.03e-6`).
+- `league_v2` trajectory (`lr=8e-5 -> 1.2e-5`, `clip=0.15`, `ent_coef=0.0010 -> 0.00015`, `exp_lr=1.5e-4`, `exp_ent_coef=0.0015`, `random_orbit_prob=0.50`, `21.9k sps`, `3.90/15.75 GiB` HBM):
+  | Round | Steps | `ent (m0,m1)` | `kl` | `BT (m0,m1)` | `main_0` vs `pfsp` (C / R / C-G / Sniper) | `main_1` vs `pfsp` (C / R / C-G / Sniper) |
+  |---:|---:|---:|---:|---:|---|---|
+  | 10 | 38.0M | 0.86, 0.90 | 0.0078 | 1.17, 1.08 | 88.1% / 69.3% / **89.6%** / 86.3% | 68.5% / 68.8% / 68.4% / 83.0% |
+  | 20 | 76.0M | 0.85, 0.83 | 0.0078 | **1.20**, 1.00 | 84.0% / 69.7% / 89.3% / 81.0% | 67.6% / 67.6% / **79.3%** / 86.3% |
+  | 30 | 114.0M | 0.77, 0.79 | 0.0075 | 1.10, 0.98 | 88.5% / 70.3% / 85.7% / 77.5% | 71.9% / 64.1% / 72.1% / **87.7%** |
+  | 40 | 152.0M | 0.76, 0.76 | 0.0071 | 1.09, 0.97 | **90.4%** / 74.0% / 88.7% / 69.1% | 67.4% / 68.5% / 78.3% / 86.5% |
+  | 50 | 190.1M | 0.74, 0.74 | 0.0068 | 1.08, 1.03 | 86.9% / 72.9% / 85.2% / 71.1% | 74.4% / 69.1% / 61.1% / 81.2% |
+  | **60** | **228.1M** | **0.71, 0.70** | **0.0063** | **1.13, 1.14** | **89.1% / 74.4% / 88.1% / 84.2%** | **75.4% / 70.1% / 70.3% / 87.5%** |
+
+- **Saved Live Checkpoints & Harvested Exploiters** in `sw_workspace/experiments/league_v2/`:
+  - `best.pkl` (r=40: `90.4% C / 74.0% R`), `main_0_latest.pkl` (r=60: `89.1% C / 74.4% R / 84.2% sniper`), `main_1_latest.pkl` (r=60: `75.4% C / 70.1% R / 87.5% sniper`, `bt=1.14`), `nash_latest.pkl` (r=60 BT leader), `milestone_r040.pkl`.
+  - `pool_snapshots/`: 4 harvested League Exploiters (`mexp_r016.pkl`, `lexp_r020.pkl`, `mexp_r032.pkl`, `lexp_r040.pkl`) + 4 historical Main milestones (`main0_r020.pkl`, `main1_r020.pkl`, `main0_r040.pkl`, `main1_r040.pkl`), each ~2.8 MB and directly loadable via `--init-ckpts` or `--extra-opps`.
+- **Verified PyTorch & ONNX Exports** (`< 1e-5` max logit err vs JAX FP32):
+  - `sw_workspace/checkpoints_export/league_v2_r40_best/{actor.pt, actor.onnx}` (`90.4% C / 74.0% R`)
+  - `sw_workspace/checkpoints_export/league_v2_r60_main0/{actor.pt, actor.onnx}` (`89.1% C / 74.4% R / 84.2% sniper`)
+  - `sw_workspace/checkpoints_export/league_v2_r10/{actor.pt, actor.onnx}`
 
 ---
 
-## 2. Exact Commands to Resume Seamlessly
+## 2. Exact Commands to Resume Seamlessly (If Machine Is Deleted)
 
-### Step 0: Environment Bootstrap (on a fresh VM)
+### Step 0: Environment Bootstrap (on a fresh TPU v5e-1 VM)
 ```bash
+git clone -b neon_branch https://github.com/MatthewCWeston/rllib_sw.git /content/rllib_sw
 bash /content/rllib_sw/sw_workspace/setup_continue.sh
 # Start 60s background telemetry daemon:
 python3 /content/sw_workspace/monitor/telemetry_daemon.py 60 &
 ```
-*(Remember: ONLY ONE process may hold `/dev/vfio/0` on TPU v5e-1 at a time. Always use `JAX_PLATFORMS=cpu` for CPU verification/export while TPU training is running.)*
+*(Remember: ONLY ONE process may hold `/dev/vfio/0` on TPU v5e-1 at a time. Use `JAX_PLATFORMS=cpu` for CPU verification/export while TPU training is running.)*
 
-### Step 1: Continue Phase 2 Precision AlphaStar League (`~140 remaining rounds`, ~6.8h)
-Initializes `main_0` & `main_1` directly from `league_v2`'s latest checkpoints (`main_0_latest.pkl`, `main_1_latest.pkl`) and preserves all diverse elite seeds in the pool:
+### Step 1: Continue Phase 2 Precision AlphaStar League (Remaining ~95 rounds ≈ 4.5h)
+Initializes `main_0` & `main_1` directly from Round-60 checkpoints (`main_0_latest.pkl`, `main_1_latest.pkl`) and immediately restores ALL 4 harvested League Exploiters + historical milestones + Phase 1 elites into the Round-1 pool, continuing the exact cosine-annealed schedule (`lr=5.5e-5 -> 1e-5`, `ent_coef=0.00065 -> 0.00015`):
 ```bash
 python3 /content/sw_workspace/train/league_jax.py \
   --run-id league_v2_cont \
@@ -59,13 +73,19 @@ python3 /content/sw_workspace/train/league_jax.py \
     /content/sw_workspace/experiments/league_v2/main_0_latest.pkl \
     /content/sw_workspace/experiments/league_v2/main_1_latest.pkl \
     /content/sw_workspace/experiments/league_v2/best.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/mexp_r016.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/lexp_r020.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/mexp_r032.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/lexp_r040.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/main0_r020.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/main1_r020.pkl \
     /content/sw_workspace/experiments/ab3_entity_v2_joint24/best.pkl \
     /content/sw_workspace/experiments/ab8_v2_j24_fixed_scalar/best.pkl \
     /content/sw_workspace/experiments/ab6_sp_stage2/best.pkl \
     /content/sw_workspace/experiments/ab6_sp_warmstart_1v1/best.pkl \
     /content/sw_workspace/experiments/ab7_v2_j24_fixed_hl/best.pkl \
   --critic-mode scalar \
-  --total-rounds 145 \
+  --total-rounds 95 \
   --main-updates-per-round 15 \
   --exp-updates-per-round 14 \
   --num-envs 1024 \
@@ -73,10 +93,10 @@ python3 /content/sw_workspace/train/league_jax.py \
   --rollout-steps 64 \
   --minibatch-size 4096 \
   --ppo-epochs 3 \
-  --lr 7e-5 \
+  --lr 5.5e-5 \
   --exp-lr 1.5e-4 \
   --clip-param 0.15 \
-  --ent-coef 0.0009 \
+  --ent-coef 0.00065 \
   --ent-coef-end 0.00015 \
   --exp-ent-coef 0.0015 \
   --exp-max-rounds 16 \
@@ -89,10 +109,10 @@ python3 /content/sw_workspace/train/league_jax.py \
   --eval-games 256 \
   --seed 2028
 ```
-*(If resuming in the SAME session where `league_v2` is still running as `task-570`, simply let `league_v2` finish all 155 rounds!)*
+*(If continuing on this SAME VM where `league_v2` is still running as `task-570`, simply let `league_v2` finish all 155 rounds — ~4.5h left!)*
 
 ### Step 2: Phase 3A — Adversarial Red-Team Exploitability Audit (~2.0h)
-Measure worst-case exploitability of BOTH the author's release `pfsp` baseline and our Phase 2 Champion (`CHAMP=/content/sw_workspace/experiments/league_v2/nash_latest.pkl` or `best.pkl`):
+Measure worst-case exploitability of BOTH the author's release `pfsp` baseline and our Phase 2 League Champion (`CHAMP` = best of `nash_latest.pkl`, `main_0_latest.pkl`, `best.pkl`):
 ```bash
 # 1) Baseline exploitability of release pfsp (40M steps, ~33 min)
 python3 /content/sw_workspace/train/redteam_exploiter.py \
@@ -126,14 +146,18 @@ python3 /content/sw_workspace/train/redteam_exploiter.py \
 python3 /content/sw_workspace/train/harden_champion.py \
   --run-id final_hardened \
   --init-ckpt "$CHAMP" \
-  --league-pool /content/sw_workspace/experiments/league_v2/league_pool.pkl \
+  --league-pool /content/sw_workspace/experiments/league_v2_cont/league_pool.pkl \
   --extra-opps \
     /content/sw_workspace/experiments/rt_vs_league_5050/best_exploiter.pkl \
     /content/sw_workspace/experiments/rt_vs_league_classic/best_exploiter.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/mexp_r016.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/lexp_r020.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/mexp_r032.pkl \
+    /content/sw_workspace/experiments/league_v2/pool_snapshots/lexp_r040.pkl \
   --total-env-steps 80000000 \
-  --lr 6e-5 \
-  --ent-coef 0.0008 \
-  --ent-coef-end 0.00015 \
+  --lr 5e-5 \
+  --ent-coef 0.0006 \
+  --ent-coef-end 0.00012 \
   --random-orbit-prob 0.50
 
 # Verify post-hardening exploitability dropped (40M steps, ~33 min)
