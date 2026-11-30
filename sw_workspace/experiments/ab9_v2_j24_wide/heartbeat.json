@@ -1,0 +1,17 @@
+{
+  "run_id": "ab9_v2_j24_wide",
+  "pid": 196901,
+  "status": "completed",
+  "timestamp": 1796016844.673293,
+  "elapsed_sec": 1471.1,
+  "env_steps": 11468800,
+  "steps_per_sec": 7949.1,
+  "summary": "stopped_early @11.5M (2.4x slower 8.5k sps, kl=0.031, C=27.9% vs ab8 51.6%; 2L d=128 clearly compute-optimal)",
+  "iter": 175,
+  "pg_loss": -0.016761280596256256,
+  "vf_loss": 1.4202382564544678,
+  "entropy": 2.008728504180908,
+  "approx_kl": 0.03132208436727524,
+  "clip_frac": 0.3255751132965088,
+  "explained_var": 0.4323672652244568
+}

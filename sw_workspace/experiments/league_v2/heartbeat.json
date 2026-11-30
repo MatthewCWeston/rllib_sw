@@ -1,0 +1,1 @@
+{"run_id": "league_v2", "pid": 251623, "status": "running", "timestamp": 1796026550.1800256, "elapsed_sec": 2405.3, "env_steps": 49414144, "steps_per_sec": 20699.3, "summary": "r=13/155 ent=0.83 ev=0.38 mexp=0.52 lexp=0.51 pool=12", "iter": 13, "entropy": 0.8346755544344584, "explained_var": 0.37635433276494346, "approx_kl": 0.007744138998289903}

@@ -1,0 +1,14 @@
+{
+  "run_id": "league_v1",
+  "pid": 216819,
+  "status": "completed",
+  "timestamp": 1796024074.4484417,
+  "elapsed_sec": 6070.4,
+  "env_steps": 130940928,
+  "steps_per_sec": 21641.0,
+  "summary": "stopped_early @r36 (lr=2e-4/ent_coef=0.0025 caused kl=0.022 & ent=1.13 -> pivoted to precision league_v2)",
+  "iter": 37,
+  "entropy": 1.1047037919362386,
+  "explained_var": 0.3771313190460205,
+  "approx_kl": 0.021924852207303048
+}
