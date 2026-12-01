@@ -1,0 +1,326 @@
+{
+  "name": "unified_main1",
+  "onnx": "/content/rllib_sw/unified_sw/final_agent_main/actor.onnx",
+  "latency_ms": 0.5814,
+  "matchups": [
+    {
+      "label": "unified_main1 vs master_pfsp(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.932,
+      "ci95": [
+        0.9147,
+        0.946
+      ],
+      "wins": 931,
+      "draws": 2,
+      "losses": 67,
+      "mean_len": 164.3,
+      "a_deaths": [
+        41,
+        9,
+        18
+      ],
+      "b_deaths": [
+        487,
+        132,
+        313
+      ],
+      "a_shots": 10.64,
+      "b_shots": 16.29,
+      "a_jumps": 0.341,
+      "b_jumps": 2.061,
+      "elapsed_sec": 40.0
+    },
+    {
+      "label": "unified_main1 vs master_pfsp(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.782,
+      "ci95": [
+        0.7554,
+        0.8065
+      ],
+      "wins": 739,
+      "draws": 86,
+      "losses": 175,
+      "mean_len": 107.5,
+      "a_deaths": [
+        148,
+        13,
+        30
+      ],
+      "b_deaths": [
+        569,
+        31,
+        155
+      ],
+      "a_shots": 5.63,
+      "b_shots": 7.18,
+      "a_jumps": 0.6,
+      "b_jumps": 1.183,
+      "elapsed_sec": 25.1
+    },
+    {
+      "label": "unified_main1 vs master_1111(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.999,
+      "ci95": [
+        0.9944,
+        0.9998
+      ],
+      "wins": 999,
+      "draws": 0,
+      "losses": 1,
+      "mean_len": 47.9,
+      "a_deaths": [
+        1,
+        0,
+        0
+      ],
+      "b_deaths": [
+        0,
+        0,
+        999
+      ],
+      "a_shots": 5.65,
+      "b_shots": 5.64,
+      "a_jumps": 0.034,
+      "b_jumps": 0.0,
+      "elapsed_sec": 12.0
+    },
+    {
+      "label": "unified_main1 vs master_1111(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.9535,
+      "ci95": [
+        0.9386,
+        0.9649
+      ],
+      "wins": 943,
+      "draws": 21,
+      "losses": 36,
+      "mean_len": 81.3,
+      "a_deaths": [
+        29,
+        1,
+        6
+      ],
+      "b_deaths": [
+        0,
+        69,
+        874
+      ],
+      "a_shots": 4.22,
+      "b_shots": 1.95,
+      "a_jumps": 0.087,
+      "b_jumps": 0.0,
+      "elapsed_sec": 18.9
+    },
+    {
+      "label": "unified_main1 vs master_1110(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.999,
+      "ci95": [
+        0.9944,
+        0.9998
+      ],
+      "wins": 999,
+      "draws": 0,
+      "losses": 1,
+      "mean_len": 47.7,
+      "a_deaths": [
+        0,
+        1,
+        0
+      ],
+      "b_deaths": [
+        0,
+        0,
+        999
+      ],
+      "a_shots": 5.23,
+      "b_shots": 0.01,
+      "a_jumps": 0.029,
+      "b_jumps": 0.0,
+      "elapsed_sec": 11.1
+    },
+    {
+      "label": "unified_main1 vs claude_final(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.755,
+      "ci95": [
+        0.7274,
+        0.7806
+      ],
+      "wins": 752,
+      "draws": 6,
+      "losses": 242,
+      "mean_len": 164.6,
+      "a_deaths": [
+        144,
+        40,
+        62
+      ],
+      "b_deaths": [
+        361,
+        88,
+        307
+      ],
+      "a_shots": 11.96,
+      "b_shots": 14.37,
+      "a_jumps": 0.858,
+      "b_jumps": 1.76,
+      "elapsed_sec": 41.9
+    },
+    {
+      "label": "unified_main1 vs claude_final(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.6345,
+      "ci95": [
+        0.6042,
+        0.6638
+      ],
+      "wins": 582,
+      "draws": 105,
+      "losses": 313,
+      "mean_len": 124.8,
+      "a_deaths": [
+        275,
+        23,
+        51
+      ],
+      "b_deaths": [
+        461,
+        36,
+        121
+      ],
+      "a_shots": 6.26,
+      "b_shots": 9.11,
+      "a_jumps": 0.783,
+      "b_jumps": 1.124,
+      "elapsed_sec": 31.0
+    },
+    {
+      "label": "unified_main1 vs neon_apex0(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.4975,
+      "ci95": [
+        0.4666,
+        0.5284
+      ],
+      "wins": 486,
+      "draws": 23,
+      "losses": 491,
+      "mean_len": 154.7,
+      "a_deaths": [
+        313,
+        63,
+        137
+      ],
+      "b_deaths": [
+        317,
+        67,
+        124
+      ],
+      "a_shots": 13.22,
+      "b_shots": 12.27,
+      "a_jumps": 1.711,
+      "b_jumps": 1.737,
+      "elapsed_sec": 37.8
+    },
+    {
+      "label": "unified_main1 vs neon_apex0(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.521,
+      "ci95": [
+        0.49,
+        0.5518
+      ],
+      "wins": 413,
+      "draws": 216,
+      "losses": 371,
+      "mean_len": 105.4,
+      "a_deaths": [
+        372,
+        20,
+        78
+      ],
+      "b_deaths": [
+        414,
+        25,
+        73
+      ],
+      "a_shots": 5.83,
+      "b_shots": 6.62,
+      "a_jumps": 1.041,
+      "b_jumps": 1.03,
+      "elapsed_sec": 25.7
+    },
+    {
+      "label": "unified_main1 vs neon_apex1(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.535,
+      "ci95": [
+        0.504,
+        0.5657
+      ],
+      "wins": 527,
+      "draws": 16,
+      "losses": 457,
+      "mean_len": 144.9,
+      "a_deaths": [
+        259,
+        91,
+        122
+      ],
+      "b_deaths": [
+        301,
+        69,
+        172
+      ],
+      "a_shots": 12.69,
+      "b_shots": 13.35,
+      "a_jumps": 1.574,
+      "b_jumps": 1.609,
+      "elapsed_sec": 36.0
+    },
+    {
+      "label": "unified_main1 vs neon_apex1(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.5185,
+      "ci95": [
+        0.4875,
+        0.5493
+      ],
+      "wins": 427,
+      "draws": 183,
+      "losses": 390,
+      "mean_len": 112.2,
+      "a_deaths": [
+        373,
+        27,
+        76
+      ],
+      "b_deaths": [
+        416,
+        29,
+        68
+      ],
+      "a_shots": 5.83,
+      "b_shots": 6.7,
+      "a_jumps": 1.011,
+      "b_jumps": 1.041,
+      "elapsed_sec": 26.8
+    }
+  ]
+}

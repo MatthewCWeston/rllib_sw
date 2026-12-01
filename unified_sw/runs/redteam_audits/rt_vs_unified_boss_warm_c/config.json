@@ -1,0 +1,23 @@
+{
+  "run_id": "rt_vs_unified_boss_warm_c",
+  "out_dir": "/content/rllib_sw/unified_sw/runs/redteam_audits",
+  "target": "/content/rllib_sw/unified_sw/final_agent/champion.pkl",
+  "target_kind": "unified",
+  "init_ckpt": "/content/rllib_sw/unified_sw/final_agent_main/champion.pkl",
+  "total_env_steps": 35000000,
+  "num_envs": 2048,
+  "rollout_steps": 32,
+  "minibatch_size": 2048,
+  "ppo_epochs": 2,
+  "lr": 0.0002,
+  "gamma": 0.998,
+  "gae_lambda": 0.95,
+  "random_orbit_prob": 0.0,
+  "draw_reward": 0.0,
+  "step_cost": 0.0,
+  "critic_layers": 1,
+  "critic_ff_dim": 256,
+  "compact_missiles": 6,
+  "seed": 9003,
+  "eval_every": 130
+}

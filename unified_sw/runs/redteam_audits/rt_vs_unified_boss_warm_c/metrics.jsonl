@@ -1,0 +1,11 @@
+{"iter": 50, "env_steps": 3276800, "sps": 56857.0, "entropy": 0.6063, "pg_loss": 0.0006, "train_score": 0.591, "vf_loss": 0.0174}
+{"iter": 100, "env_steps": 6553600, "sps": 93814.0, "entropy": 0.6625, "pg_loss": -0.0, "train_score": 0.6544, "vf_loss": 0.0147}
+{"iter": 150, "env_steps": 9830400, "sps": 119758.0, "entropy": 0.7277, "pg_loss": -0.0019, "train_score": 0.6749, "vf_loss": 0.015}
+{"iter": 200, "env_steps": 13107200, "sps": 138979.0, "entropy": 0.6929, "pg_loss": -0.0027, "train_score": 0.6711, "vf_loss": 0.0139}
+{"iter": 250, "env_steps": 16384000, "sps": 153786.0, "entropy": 0.6475, "pg_loss": -0.0019, "train_score": 0.7276, "vf_loss": 0.0148}
+{"iter": 300, "env_steps": 19660800, "sps": 165545.0, "entropy": 0.6333, "pg_loss": -0.0027, "train_score": 0.8489, "vf_loss": 0.0133}
+{"iter": 350, "env_steps": 22937600, "sps": 175107.0, "entropy": 0.526, "pg_loss": -0.0032, "train_score": 0.8616, "vf_loss": 0.0137}
+{"iter": 400, "env_steps": 26214400, "sps": 183040.0, "entropy": 0.4531, "pg_loss": -0.0025, "train_score": 0.8739, "vf_loss": 0.0137}
+{"iter": 450, "env_steps": 29491200, "sps": 189723.0, "entropy": 0.4232, "pg_loss": -0.0025, "train_score": 0.8986, "vf_loss": 0.0129}
+{"iter": 500, "env_steps": 32768000, "sps": 195431.0, "entropy": 0.4035, "pg_loss": -0.0019, "train_score": 0.8948, "vf_loss": 0.0129}
+{"iter": 534, "env_steps": 34996224, "sps": 198855.0, "entropy": 0.3808, "pg_loss": -0.0018, "train_score": 0.9143, "vf_loss": 0.0126, "exploit_classic": 0.9092, "exploit_rand": 0.4395}
