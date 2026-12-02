@@ -59,7 +59,9 @@ class ArchConfig:
     head_hidden: int = 256
     critic_layers: int = 1
     critic_ff_dim: int = 256
-    critic_mode: str = "single_pass"   # "single_pass", "dual_concat", or "antisym"
+    critic_mode: str = "single_pass"   # "single_pass", "dual_concat", "antisym", or "simplex4_sym"
+    critic_head: str = "scalar"        # "scalar" or "simplex4" ([p_W, p_D, p_L, p_disc] on Delta^3)
+    unified_agent_id: bool = False     # Unified bounded `emb_agent_id` shared across self_id & opp_id
     max_opponents: int = 160
     use_opp_id: bool = True
     compute_bf16: bool = True
@@ -385,23 +387,37 @@ class EntityEncoder(nn.Module):
             extra_readout.append(e_t)
 
         if self.is_critic and self.cfg.use_opp_id and opp_id is not None:
-            opp_id_emb = nn.Embed(
-                self.cfg.max_opponents, D,
-                embedding_init=nn.initializers.uniform(0.05),
-                name="emb_opp_id",
-            )
-            e_oid = opp_id_emb(opp_id)
-            e_o = e_o + e_oid[:, None, :]
-            extra_readout.append(e_oid)
-            if self_id is not None:
-                self_id_emb = nn.Embed(
+            if self.cfg.unified_agent_id:
+                agent_id_emb = nn.Embed(
+                    self.cfg.max_opponents, D,
+                    embedding_init=nn.initializers.normal(0.05),
+                    name="emb_agent_id",
+                )
+                e_oid = 0.25 * jnp.tanh(agent_id_emb(opp_id))
+                e_o = e_o + e_oid[:, None, :]
+                extra_readout.append(e_oid)
+                if self_id is not None:
+                    e_sid = 0.25 * jnp.tanh(agent_id_emb(self_id))
+                    e_s = e_s + e_sid[:, None, :]
+                    extra_readout.append(e_sid)
+            else:
+                opp_id_emb = nn.Embed(
                     self.cfg.max_opponents, D,
                     embedding_init=nn.initializers.uniform(0.05),
-                    name="emb_self_id",
+                    name="emb_opp_id",
                 )
-                e_sid = self_id_emb(self_id)
-                e_s = e_s + e_sid[:, None, :]
-                extra_readout.append(e_sid)
+                e_oid = opp_id_emb(opp_id)
+                e_o = e_o + e_oid[:, None, :]
+                extra_readout.append(e_oid)
+                if self_id is not None:
+                    self_id_emb = nn.Embed(
+                        self.cfg.max_opponents, D,
+                        embedding_init=nn.initializers.uniform(0.05),
+                        name="emb_self_id",
+                    )
+                    e_sid = self_id_emb(self_id)
+                    e_s = e_s + e_sid[:, None, :]
+                    extra_readout.append(e_sid)
 
         if use_compact:
             x = jnp.concatenate([e_s, e_o, e_m], axis=1)
@@ -497,7 +513,77 @@ class SpaceWarCriticBase(nn.Module):
         h2 = nn.LayerNorm(dtype=jnp.float32, name="ln1")(h2)
         h2 = jax.nn.leaky_relu(h2, 0.01)
         h = h + h2
+        if self.cfg.critic_head == "simplex4":
+            return nn.Dense(4, dtype=jnp.float32, param_dtype=jnp.float32, kernel_init=_ortho(0.1), name="vf_logits")(h)
         return nn.Dense(1, dtype=jnp.float32, param_dtype=jnp.float32, kernel_init=_ortho(1.0), name="vf_out")(h).squeeze(-1)
+
+
+_PI_SWAP_IDX = jnp.array([2, 1, 0, 3], dtype=jnp.int32)
+
+
+def permute_simplex4(x: jnp.ndarray) -> jnp.ndarray:
+    """Player-swap permutation Pi on Delta^3: swaps Win(0) <-> Loss(2), preserves Draw(1) & Disc(3)."""
+    return x[..., _PI_SWAP_IDX]
+
+
+def simplex4_reward_weights(
+    draw_reward: Union[float, jnp.ndarray],
+    step_cost: Union[float, jnp.ndarray],
+    gamma: float,
+) -> jnp.ndarray:
+    """Constant weight vector w = [+1, r_draw, -1, -step_cost/(1-gamma)] s.t. V_w(s) = w . p(s)."""
+    inv_one_minus_gamma = 1.0 / max(1.0 - float(gamma), 1e-8)
+    return jnp.stack([
+        jnp.asarray(1.0, dtype=jnp.float32),
+        jnp.asarray(draw_reward, dtype=jnp.float32),
+        jnp.asarray(-1.0, dtype=jnp.float32),
+        -jnp.asarray(step_cost, dtype=jnp.float32) * inv_one_minus_gamma,
+    ], axis=-1)
+
+
+def simplex4_td_lambda(
+    raw_rew_b: jnp.ndarray,
+    done_b: jnp.ndarray,
+    probs_b: jnp.ndarray,
+    last_probs: jnp.ndarray,
+    gamma: float,
+    gae_lambda: float,
+) -> jnp.ndarray:
+    """
+    Exact Distributional TD(lambda) target on Delta^3:
+      probs_b: (T, B, 4), last_probs: (B, 4), raw_rew_b: (T, B) in {-1, 0, +1}, done_b: (T, B) in {0, 1}.
+    Returns ret_probs_b: (T, B, 4) strictly inside Delta^3 (non-negative, rows sum to 1.0),
+    such that for ANY w = simplex4_reward_weights(r_draw, c_step, gamma):
+      adv_b = jnp.einsum('tbk,k->tb', ret_probs_b - probs_b, w)
+    recovers exact scalar GAE(gamma, lambda)!
+    """
+    disc_vec = jnp.array([0.0, 0.0, 0.0, 1.0 - gamma], dtype=jnp.float32)
+    is_w = (raw_rew_b > 0.5).astype(jnp.float32)
+    is_l = (raw_rew_b < -0.5).astype(jnp.float32)
+    is_d = 1.0 - is_w - is_l
+    term_p_b = jnp.stack([is_w, is_d, is_l, jnp.zeros_like(is_w)], axis=-1)
+
+    def scan_fn(carry, inp):
+        next_p, next_ret = carry
+        tp, cur_p, d = inp
+        d_ = d[..., None]
+        mix_next = (1.0 - gae_lambda) * next_p + gae_lambda * next_ret
+        nonterm_ret = gamma * mix_next + disc_vec
+        ret = d_ * tp + (1.0 - d_) * nonterm_ret
+        return (cur_p, ret), ret
+
+    _, ret_probs_b = jax.lax.scan(
+        scan_fn,
+        (last_probs, last_probs),
+        (term_p_b, probs_b, done_b),
+        reverse=True,
+    )
+    return ret_probs_b
+
+
+def simplex4_cross_entropy_loss(logits: jnp.ndarray, target_probs: jnp.ndarray) -> jnp.ndarray:
+    log_p = jax.nn.log_softmax(logits, axis=-1)
+    return -jnp.mean(jnp.sum(jax.lax.stop_gradient(target_probs) * log_p, axis=-1))
 
 
 class SpaceWarCritic(nn.Module):
@@ -511,8 +597,28 @@ class SpaceWarCritic(nn.Module):
         time_frac: Optional[jnp.ndarray] = None,
         self_id: Optional[jnp.ndarray] = None,
         opp_id: Optional[jnp.ndarray] = None,
+        return_logits: bool = False,
     ) -> jnp.ndarray:
         base = SpaceWarCriticBase(self.cfg, name="base")
+        if self.cfg.critic_head == "simplex4":
+            if self.cfg.critic_mode == "simplex4_sym" and obs_opp is not None:
+                in_0 = obs_self if isinstance(obs_self, (ExtractedObs, CompactObs)) else extract_obs_features(obs_self, self.cfg)
+                in_1 = obs_opp if isinstance(obs_opp, (ExtractedObs, CompactObs)) else extract_obs_features(obs_opp, self.cfg)
+                z_01 = base(in_0, opp_ego_s_feat=in_1.s_feat, time_frac=time_frac, self_id=self_id, opp_id=opp_id)
+                z_10 = base(in_1, opp_ego_s_feat=in_0.s_feat, time_frac=time_frac, self_id=opp_id, opp_id=self_id)
+                z_sym = 0.5 * (z_01 + permute_simplex4(z_10))
+                return z_sym if return_logits else jax.nn.softmax(z_sym, axis=-1)
+            opp_s_f = None
+            if obs_opp is not None:
+                if isinstance(obs_opp, (ExtractedObs, CompactObs)):
+                    opp_s_f = obs_opp.s_feat
+                elif isinstance(obs_opp, EnvObs):
+                    opp_s_f = extract_obs_features(obs_opp, self.cfg).s_feat
+                else:
+                    opp_s_f = obs_opp
+            z = base(obs_self, opp_ego_s_feat=opp_s_f, time_frac=time_frac, self_id=self_id, opp_id=opp_id)
+            return z if return_logits else jax.nn.softmax(z, axis=-1)
+
         if self.cfg.critic_mode == "dual_concat":
             opp_s_f = None
             if obs_opp is not None:
@@ -531,13 +637,13 @@ class SpaceWarCritic(nn.Module):
 
 
 def init_critic_id_row(critic_params: dict, target_id: int, source_id: int) -> dict:
-    """Copy critic's opp_id AND self_id embedding rows from source_id into target_id."""
+    """Copy critic's agent_id / opp_id / self_id embedding rows from source_id into target_id."""
     try:
         enc = dict(critic_params["params"]["base"]["encoder"])
     except KeyError:
         return critic_params
     changed = False
-    for tbl_name in ("emb_opp_id", "emb_self_id"):
+    for tbl_name in ("emb_agent_id", "emb_opp_id", "emb_self_id"):
         if tbl_name in enc and "embedding" in enc[tbl_name]:
             emb_table = enc[tbl_name]["embedding"]
             if 0 <= target_id < emb_table.shape[0] and 0 <= source_id < emb_table.shape[0]:

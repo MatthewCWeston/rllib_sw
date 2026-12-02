@@ -33,3 +33,5 @@
 | `2026-12-02T06:17:40Z` | 9.80 | 14.20 | pid=None hbm=1.178G duty=None% | 14.1/47.0 | `carbon_league_w2_apex (running)` | 386.9M @ 110939.0 | GREEN |
 | `2026-12-02T06:37:47Z` | 10.13 | 13.87 | pid=None hbm=1.172G duty=None% | 14.2/47.0 | `carbon_league_w2_apex (running)` | 528.5M @ 112481.0 | GREEN |
 | `2026-12-02T06:56:05Z` | 10.44 | 13.56 | pid=None hbm=1.182G duty=None% | 14.2/47.0 | `carbon_league_w2_apex (running)` | 655.9M @ 113257.0 | GREEN |
+| `2026-12-02T06:57:59Z` | 10.47 | 13.53 | pid=None hbm=1.173G duty=None% | 14.2/47.0 | `carbon_league_w2_apex (running)` | 670.0M @ 112765.0 | GREEN |
+| `2026-12-02T07:24:56Z` | 10.92 | 13.08 | pid=None hbm=1.178G duty=None% | 14.2/47.0 | `carbon_league_w2_apex (running)` | 854.1M @ 113282.0 | GREEN |

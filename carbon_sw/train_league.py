@@ -51,6 +51,9 @@ from carbon_sw.model import (
     extract_obs_features,
     init_critic_id_row,
     sample_action_and_logp,
+    simplex4_cross_entropy_loss,
+    simplex4_reward_weights,
+    simplex4_td_lambda,
 )
 from carbon_sw.monitor.heartbeat_writer import HeartbeatWriter
 from carbon_sw.train_ppo import evaluate_heldout, save_checkpoint
@@ -100,9 +103,10 @@ def build_main_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
         main_is_p0_anc = anc_kind = None
 
     anc_id_val = args.max_pool_size + 12
-    use_antisym = (cfg.critic_mode == "antisym")
+    use_simplex = (cfg.critic_head == "simplex4")
+    need_full_opp = (cfg.critic_mode in ("antisym", "simplex4_sym"))
     use_dual_concat = (cfg.critic_mode == "dual_concat")
-    need_opp_obs = use_antisym or use_dual_concat
+    need_opp_obs = need_full_opp or use_dual_concat
 
     def _make_main_ro_and_trunc(ro_prob):
         # SP keeps high ro_prob (>=0.55) + early_ammo_trunc=True to prevent Classic truce drift.
@@ -132,7 +136,7 @@ def build_main_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
         return jax.tree.map(lambda a, b: jnp.where(env_mask.reshape((N,) + (1,) * (a.ndim - 1)), a, b), fresh, states)
 
     @jax.jit
-    def update_step(ap, cp, oa, oc, opp_slot_params, opp_slot_ids, self_id_scalar, states, rng, ent_coef, ro_prob):
+    def update_step(ap, cp, oa, oc, opp_slot_params, opp_slot_ids, self_id_scalar, states, rng, ent_coef, ro_prob, actor_scale):
         ro_vec, trunc_vec = _make_main_ro_and_trunc(ro_prob)
         opp_env_ids = jnp.repeat(opp_slot_ids, N_g)
         sid_l = jnp.full((learner_envs,), self_id_scalar, dtype=jnp.int32)
@@ -170,7 +174,7 @@ def build_main_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
                 l_opp_raw = jax.tree.map(lambda a, b, c: jnp.concatenate([a, b, c], 0), sp_o1, sp_o0, opp_obs) if need_opp_obs else None
 
             l_in = extract_obs_features(l_raw, cfg)
-            if use_antisym:
+            if need_full_opp:
                 l_opp_in = extract_obs_features(l_opp_raw, cfg)
             elif use_dual_concat:
                 l_opp_in = extract_obs_features(l_opp_raw, cfg).s_feat
@@ -220,11 +224,14 @@ def build_main_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
             raw_m = jnp.where(main_is_p0_opp, raw_r[N_sp:N_sp + N_opp, 0], raw_r[N_sp:N_sp + N_opp, 1])
             if N_anc > 0:
                 rew_am = jnp.where(main_is_p0_anc, sh_r[N_sp + N_opp:, 0], sh_r[N_sp + N_opp:, 1])
+                raw_am = jnp.where(main_is_p0_anc, raw_r[N_sp + N_opp:, 0], raw_r[N_sp + N_opp:, 1])
                 l_rew = jnp.concatenate([sh_r[:N_sp, 0], sh_r[:N_sp, 1], rew_m, rew_am], 0)
+                l_raw_rew = jnp.concatenate([raw_r[:N_sp, 0], raw_r[:N_sp, 1], raw_m, raw_am], 0)
                 l_done = jnp.concatenate([dones[:N_sp], dones[:N_sp], dones[N_sp:N_sp + N_opp], dones[N_sp + N_opp:]], 0)
                 l_tf = jnp.concatenate([tf[:N_sp], tf[:N_sp], tf[N_sp:N_sp + N_opp], tf[N_sp + N_opp:]], 0)
             else:
                 l_rew = jnp.concatenate([sh_r[:N_sp, 0], sh_r[:N_sp, 1], rew_m], 0)
+                l_raw_rew = jnp.concatenate([raw_r[:N_sp, 0], raw_r[:N_sp, 1], raw_m], 0)
                 l_done = jnp.concatenate([dones[:N_sp], dones[:N_sp], dones[N_sp:]], 0)
                 l_tf = jnp.concatenate([tf[:N_sp], tf[:N_sp], tf[N_sp:]], 0)
 
@@ -236,11 +243,11 @@ def build_main_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
             sp_done = dones[:N_sp] > 0.5
             sp_d = jnp.sum(sp_done & (jnp.abs(raw_r[:N_sp, 0]) <= 0.5))
             sp_t = jnp.sum(sp_done)
-            return (next_st, key), (l_in, l_opp_in, l_tf, l_raw_act, l_lp, l_rew, l_done, sw, sd, sl, sp_d, sp_t)
+            return (next_st, key), (l_in, l_opp_in, l_tf, l_raw_act, l_lp, l_rew, l_raw_rew, l_done, sw, sd, sl, sp_d, sp_t)
 
         k_r, k_p = jax.random.split(rng)
         (states, _), traj = jax.lax.scan(step_fn, (states, k_r), None, length=T)
-        in_b, opp_in_b, tf_b, act_b, lp_b, rew_b, done_b, sw_b, sd_b, sl_b, spd_b, spt_b = traj
+        in_b, opp_in_b, tf_b, act_b, lp_b, rew_b, raw_rew_b, done_b, sw_b, sd_b, sl_b, spd_b, spt_b = traj
 
         lo0, lo1 = jax.vmap(get_both_obs)(states)
         ltf = states.time.astype(jnp.float32) / float(DEFAULT_MAX_TIME)
@@ -264,7 +271,7 @@ def build_main_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
             last_l_tf = jnp.concatenate([ltf[:N_sp], ltf[:N_sp], ltf[N_sp:]], 0)
 
         last_in = extract_obs_features(last_raw, cfg)
-        if use_antisym:
+        if need_full_opp:
             last_opp_in = extract_obs_features(last_opp_raw, cfg)
         elif use_dual_concat:
             last_opp_in = extract_obs_features(last_opp_raw, cfg).s_feat
@@ -279,21 +286,32 @@ def build_main_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
 
         c_in = jax.tree.map(lambda x: x.reshape((num_mbs, mb_size) + x.shape[1:]), f_in)
         c_opp = jax.tree.map(lambda x: x.reshape((num_mbs, mb_size) + x.shape[1:]), f_opp_in) if need_opp_obs else jnp.zeros((num_mbs,), jnp.int32)
-        _, c_val = jax.lax.scan(
+        _, c_out = jax.lax.scan(
             lambda _, inp: (None, critic.apply(cp, inp[0], inp[1] if need_opp_obs else None, time_frac=inp[2], self_id=sid_mb, opp_id=inp[3])),
             None, (c_in, c_opp, f_tf.reshape((num_mbs, mb_size)), f_oid.reshape((num_mbs, mb_size))),
         )
-        val_b = c_val.reshape((T, learner_envs))
-        last_val = critic.apply(cp, last_in, last_opp_in, time_frac=last_l_tf, self_id=sid_l, opp_id=oid_l)
+        last_out = critic.apply(cp, last_in, last_opp_in, time_frac=last_l_tf, self_id=sid_l, opp_id=oid_l)
 
-        def gae_fn(carry, inp):
-            gae, nv = carry; r, v, d = inp; nd = 1.0 - d
-            gae = (r + args.gamma * nv * nd - v) + args.gamma * args.gae_lambda * nd * gae
-            return (gae, v), gae
-        _, adv_b = jax.lax.scan(gae_fn, (jnp.zeros_like(last_val), last_val), (rew_b, val_b, done_b), reverse=True)
-        ret_b = adv_b + val_b
+        if use_simplex:
+            probs_b = c_out.reshape((T, learner_envs, 4))
+            ret_p_b = simplex4_td_lambda(raw_rew_b, done_b, probs_b, last_out, args.gamma, args.gae_lambda)
+            w_m = simplex4_reward_weights(args.draw_reward, args.step_cost, args.gamma)
+            val_b = jnp.einsum("tbk,k->tb", probs_b, w_m)
+            ret_b = jnp.einsum("tbk,k->tb", ret_p_b, w_m)
+            adv_b = ret_b - val_b
+            f_target = flat(ret_p_b)
+        else:
+            val_b = c_out.reshape((T, learner_envs))
+            def gae_fn(carry, inp):
+                gae, nv = carry; r, v, d = inp; nd = 1.0 - d
+                gae = (r + args.gamma * nv * nd - v) + args.gamma * args.gae_lambda * nd * gae
+                return (gae, v), gae
+            _, adv_b = jax.lax.scan(gae_fn, (jnp.zeros_like(last_out), last_out), (rew_b, val_b, done_b), reverse=True)
+            ret_b = adv_b + val_b
+            f_target = flat(ret_b)
+
         adv_n = (adv_b - jnp.mean(adv_b)) / (jnp.std(adv_b) + 1e-8)
-        f_adv, f_ret = flat(adv_n), flat(ret_b)
+        f_adv = flat(adv_n)
 
         def ppo_epoch(carry, key):
             ap2, cp2, oa2, oc2 = carry
@@ -302,23 +320,29 @@ def build_main_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
             mbs = (
                 jax.tree.map(shuf, f_in),
                 jax.tree.map(shuf, f_opp_in) if need_opp_obs else jnp.zeros((num_mbs,), jnp.int32),
-                shuf(f_tf), shuf(f_oid), shuf(f_act), shuf(f_lp), shuf(f_adv), shuf(f_ret),
+                shuf(f_tf), shuf(f_oid), shuf(f_act), shuf(f_lp), shuf(f_adv), shuf(f_target),
             )
             def mb_step(c2, mb):
                 ap3, cp3, oa3, oc3 = c2
-                mi, mopp, mtf, moid, ma, mlp, madv, mret = mb
+                mi, mopp, mtf, moid, ma, mlp, madv, mtarg = mb
                 def al(p):
                     nlp, ent = action_logp_and_entropy(actor.apply(p, mi), ma, cfg.action_mode)
                     r = jnp.exp(nlp - mlp)
                     pg = jnp.mean(jnp.maximum(-madv * r, -madv * jnp.clip(r, 1.0 - args.clip_param, 1.0 + args.clip_param)))
                     return pg - ent_coef * jnp.mean(ent), (pg, jnp.mean(ent), jnp.mean((r - 1.0) - (nlp - mlp)))
                 def cl(p):
-                    vl = 0.5 * jnp.mean((critic.apply(p, mi, mopp if need_opp_obs else None, time_frac=mtf, self_id=sid_mb, opp_id=moid) - mret) ** 2)
+                    if use_simplex:
+                        lg = critic.apply(p, mi, mopp if need_opp_obs else None, time_frac=mtf, self_id=sid_mb, opp_id=moid, return_logits=True)
+                        vl = simplex4_cross_entropy_loss(lg, mtarg)
+                    else:
+                        vl = 0.5 * jnp.mean((critic.apply(p, mi, mopp if need_opp_obs else None, time_frac=mtf, self_id=sid_mb, opp_id=moid) - mtarg) ** 2)
                     return vl, vl
                 (_, (pgl, entm, klm)), ga = jax.value_and_grad(al, has_aux=True)(ap3)
                 (_, vfl), gc = jax.value_and_grad(cl, has_aux=True)(cp3)
+                ga = jax.tree.map(lambda g: g * actor_scale, ga)
                 ua, oa3 = tx_a.update(ga, oa3, ap3); uc, oc3 = tx_c.update(gc, oc3, cp3)
-                return (optax.apply_updates(ap3, ua), optax.apply_updates(cp3, uc), oa3, oc3), (pgl, vfl, entm, klm)
+                ap_out = jax.tree.map(lambda p, u_: p + actor_scale * u_, ap3, ua)
+                return (ap_out, optax.apply_updates(cp3, uc), oa3, oc3), (pgl, vfl, entm, klm)
             (ap2, cp2, oa2, oc2), st_ = jax.lax.scan(mb_step, (ap2, cp2, oa2, oc2), mbs)
             return (ap2, cp2, oa2, oc2), jax.tree.map(jnp.mean, st_)
 
@@ -350,9 +374,10 @@ def build_exploiter_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
 
     half_g = N_g // 2
     exp_is_p0 = jnp.tile(jnp.concatenate([jnp.ones(half_g, jnp.bool_), jnp.zeros(N_g - half_g, jnp.bool_)]), G)
-    use_antisym = (cfg.critic_mode == "antisym")
+    use_simplex = (cfg.critic_head == "simplex4")
+    need_full_opp = (cfg.critic_mode in ("antisym", "simplex4_sym"))
     use_dual_concat = (cfg.critic_mode == "dual_concat")
-    need_opp_obs = use_antisym or use_dual_concat
+    need_opp_obs = need_full_opp or use_dual_concat
 
     @jax.jit
     def reset_exp_slots(states, slot_mask, rng, ro_prob):
@@ -377,7 +402,7 @@ def build_exploiter_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
 
             e_in = extract_obs_features(e_obs, cfg)
             o_in = extract_obs_features(o_obs, cfg)
-            o_priv = o_in if use_antisym else (o_in.s_feat if use_dual_concat else None)
+            o_priv = o_in if need_full_opp else (o_in.s_feat if use_dual_concat else None)
             a_e, raw_e, lp_e = sample_action_and_logp(actor.apply(ap, e_in), ke_, cfg.action_mode)
 
             o_in_g = jax.tree.map(lambda x: x.reshape((G, N_g) + x.shape[1:]), o_in)
@@ -403,17 +428,17 @@ def build_exploiter_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
             rm = r_raw.reshape((G, N_g))
             sw = jnp.sum(dm & (rm > 0.5), 1)
             sl = jnp.sum(dm & (rm < -0.5), 1)
-            sd = jnp.sum(dm & (jnp.abs(rm) <= 0.5), 1)
-            return (next_st, key), (e_in, o_priv, tf, raw_e, lp_e, r_e, dones, sw, sd, sl)
+            sd = jnp.sum(dm & (rm < -0.5 + 1.0) & (jnp.abs(rm) <= 0.5), 1)
+            return (next_st, key), (e_in, o_priv, tf, raw_e, lp_e, r_e, r_raw, dones, sw, sd, sl)
 
         k_r, k_p = jax.random.split(rng)
         (states, _), traj = jax.lax.scan(step_fn, (states, k_r), None, length=T)
-        in_b, opp_b, tf_b, act_b, lp_b, rew_b, done_b, sw_b, sd_b, sl_b = traj
+        in_b, opp_b, tf_b, act_b, lp_b, rew_b, raw_rew_b, done_b, sw_b, sd_b, sl_b = traj
 
         lo0, lo1 = jax.vmap(get_both_obs)(states)
         ltf = states.time.astype(jnp.float32) / float(DEFAULT_MAX_TIME)
         last_in = extract_obs_features(jax.tree.map(pick, lo0, lo1), cfg)
-        if use_antisym:
+        if need_full_opp:
             last_opp = extract_obs_features(jax.tree.map(pick, lo1, lo0), cfg)
         elif use_dual_concat:
             last_opp = extract_obs_features(jax.tree.map(pick, lo1, lo0), cfg).s_feat
@@ -428,21 +453,32 @@ def build_exploiter_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
 
         c_in = jax.tree.map(lambda x: x.reshape((num_mbs, mb_size) + x.shape[1:]), f_in)
         c_opp = jax.tree.map(lambda x: x.reshape((num_mbs, mb_size) + x.shape[1:]), f_opp) if need_opp_obs else jnp.zeros((num_mbs,), jnp.int32)
-        _, c_val = jax.lax.scan(
+        _, c_out = jax.lax.scan(
             lambda _, inp: (None, critic.apply(cp, inp[0], inp[1] if need_opp_obs else None, time_frac=inp[2], self_id=sid_mb, opp_id=inp[3])),
             None, (c_in, c_opp, f_tf.reshape((num_mbs, mb_size)), f_oid.reshape((num_mbs, mb_size))),
         )
-        val_b = c_val.reshape((T, N))
-        last_val = critic.apply(cp, last_in, last_opp, time_frac=ltf, self_id=sid_n, opp_id=opp_env_ids)
+        last_out = critic.apply(cp, last_in, last_opp, time_frac=ltf, self_id=sid_n, opp_id=opp_env_ids)
 
-        def gae_fn(carry, inp):
-            gae, nv = carry; r, v, d = inp; nd = 1.0 - d
-            gae = (r + args.gamma * nv * nd - v) + args.gamma * args.gae_lambda * nd * gae
-            return (gae, v), gae
-        _, adv_b = jax.lax.scan(gae_fn, (jnp.zeros_like(last_val), last_val), (rew_b, val_b, done_b), reverse=True)
-        ret_b = adv_b + val_b
+        if use_simplex:
+            probs_b = c_out.reshape((T, N, 4))
+            ret_p_b = simplex4_td_lambda(raw_rew_b, done_b, probs_b, last_out, args.gamma, args.gae_lambda)
+            w_e = simplex4_reward_weights(draw_rew, step_c, args.gamma)
+            val_b = jnp.einsum("tbk,k->tb", probs_b, w_e)
+            ret_b = jnp.einsum("tbk,k->tb", ret_p_b, w_e)
+            adv_b = ret_b - val_b
+            f_target = flat(ret_p_b)
+        else:
+            val_b = c_out.reshape((T, N))
+            def gae_fn(carry, inp):
+                gae, nv = carry; r, v, d = inp; nd = 1.0 - d
+                gae = (r + args.gamma * nv * nd - v) + args.gamma * args.gae_lambda * nd * gae
+                return (gae, v), gae
+            _, adv_b = jax.lax.scan(gae_fn, (jnp.zeros_like(last_val := last_out), last_val), (rew_b, val_b, done_b), reverse=True)
+            ret_b = adv_b + val_b
+            f_target = flat(ret_b)
+
         adv_n = (adv_b - jnp.mean(adv_b)) / (jnp.std(adv_b) + 1e-8)
-        f_adv, f_ret = flat(adv_n), flat(ret_b)
+        f_adv = flat(adv_n)
 
         def ppo_epoch(carry, key):
             ap2, cp2, oa2, oc2 = carry
@@ -451,18 +487,22 @@ def build_exploiter_update_fn(cfg: ArchConfig, args, tx_a, tx_c):
             mbs = (
                 jax.tree.map(shuf, f_in),
                 jax.tree.map(shuf, f_opp) if need_opp_obs else jnp.zeros((num_mbs,), jnp.int32),
-                shuf(f_tf), shuf(f_oid), shuf(f_act), shuf(f_lp), shuf(f_adv), shuf(f_ret),
+                shuf(f_tf), shuf(f_oid), shuf(f_act), shuf(f_lp), shuf(f_adv), shuf(f_target),
             )
             def mb_step(c2, mb):
                 ap3, cp3, oa3, oc3 = c2
-                mi, mopp, mtf, moid, ma, mlp, madv, mret = mb
+                mi, mopp, mtf, moid, ma, mlp, madv, mtarg = mb
                 def al(p):
                     nlp, ent = action_logp_and_entropy(actor.apply(p, mi), ma, cfg.action_mode)
                     r = jnp.exp(nlp - mlp)
                     pg = jnp.mean(jnp.maximum(-madv * r, -madv * jnp.clip(r, 1.0 - args.clip_param, 1.0 + args.clip_param)))
                     return pg - ent_coef * jnp.mean(ent), jnp.mean(ent)
                 def cl(p):
-                    vl = 0.5 * jnp.mean((critic.apply(p, mi, mopp if need_opp_obs else None, time_frac=mtf, self_id=sid_mb, opp_id=moid) - mret) ** 2)
+                    if use_simplex:
+                        lg = critic.apply(p, mi, mopp if need_opp_obs else None, time_frac=mtf, self_id=sid_mb, opp_id=moid, return_logits=True)
+                        vl = simplex4_cross_entropy_loss(lg, mtarg)
+                    else:
+                        vl = 0.5 * jnp.mean((critic.apply(p, mi, mopp if need_opp_obs else None, time_frac=mtf, self_id=sid_mb, opp_id=moid) - mtarg) ** 2)
                     return vl, vl
                 (_, entm), ga = jax.value_and_grad(al, has_aux=True)(ap3)
                 (_, vfl), gc = jax.value_and_grad(cl, has_aux=True)(cp3)
@@ -534,9 +574,11 @@ def main():
     ap.add_argument("--pfsp-mode", choices=["draw_aware", "win_only", "hybrid"], default="hybrid")
     ap.add_argument("--eval-every-rounds", type=int, default=16)
     ap.add_argument("--eval-games", type=int, default=256)
-    ap.add_argument("--critic-mode", choices=["single_pass", "dual_concat", "antisym"], default=None)
+    ap.add_argument("--critic-mode", choices=["single_pass", "dual_concat", "antisym", "simplex4_sym"], default=None)
     ap.add_argument("--critic-layers", type=int, default=None)
     ap.add_argument("--critic-ff-dim", type=int, default=None)
+    ap.add_argument("--shared-simplex-critic", action="store_true", default=False,
+                    help="Share ONE Pi-equivariant 4-simplex critic + unified bounded emb_agent_id across all 6 learners")
     ap.add_argument("--exp-classic-ckpt", type=str, default=None, help="Optional resume checkpoint for exp_classic")
     ap.add_argument("--seed", type=int, default=2026)
     args = ap.parse_args()
@@ -551,6 +593,10 @@ def main():
         base_cfg_d["critic_layers"] = args.critic_layers
     if args.critic_ff_dim is not None:
         base_cfg_d["critic_ff_dim"] = args.critic_ff_dim
+    if args.shared_simplex_critic:
+        base_cfg_d["critic_head"] = "simplex4"
+        base_cfg_d["critic_mode"] = args.critic_mode or "simplex4_sym"
+        base_cfg_d["unified_agent_id"] = True
     base_cfg_d["use_opp_id"] = True
     cfg = ArchConfig(**base_cfg_d)
 
@@ -568,7 +614,7 @@ def main():
     rng = jax.random.PRNGKey(args.seed)
     np_rng = np.random.default_rng(args.seed + 7)
     critic = SpaceWarCritic(cfg)
-    need_opp_obs = cfg.critic_mode in ("antisym", "dual_concat")
+    need_opp_obs = cfg.critic_mode in ("antisym", "dual_concat", "simplex4_sym")
 
     learner_envs = 2 * args.sp_envs + (N - args.sp_envs - args.anchor_envs) + args.anchor_envs
     num_mbs = (T * learner_envs) // args.minibatch_size
@@ -576,9 +622,14 @@ def main():
     main_lr = optax.cosine_decay_schedule(args.lr, max(main_grad_steps, 1), alpha=args.lr_min_ratio)
 
     tx_a_main = optax.chain(optax.clip_by_global_norm(args.grad_clip), optax.adamw(main_lr, eps=1e-5, weight_decay=args.weight_decay))
-    tx_c_main = optax.chain(optax.clip_by_global_norm(args.grad_clip), optax.adamw(main_lr, eps=1e-5, weight_decay=args.weight_decay))
     tx_a_exp = optax.chain(optax.clip_by_global_norm(args.grad_clip), optax.adamw(args.exp_lr, eps=1e-5, weight_decay=args.weight_decay))
-    tx_c_exp = optax.chain(optax.clip_by_global_norm(args.grad_clip), optax.adamw(args.exp_lr * 1.25, eps=1e-5, weight_decay=args.weight_decay))
+    if args.shared_simplex_critic:
+        shared_c_lr = max(args.lr * 1.5, 6e-5)
+        tx_c_main = optax.chain(optax.clip_by_global_norm(args.grad_clip), optax.adamw(shared_c_lr, eps=1e-5, weight_decay=args.weight_decay))
+        tx_c_exp = tx_c_main
+    else:
+        tx_c_main = optax.chain(optax.clip_by_global_norm(args.grad_clip), optax.adamw(main_lr, eps=1e-5, weight_decay=args.weight_decay))
+        tx_c_exp = optax.chain(optax.clip_by_global_norm(args.grad_clip), optax.adamw(args.exp_lr * 1.25, eps=1e-5, weight_decay=args.weight_decay))
 
     update_main_fn, reset_main_slots = build_main_update_fn(cfg, args, tx_a_main, tx_c_main)
     update_exp_fn, reset_exp_slots = build_exploiter_update_fn(cfg, args, tx_a_exp, tx_c_exp)
@@ -628,20 +679,35 @@ def main():
         if raw_cp is None:
             return fresh_cp
         try:
-            # Copy all matching layers, expanding embedding tables if max_opponents grew!
-            def _merge(f_leaf, r_leaf):
-                r_arr = jnp.asarray(r_leaf)
-                if f_leaf.shape == r_arr.shape:
-                    return r_arr
-                if f_leaf.ndim == 2 and r_arr.ndim == 2 and f_leaf.shape[1] == r_arr.shape[1]:
-                    nc = min(f_leaf.shape[0], r_arr.shape[0])
-                    return f_leaf.at[:nc].set(r_arr[:nc])
-                return f_leaf
-            if jax.tree.structure(raw_cp) == jax.tree.structure(fresh_cp):
-                return jax.tree.map(_merge, fresh_cp, raw_cp)
+            # Recursive dict merge: copies all matching trunk/MLP layers even when switching
+            # scalar -> simplex4 head or emb_opp_id/emb_self_id -> unified emb_agent_id!
+            def _merge_dict(f_node, r_node):
+                if isinstance(f_node, dict) and isinstance(r_node, dict):
+                    return {k: (_merge_dict(v, r_node[k]) if k in r_node else v) for k, v in f_node.items()}
+                if hasattr(f_node, "shape") and hasattr(r_node, "shape"):
+                    r_arr = jnp.asarray(r_node)
+                    if f_node.shape == r_arr.shape:
+                        return r_arr
+                    if f_node.ndim == 2 and r_arr.ndim == 2 and f_node.shape[1] == r_arr.shape[1]:
+                        nc = min(f_node.shape[0], r_arr.shape[0])
+                        return f_node.at[:nc].set(r_arr[:nc])
+                return f_node
+            return _merge_dict(fresh_cp, raw_cp)
         except Exception:
             pass
         return fresh_cp
+
+    shared_cp = None
+    shared_opt_c = None
+    head_upgraded = (args.shared_simplex_critic and ck0_data["arch_cfg"].get("critic_head", "scalar") != "simplex4")
+    if args.shared_simplex_critic:
+        rng, kc_sh = jax.random.split(rng)
+        shared_cp = _upgrade_or_init_critic(seed_cps[0] if seed_cps else None, kc_sh)
+        for uid in range(1, 6):
+            shared_cp = init_critic_id_row(shared_cp, target_id=uid, source_id=0)
+        for s_idx in range(len(pool_meta)):
+            shared_cp = init_critic_id_row(shared_cp, target_id=s_idx + 10, source_id=0)
+        shared_opt_c = tx_c_main.init(shared_cp)
 
     def make_learner(name: str, role: str, ckpt_path: str, self_id: int, is_exp: bool, ro_prob: float, vf_warm: int = 0):
         nonlocal rng
@@ -649,17 +715,22 @@ def main():
             ck = pickle.load(f)
         ap_l = jax.tree.map(jnp.asarray, ck["actor_params"])
         rng, kc, ke = jax.random.split(rng, 3)
-        cp_l = _upgrade_or_init_critic(ck.get("critic_params"), kc)
-        if self_id != 0:
-            cp_l = init_critic_id_row(cp_l, target_id=self_id, source_id=0)
-        for s_idx in range(len(pool_meta)):
-            cp_l = init_critic_id_row(cp_l, target_id=s_idx + 10, source_id=0)
         tx_a = tx_a_exp if is_exp else tx_a_main
         tx_c = tx_c_exp if is_exp else tx_c_main
+        if args.shared_simplex_critic:
+            cp_l = shared_cp
+            oc_l = shared_opt_c
+        else:
+            cp_l = _upgrade_or_init_critic(ck.get("critic_params"), kc)
+            if self_id != 0:
+                cp_l = init_critic_id_row(cp_l, target_id=self_id, source_id=0)
+            for s_idx in range(len(pool_meta)):
+                cp_l = init_critic_id_row(cp_l, target_id=s_idx + 10, source_id=0)
+            oc_l = tx_c.init(cp_l)
         n_env = N_exp if is_exp else N
         g_cnt = G_exp if is_exp else G
         sts = jax.vmap(lambda k: reset_1v1(k, ro_prob, args.asym_res_prob))(jax.random.split(ke, n_env))
-        lrn = Learner(name, role, ap_l, cp_l, tx_a.init(ap_l), tx_c.init(cp_l), sts, np.zeros(g_cnt, dtype=np.int32), self_id, ro_prob)
+        lrn = Learner(name, role, ap_l, cp_l, tx_a.init(ap_l), oc_l, sts, np.zeros(g_cnt, dtype=np.int32), self_id, ro_prob)
         lrn.warmup_updates_left = vf_warm
         return lrn
 
@@ -670,14 +741,16 @@ def main():
     # Slight random_orbit_prob specialization between main_0 (balanced 0.50) and main_1 (orbital 0.62)
     ro_m0 = max(0.45, args.random_orbit_prob - 0.05)
     ro_m1 = min(0.70, args.random_orbit_prob + 0.05)
+    init_main_warm = 6 if head_upgraded else 0
+    init_exp_warm = 0 if args.shared_simplex_critic else 4
     mains = [
-        make_learner("main_0", "main", ck0, 0, is_exp=False, ro_prob=ro_m0),
-        make_learner("main_1", "main", ck1, 1, is_exp=False, ro_prob=ro_m1),
+        make_learner("main_0", "main", ck0, 0, is_exp=False, ro_prob=ro_m0, vf_warm=init_main_warm),
+        make_learner("main_1", "main", ck1, 1, is_exp=False, ro_prob=ro_m1, vf_warm=init_main_warm),
     ]
-    exp_persist = make_learner("exp_persist", "exp_persist", ck2, 2, is_exp=True, ro_prob=0.55, vf_warm=4)
-    exp_classic = make_learner("exp_classic", "exp_classic", args.exp_classic_ckpt or ck0, 3, is_exp=True, ro_prob=0.0, vf_warm=4)
-    exp_reset = make_learner("exp_reset", "exp_reset", ck1, 4, is_exp=True, ro_prob=0.50, vf_warm=4)
-    exp_league = make_learner("exp_league", "exp_league", ck2, 5, is_exp=True, ro_prob=0.50, vf_warm=4)
+    exp_persist = make_learner("exp_persist", "exp_persist", ck2, 2, is_exp=True, ro_prob=0.55, vf_warm=init_exp_warm)
+    exp_classic = make_learner("exp_classic", "exp_classic", args.exp_classic_ckpt or ck0, 3, is_exp=True, ro_prob=0.0, vf_warm=init_exp_warm)
+    exp_reset = make_learner("exp_reset", "exp_reset", ck1, 4, is_exp=True, ro_prob=0.50, vf_warm=init_exp_warm)
+    exp_league = make_learner("exp_league", "exp_league", ck2, 5, is_exp=True, ro_prob=0.50, vf_warm=init_exp_warm)
     all_learners = mains + [exp_persist, exp_classic, exp_reset, exp_league]
 
     st_w = {a.name: np.zeros(max_pool, dtype=np.float64) for a in all_learners}
@@ -686,7 +759,7 @@ def main():
     nash_slot_weights = np.zeros(max_pool, dtype=np.float64)
 
     def add_snapshot(prefix: str, role: str, ap_s, rnd: int, parent_self_id: int):
-        nonlocal pool_buf, next_snap_id
+        nonlocal pool_buf, next_snap_id, shared_cp
         K = len(pool_meta)
         if K < max_pool:
             slot = K
@@ -705,9 +778,15 @@ def main():
             pool_meta[slot] = {"slot": slot, "snap_id": next_snap_id, "name": f"{prefix}_r{rnd:03d}", "role": role, "round": rnd}
         next_snap_id += 1
         pool_buf = set_pool_row(pool_buf, ap_s, slot)
-        for a in all_learners:
-            st_w[a.name][slot] = st_d[a.name][slot] = st_l[a.name][slot] = 0.0
-            a.critic_params = init_critic_id_row(a.critic_params, target_id=slot + 10, source_id=parent_self_id)
+        if args.shared_simplex_critic:
+            shared_cp = init_critic_id_row(shared_cp, target_id=slot + 10, source_id=parent_self_id)
+            for a in all_learners:
+                st_w[a.name][slot] = st_d[a.name][slot] = st_l[a.name][slot] = 0.0
+                a.critic_params = shared_cp
+        else:
+            for a in all_learners:
+                st_w[a.name][slot] = st_d[a.name][slot] = st_l[a.name][slot] = 0.0
+                a.critic_params = init_critic_id_row(a.critic_params, target_id=slot + 10, source_id=parent_self_id)
         nash_slot_weights[slot] = 0.0
         print(f"  [LEAGUE] +snap {pool_meta[slot]['name']} ({role}) -> slot={slot} (pool={len(pool_meta)})", flush=True)
 
@@ -753,23 +832,35 @@ def main():
         return stacked, ids
 
     def reset_exploiter_learner(exp: Learner, to_seed: bool):
-        """Preserves trained critic from source Main (or seed) + sets critic-only warmup updates!"""
-        nonlocal rng
+        """Preserves trained critic (or shared simplex critic) + sets critic-only warmup updates if separate!"""
+        nonlocal rng, shared_cp
         if to_seed and len(seed_aps) > 0:
             s_i = int(np_rng.integers(0, len(seed_aps)))
             src_ap = seed_aps[s_i]
-            rng, kc = jax.random.split(rng)
-            src_cp = _upgrade_or_init_critic(seed_cps[s_i], kc)
+            src_id = s_i + 10
+            src_cp_raw = seed_cps[s_i]
         else:
             m_src = mains[int(np_rng.integers(0, len(mains)))]
             src_ap = m_src.actor_params
-            src_cp = m_src.critic_params
+            src_id = m_src.self_id
+            src_cp_raw = m_src.critic_params
         exp.actor_params = jax.tree.map(lambda x: x.copy(), src_ap)
-        exp.critic_params = jax.tree.map(lambda x: x.copy(), src_cp)
         exp.opt_a = tx_a_exp.init(exp.actor_params)
-        exp.opt_c = tx_c_exp.init(exp.critic_params)
         exp.rounds_since_reset = 0
-        exp.warmup_updates_left = args.vf_warmup_updates
+        if args.shared_simplex_critic:
+            shared_cp = init_critic_id_row(shared_cp, target_id=exp.self_id, source_id=src_id)
+            exp.critic_params = shared_cp
+            exp.opt_c = shared_opt_c
+            exp.warmup_updates_left = 0  # Zero cold-start with shared Pi-equivariant 4-simplex critic!
+        else:
+            if to_seed and len(seed_aps) > 0:
+                rng, kc = jax.random.split(rng)
+                src_cp = _upgrade_or_init_critic(src_cp_raw, kc)
+            else:
+                src_cp = src_cp_raw
+            exp.critic_params = jax.tree.map(lambda x: x.copy(), src_cp)
+            exp.opt_c = tx_c_exp.init(exp.critic_params)
+            exp.warmup_updates_left = args.vf_warmup_updates
         st_w[exp.name][:] = st_d[exp.name][:] = st_l[exp.name][:] = 0.0
 
     for m in mains:
@@ -786,7 +877,8 @@ def main():
 
     print(f"[CARBON-LEAGUE] {args.run_id}: {args.total_rounds} rounds | seeds={len(seed_aps)} injected_rt={len(args.inject_exploiters)} | "
           f"N_main={N}(sp={args.sp_envs},opp={N-args.sp_envs-args.anchor_envs},anc={args.anchor_envs}) N_exp={N_exp} | "
-          f"L={2+(cfg.compact_missiles if cfg.compact_missiles>0 else 12)} {cfg.num_layers}L-d{cfg.d_model} crit={cfg.critic_mode}-{cfg.critic_layers}L", flush=True)
+          f"L={2+(cfg.compact_missiles if cfg.compact_missiles>0 else 12)} {cfg.num_layers}L-d{cfg.d_model} "
+          f"crit={cfg.critic_mode}:{cfg.critic_head}-{cfg.critic_layers}L(shared={args.shared_simplex_critic})", flush=True)
 
     for rnd in range(1, args.total_rounds + 1):
         frac = min(1.0, (rnd - 1) / max(args.total_rounds - 1, 1))
@@ -799,6 +891,8 @@ def main():
         # 1. Train Main Agents
         main_logs = {}
         for mi, m in enumerate(mains):
+            if args.shared_simplex_critic:
+                m.critic_params, m.opt_c = shared_cp, shared_opt_c
             other_m = mains[1 - mi]
             ro_j = jnp.asarray(m.ro_prob, jnp.float32)
             ent_a, ev_a, kl_a, spd_a, spt_a = [], [], [], 0.0, 0.0
@@ -824,10 +918,13 @@ def main():
                     m.states = reset_main_slots(m.states, jnp.asarray(sw_mask), kr, ro_j)
 
                 opp_p, opp_ids = build_main_slot_params(m, other_m, rnd)
+                a_sc_m = jnp.asarray(0.0 if m.warmup_updates_left > 0 else 1.0, jnp.float32)
+                if m.warmup_updates_left > 0:
+                    m.warmup_updates_left -= 1
                 rng, ku = jax.random.split(rng)
                 m.actor_params, m.critic_params, m.opt_a, m.opt_c, m.states, met = update_main_fn(
                     m.actor_params, m.critic_params, m.opt_a, m.opt_c, opp_p, opp_ids,
-                    jnp.asarray(m.self_id, jnp.int32), m.states, ku, cur_ent, ro_j,
+                    jnp.asarray(m.self_id, jnp.int32), m.states, ku, cur_ent, ro_j, a_sc_m,
                 )
                 total_env_steps += N * T
                 m.steps += N * T
@@ -838,6 +935,8 @@ def main():
                     st_w[m.name][si] += float(sw[g]); st_d[m.name][si] += float(sd[g]); st_l[m.name][si] += float(sl[g])
                 ent_a.append(float(met["entropy"])); ev_a.append(float(met["explained_var"])); kl_a.append(float(met["approx_kl"]))
                 spd_a += float(met["sp_d"]); spt_a += float(met["sp_t"])
+            if args.shared_simplex_critic:
+                shared_cp, shared_opt_c = m.critic_params, m.opt_c
             main_logs[m.name] = (float(np.mean(ent_a)), float(np.mean(ev_a)), float(np.mean(kl_a)), spd_a / max(spt_a, 1.0))
 
         # 2. Train Live Main Exploiters (`exp_persist`, `exp_classic`, `exp_reset`)
@@ -847,7 +946,9 @@ def main():
         live_mains_ids = jnp.array([0] * (G_exp // 2) + [1] * (G_exp - G_exp // 2), jnp.int32)
 
         def run_exp_vs_mains(exp_l: Learner, draw_r: float, step_c: float):
-            nonlocal rng, total_env_steps
+            nonlocal rng, total_env_steps, shared_cp, shared_opt_c
+            if args.shared_simplex_critic:
+                exp_l.critic_params, exp_l.opt_c = shared_cp, shared_opt_c
             ew = ed = el = 0.0
             ro_e = jnp.asarray(exp_l.ro_prob, jnp.float32)
             dr_j = jnp.asarray(draw_r, jnp.float32)
@@ -865,6 +966,8 @@ def main():
                 total_env_steps += N_exp * T
                 exp_l.steps += N_exp * T
                 ew += float(np.sum(met["slot_w"])); ed += float(np.sum(met["slot_d"])); el += float(np.sum(met["slot_l"]))
+            if args.shared_simplex_critic:
+                shared_cp, shared_opt_c = exp_l.critic_params, exp_l.opt_c
             exp_l.rounds_since_reset += 1
             return (ew + 0.5 * ed) / max(ew + ed + el, 1.0)
 
@@ -873,6 +976,8 @@ def main():
         er_sc = run_exp_vs_mains(exp_reset, 0.0, 0.0)
 
         # 3. Train League Exploiter (`exp_league` vs full pool + live mains via Hard-PFSP)
+        if args.shared_simplex_critic:
+            exp_league.critic_params, exp_league.opt_c = shared_cp, shared_opt_c
         lw = ld = ll = 0.0
         ro_le = jnp.asarray(exp_league.ro_prob, jnp.float32)
         for u_i in range(args.exp_updates_per_round):
@@ -909,6 +1014,10 @@ def main():
                 si = int(exp_league.slot_pool_idx[g])
                 st_w[exp_league.name][si] += float(sw[g]); st_d[exp_league.name][si] += float(sd[g]); st_l[exp_league.name][si] += float(sl[g])
             lw += float(sw.sum()); ld += float(sd.sum()); ll += float(sl.sum())
+        if args.shared_simplex_critic:
+            shared_cp, shared_opt_c = exp_league.critic_params, exp_league.opt_c
+            for a in all_learners:
+                a.critic_params = shared_cp
         exp_league.rounds_since_reset += 1
         el_sc = (lw + 0.5 * ld) / max(lw + ld + ll, 1.0)
 

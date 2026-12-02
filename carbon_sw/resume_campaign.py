@@ -197,6 +197,7 @@ def main():
             sys.executable, "-u", "-m", "carbon_sw.train_league",
             "--run-id", "carbon_league_w3_gm",
             "--phase", "P3D_league_w3_gm",
+            "--shared-simplex-critic",
             "--init-ckpts", *init_w3,
             "--inject-exploiters", *all_injs,
             "--total-rounds", "350",

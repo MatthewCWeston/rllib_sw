@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-02T06:47:51Z",
+  "updated_utc": "2026-12-02T07:24:56Z",
   "files": [
     {
       "file": "p1_a2_cross_swiglu.pkl",
@@ -40,26 +40,26 @@
     {
       "file": "w2_main0_latest_milestone.pkl",
       "size_mb": 7.21,
-      "sha1": "1c0408332e0df743cd27a695d85b2eaa42b53374",
-      "desc": "Wave 2 r120 main0 full state"
+      "sha1": "2da209cbbbb93b38490f1ed7f368e39b5a0d0fa7",
+      "desc": "Wave 2 r160 main0 full state"
     },
     {
       "file": "w2_main1_latest_milestone.pkl",
       "size_mb": 7.21,
-      "sha1": "8ee830cc60fa676dc88718cfe2eb9d9b5e955206",
-      "desc": "Wave 2 r120 main1 full state"
+      "sha1": "791bcc26f41ba782ece95f9a581a76584b171f19",
+      "desc": "Wave 2 r160 main1 full state"
     },
     {
       "file": "w2_expp_latest_milestone.pkl",
       "size_mb": 7.21,
-      "sha1": "3000157330e1f1a3cb9696674a72eee3790fdb1c",
-      "desc": "Wave 2 r120 expp full state"
+      "sha1": "16ae1350b15741a33f109346c0f8f70a9fe04549",
+      "desc": "Wave 2 r160 expp full state"
     },
     {
       "file": "w2_expc_latest_milestone.pkl",
       "size_mb": 7.21,
-      "sha1": "a0c564e5be8fc780c207c2dbdd87a6fd2de79f38",
-      "desc": "Wave 2 r120 expc full state"
+      "sha1": "5220cca15463cfe6fa1c40dd49e27ff8a4921a8d",
+      "desc": "Wave 2 r160 expc full state"
     },
     {
       "file": "rt_w1_inj_00.pkl",
@@ -134,5 +134,5 @@
       "desc": "Harvested rt_w1 exploiter (selected/top_expc.pkl)"
     }
   ],
-  "latest_w2_milestone": "r120"
+  "latest_w2_milestone": "r160"
 }
