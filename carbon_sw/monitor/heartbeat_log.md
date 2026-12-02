@@ -35,3 +35,16 @@
 | `2026-12-02T06:56:05Z` | 10.44 | 13.56 | pid=None hbm=1.182G duty=None% | 14.2/47.0 | `carbon_league_w2_apex (running)` | 655.9M @ 113257.0 | GREEN |
 | `2026-12-02T06:57:59Z` | 10.47 | 13.53 | pid=None hbm=1.173G duty=None% | 14.2/47.0 | `carbon_league_w2_apex (running)` | 670.0M @ 112765.0 | GREEN |
 | `2026-12-02T07:24:56Z` | 10.92 | 13.08 | pid=None hbm=1.178G duty=None% | 14.2/47.0 | `carbon_league_w2_apex (running)` | 854.1M @ 113282.0 | GREEN |
+| `2026-12-02T07:38:32Z` | 11.14 | 12.86 | pid=None hbm=1.18G duty=None% | 14.3/47.0 | `carbon_league_w2_apex (running)` | 948.4M @ 113487.0 | GREEN |
+| `2026-12-02T07:57:49Z` | 11.47 | 12.53 | pid=None hbm=1.184G duty=None% | 14.3/47.0 | `carbon_league_w2_apex (running)` | 1085.3M @ 113897.0 | GREEN |
+| `2026-12-02T08:17:55Z` | 11.80 | 12.20 | pid=None hbm=1.18G duty=None% | 14.3/47.0 | `carbon_league_w2_apex (running)` | 1222.1M @ 114206.0 | GREEN |
+| `2026-12-02T08:37:48Z` | 12.13 | 11.87 | pid=None hbm=1.172G duty=None% | 14.3/47.0 | `carbon_league_w2_apex (running)` | 1359.0M @ 114136.0 | GREEN |
+| `2026-12-02T08:57:49Z` | 12.47 | 11.53 | pid=None hbm=1.177G duty=None% | 14.3/47.0 | `carbon_league_w2_apex (running)` | 1500.5M @ 114398.0 | GREEN |
+| `2026-12-02T09:17:49Z` | 12.80 | 11.20 | pid=None hbm=1.181G duty=None% | 14.3/47.0 | `carbon_league_w2_apex (running)` | 1637.4M @ 114332.0 | WARN: High self-play draw rate (0.690) — potential truce drift! |
+| `2026-12-02T09:37:40Z` | 13.13 | 10.87 | pid=None hbm=1.172G duty=None% | 14.3/47.0 | `carbon_league_w2_apex (running)` | 1774.2M @ 114520.0 | GREEN |
+| `2026-12-02T09:54:47Z` | 13.42 | 10.58 | pid=None hbm=1.158G duty=None% | 2.8/47.0 | `carbon_league_w2_apex (completed)` | 1887.4M @ - | GREEN |
+| `2026-12-02T09:57:36Z` | 13.46 | 10.54 | pid=None hbm=1.158G duty=None% | 8.9/47.0 | `carbon_league_w2_apex (completed)` | 1887.4M @ - | GREEN |
+| `2026-12-02T10:17:54Z` | 13.80 | 10.20 | pid=None hbm=0.139G duty=None% | 10.5/47.0 | `rt_w2_01_scratch_5050_c0 (running)` | 26.2M @ 144246.0 | GREEN |
+| `2026-12-02T10:18:26Z` | 13.81 | 10.19 | pid=None hbm=0.139G duty=None% | 10.5/47.0 | `rt_w2_01_scratch_5050_c0 (running)` | 32.8M @ 148809.0 | GREEN |
+| `2026-12-02T10:37:51Z` | 14.13 | 9.87 | pid=None hbm=0.142G duty=None% | 8.0/47.0 | `rt_w2_03_warm_classic_c0 (completed)` | 70.0M @ - | GREEN |
+| `2026-12-02T10:57:38Z` | 14.46 | 9.54 | pid=None hbm=0.146G duty=None% | 10.6/47.0 | `rt_w2_06_warm_brawler_c1 (running)` | 36.0M @ 149946.0 | GREEN |
