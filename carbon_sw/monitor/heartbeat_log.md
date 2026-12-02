@@ -48,3 +48,11 @@
 | `2026-12-02T10:18:26Z` | 13.81 | 10.19 | pid=None hbm=0.139G duty=None% | 10.5/47.0 | `rt_w2_01_scratch_5050_c0 (running)` | 32.8M @ 148809.0 | GREEN |
 | `2026-12-02T10:37:51Z` | 14.13 | 9.87 | pid=None hbm=0.142G duty=None% | 8.0/47.0 | `rt_w2_03_warm_classic_c0 (completed)` | 70.0M @ - | GREEN |
 | `2026-12-02T10:57:38Z` | 14.46 | 9.54 | pid=None hbm=0.146G duty=None% | 10.6/47.0 | `rt_w2_06_warm_brawler_c1 (running)` | 36.0M @ 149946.0 | GREEN |
+| `2026-12-02T11:37:45Z` | 15.13 | 8.87 | pid=None hbm=1.318G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 151.0M @ 72069.0 | GREEN |
+| `2026-12-02T11:57:39Z` | 15.46 | 8.54 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 240.6M @ 74001.0 | GREEN |
+| `2026-12-02T12:17:39Z` | 15.80 | 8.20 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 335.0M @ 74968.0 | GREEN |
+| `2026-12-02T12:37:42Z` | 16.13 | 7.87 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 429.4M @ 75521.0 | GREEN |
+| `2026-12-02T12:59:20Z` | 16.49 | 7.51 | pid=None hbm=1.98G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 528.5M @ 75917.0 | GREEN |
+| `2026-12-02T13:17:41Z` | 16.80 | 7.20 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 613.4M @ 76114.0 | GREEN |
+| `2026-12-02T13:37:35Z` | 17.13 | 6.87 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 707.8M @ 76304.0 | GREEN |
+| `2026-12-02T13:57:39Z` | 17.46 | 6.54 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 802.2M @ 76456.0 | GREEN |

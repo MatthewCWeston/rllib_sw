@@ -206,7 +206,7 @@ def threat_score(s):
     worst_inflicted = min(min(s1_mc[i, j], s1_mr[i, j]) for i in main_idxs)
     return (1.0 - worst_inflicted) * 1000.0 + s["elo_comb"]
 other_s1.sort(key=threat_score, reverse=True)
-tough_opps = other_s1[:8]
+tough_opps = other_s1[:12]
 
 s2_indices = [s["idx"] for s in main_s1] + [s["idx"] for s in tough_opps]
 s2_cands = [candidates[i] for i in s2_indices]

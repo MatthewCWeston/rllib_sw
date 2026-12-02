@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-02T11:01:19Z",
+  "updated_utc": "2026-12-02T13:58:13Z",
   "files": [
     {
       "file": "p1_a2_cross_swiglu.pkl",
@@ -60,6 +60,30 @@
       "size_mb": 7.21,
       "sha1": "626a240b8c824c2e8013db384587d50a2e1e18f8",
       "desc": "Wave 2 r400 expc full state"
+    },
+    {
+      "file": "w3_main0_latest_milestone.pkl",
+      "size_mb": 7.13,
+      "sha1": "5fc678868d251dc29e1ec192009ee2f98c7c4a8f",
+      "desc": "Wave 3 r160 main0 full state"
+    },
+    {
+      "file": "w3_main1_latest_milestone.pkl",
+      "size_mb": 7.13,
+      "sha1": "4e30292b64fa8ffc2d49d9285f315373b430849f",
+      "desc": "Wave 3 r160 main1 full state"
+    },
+    {
+      "file": "w3_expp_latest_milestone.pkl",
+      "size_mb": 7.13,
+      "sha1": "0175b8cfad6749384975d7243cb8a92b3182043f",
+      "desc": "Wave 3 r160 expp full state"
+    },
+    {
+      "file": "w3_expc_latest_milestone.pkl",
+      "size_mb": 7.13,
+      "sha1": "1cdeb23a09e12900d0a6c0c842c06a68fe335242",
+      "desc": "Wave 3 r160 expc full state"
     },
     {
       "file": "rt_w1_inj_00.pkl",
@@ -212,5 +236,6 @@
       "desc": "Harvested rt_w2 exploiter (selected/top_expc.pkl)"
     }
   ],
-  "latest_w2_milestone": "r400"
+  "latest_w2_milestone": "r400",
+  "latest_w3_milestone": "r160"
 }
