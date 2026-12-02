@@ -2,15 +2,22 @@
 """
 One-Command Seamless Campaign Resumer for `carbon_sw`.
 
-Whether invoked on the original machine or on a brand-new clone of the git branch
-(where `runs/**/*.pkl` was gitignored and only `carbon_sw/resume_checkpoints/` is present),
-this script automatically detects the exact completed milestone and executes all remaining
-phases end-to-end:
-  - Phase 3B: Finish remaining rounds of Grand League Wave 2 (`carbon_league_w2_apex`)
-  - Phase 3C: Run Zero-Leakage Wave-2 Selection + 6-Exploiter Red-Team Gauntlet #2 (`rt_w2`)
-  - Phase 3D: Run Grand League Wave 3 Grandmaster Consolidation (`carbon_league_w3_gm`, 350 rounds)
-  - Phase 4:  Final Zero-Leakage Selection, Full 3-Way Export (`JAX==PyTorch==ONNX`), and
-              1,000-game/matchup Official Verification on Unmodified Python `SW_1v1_env.py`.
+Works identically whether invoked on the original runtime or on a brand-new clone of `carbon_sw`
+(where `runs/**/*.pkl` is gitignored and `carbon_sw/resume_checkpoints/` holds all learner states,
+trajectory milestones, and harvested red-team exploiters).
+
+Automatically detects the exact completed milestone from local `runs/` + `resume_checkpoints/manifest.json`
+and executes all remaining phases end-to-end:
+  - Phase 3B: Wave 2 Apex Hardening (`carbon_league_w2_apex`, 400 rounds — completed)
+  - Phase 3C: Wave 2 Zero-Leakage Selection + 6-Exploiter Red-Team Gauntlet #2 (`rt_w2` — completed)
+  - Phase 3D: Finish remaining rounds of Wave 3 Grandmaster Consolidation (`carbon_league_w3_gm`,
+              340 total rounds with `--shared-simplex-critic` + unified bounded `emb_agent_id`)
+  - Phase 4:  Full Grand Validation (`carbon_sw.run_phase4_validation`):
+              1. Zero-Leakage Grand Selection + 6x70M Final Red-Team Audit (`rt_final_audit`)
+              2. Matched 70M Scratch 50/50 Exploitability Benchmark across all prior branches
+              3. 1,024-game/pair Dual-Mode Cross-Branch TPU Championship Tournament
+              4. 45,000-game 100%-JAX-Free Official Unmodified Python `SW_1v1_env.py` Verification
+              5. Publication-grade figure generation (`docs/figures/*.png`) & bundle sync.
 
 Usage:
   TORCH_DEVICE_BACKEND_AUTOLOAD=0 PYTHONPATH=/content/rllib_sw python3 -u -m carbon_sw.resume_campaign
@@ -70,6 +77,7 @@ def main():
 
     manifest = json.loads((BUNDLE_DIR / "manifest.json").read_text())
     rt_w1_injs = [str(p) for p in sorted(BUNDLE_DIR.glob("rt_w1_inj_*.pkl"))]
+    rt_w2_injs = [str(p) for p in sorted(BUNDLE_DIR.glob("rt_w2_inj_*.pkl"))]
     base_seeds = [
         str(BUNDLE_DIR / "w1_main0_r400.pkl"),
         str(BUNDLE_DIR / "w1_main1_r400.pkl"),
@@ -79,172 +87,130 @@ def main():
         str(BUNDLE_DIR / "p1b_s1_orbital.pkl"),
     ]
 
-    # 1. Detect Wave 2 state
+    # 1. Detect Wave 2 + rt_w2 completion (from local runs/ OR tracked manifest/gauntlet_summary.json)
     w2_orig = CARBON_DIR / "runs/carbon_league_w2_apex"
-    w2_res = CARBON_DIR / "runs/carbon_league_w2_apex_resumed"
-    active_w2_dir = w2_orig
+    rt_w2_summary = CARBON_DIR / "runs/redteam/rt_w2/gauntlet_summary.json"
+    w2_done = (
+        (w2_orig / "league_pool.pkl").exists()
+        or manifest.get("latest_w2_milestone") == "r400"
+        or rt_w2_summary.exists()
+    )
+    print(f"[RESUME] Phase 3B (Wave 2 Apex, 400r = 1.89B): {'COMPLETED' if w2_done else 'PENDING'}")
+    print(f"[RESUME] Phase 3C (Red-Team Gauntlet rt_w2):   {'COMPLETED' if rt_w2_summary.exists() else 'PENDING'}")
 
-    w2_done = (w2_orig / "main0_r400.pkl").exists() or (w2_orig / "league_pool.pkl").exists()
-    if not w2_done and (w2_res / "league_pool.pkl").exists():
-        w2_done = True
-        active_w2_dir = w2_res
+    # 2. Detect Wave 3 (`carbon_league_w3_gm`, 340 total rounds, `--shared-simplex-critic`)
+    w3_orig = CARBON_DIR / "runs/carbon_league_w3_gm"
+    w3_res = CARBON_DIR / "runs/carbon_league_w3_gm_resumed"
+    active_w3_dir = w3_orig
 
-    if not w2_done:
-        # Check latest milestone on local disk first, else resume_checkpoints bundle
-        local_m0 = sorted(w2_orig.glob("main0_r*.pkl")) if w2_orig.exists() else []
-        if local_m0:
-            done_tag = local_m0[-1].stem.split("_")[-1]
+    w3_done = (
+        (w3_orig / "league_pool.pkl").exists()
+        or (w3_orig / "main0_r340.pkl").exists()
+        or (w3_res / "league_pool.pkl").exists()
+        or bool(manifest.get("w3_completed", False))
+    )
+    if (w3_res / "league_pool.pkl").exists():
+        active_w3_dir = w3_res
+
+    if not w3_done:
+        local_w3_m0 = sorted(w3_orig.glob("main0_r*.pkl")) if w3_orig.exists() else []
+        if local_w3_m0:
+            done_tag = local_w3_m0[-1].stem.split("_")[-1]
             done_r = int(done_tag.lstrip("r"))
-            expc_ck = str(w2_orig / f"expc_{done_tag}.pkl")
-            init_w2 = [
-                str(w2_orig / f"main0_{done_tag}.pkl"),
-                str(w2_orig / f"main1_{done_tag}.pkl"),
-                str(w2_orig / f"expp_{done_tag}.pkl"),
-                expc_ck,
-            ] + base_seeds[:4]
-        elif (BUNDLE_DIR / "w2_main0_latest_milestone.pkl").exists():
-            done_tag = manifest.get("latest_w2_milestone", "r120")
+            expc_ck = str(w3_orig / f"expc_{done_tag}.pkl")
+            init_w3 = [
+                str(w3_orig / f"main0_{done_tag}.pkl"),
+                str(w3_orig / f"main1_{done_tag}.pkl"),
+                str(w3_orig / f"expp_{done_tag}.pkl"),
+            ]
+        elif (BUNDLE_DIR / "w3_main0_latest_milestone.pkl").exists():
+            done_tag = manifest.get("latest_w3_milestone", "r240")
             done_r = int(done_tag.lstrip("r"))
-            expc_ck = str(BUNDLE_DIR / "w2_expc_latest_milestone.pkl")
-            init_w2 = [
-                str(BUNDLE_DIR / "w2_main0_latest_milestone.pkl"),
-                str(BUNDLE_DIR / "w2_main1_latest_milestone.pkl"),
-                str(BUNDLE_DIR / "w2_expp_latest_milestone.pkl"),
-                expc_ck,
-            ] + base_seeds[:4]
+            expc_ck = str(BUNDLE_DIR / "w3_expc_latest_milestone.pkl")
+            init_w3 = [
+                str(BUNDLE_DIR / "w3_main0_latest_milestone.pkl"),
+                str(BUNDLE_DIR / "w3_main1_latest_milestone.pkl"),
+                str(BUNDLE_DIR / "w3_expp_latest_milestone.pkl"),
+            ]
         else:
             done_r = 0
             expc_ck = None
-            init_w2 = base_seeds
+            init_w3 = []
 
-        rem_rounds = max(400 - done_r, 40)
-        print(f"[RESUME] Phase 3B (Wave 2 Apex): {done_r}/400 rounds completed -> {rem_rounds} rounds remaining.", flush=True)
-        cmd_w2 = [
+        # Append Wave-2, Wave-1, and Phase-1 diverse anchor seeds into protected pool slots
+        for anc in [
+            BUNDLE_DIR / "w2_rt_champ0.pkl",
+            BUNDLE_DIR / "w2_rt_champ1.pkl",
+            BUNDLE_DIR / "w2_snap_main1_r360.pkl",
+            BUNDLE_DIR / "w1_main0_r400.pkl",
+            BUNDLE_DIR / "p1_a2_cross_swiglu.pkl",
+            *[p for p in sorted(BUNDLE_DIR.glob("w3_snap_*.pkl"))],
+        ]:
+            if anc.exists():
+                init_w3.append(str(anc))
+
+        rem_rounds = max(340 - done_r, 20)
+        # Scale initial LR smoothly to match cosine schedule continuation from `done_r / 340`
+        import math
+        prog = min(max(done_r / 340.0, 0.0), 1.0)
+        alpha = 0.35
+        cur_lr = 3.6e-5 * (alpha + (1.0 - alpha) * 0.5 * (1.0 + math.cos(math.pi * prog)))
+        next_min_ratio = (3.6e-5 * alpha) / max(cur_lr, 1e-8)
+
+        all_injs = rt_w1_injs + rt_w2_injs
+        cmd_w3 = [
             sys.executable, "-u", "-m", "carbon_sw.train_league",
-            "--run-id", "carbon_league_w2_apex_resumed",
-            "--phase", "P3B_league_w2_resumed",
-            "--init-ckpts", *init_w2,
-            "--inject-exploiters", *rt_w1_injs,
-            *(["--exp-classic-ckpt", expc_ck] if expc_ck else []),
-            "--total-rounds", str(rem_rounds),
-            "--main-updates-per-round", "16",
-            "--exp-updates-per-round", "12",
-            "--vf-warmup-updates", "6",
-            "--num-envs", "1536", "--sp-envs", "384", "--anchor-envs", "128", "--num-slots", "8",
-            "--exp-num-envs", "2048", "--exp-num-slots", "8",
-            "--ppo-epochs", "2",
-            "--lr", "5.2e-5", "--lr-min-ratio", "0.35", "--exp-lr", "1.25e-4",
-            "--clip-param", "0.14",
-            "--ent-coef", "0.00050", "--ent-coef-end", "0.00030", "--exp-ent-coef", "0.00070",
-            "--random-orbit-prob", "0.60",
-            "--max-pool-size", "160",
-            "--snapshot-every-rounds", "4",
-            "--persist-snap-every", "8",
-            "--exp-max-rounds", "32",
-            "--eval-every-rounds", "20",
-            "--seed", "4242",
-        ]
-        if args.dry_run:
-            print("[DRY-RUN] Would run:", " ".join(cmd_w2))
-            return
-        _ensure_telemetry_daemon()
-        _run(cmd_w2)
-        active_w2_dir = w2_res
-        _sync_bundle()
-    else:
-        print(f"[RESUME] Phase 3B (Wave 2 Apex) already complete at {active_w2_dir}.", flush=True)
-
-    if args.dry_run:
-        print("[DRY-RUN] Subsequent phases queued: rt_w2 -> carbon_league_w3_gm (350r) -> Phase 4 Verification.")
-        return
-
-    _ensure_telemetry_daemon()
-
-    # 2. Phase 3C: Adversarial Red-Team Gauntlet #2 (`rt_w2`)
-    rt_w2_summary = CARBON_DIR / "runs/redteam/rt_w2/gauntlet_summary.json"
-    if not rt_w2_summary.exists():
-        extra_pool = base_seeds + rt_w1_injs
-        if w2_orig.exists() and active_w2_dir != w2_orig:
-            extra_pool.extend(str(p) for p in sorted(w2_orig.glob("main*_r*.pkl")))
-        _run([
-            sys.executable, "-u", "-m", "carbon_sw.run_redteam_gauntlet",
-            "--league-dir", str(active_w2_dir),
-            "--gauntlet-id", "rt_w2",
-            "--extra-internal-ckpts", *extra_pool,
-            "--steps-per-rt", "70000000",
-            "--stage1-games", "256",
-            "--stage2-games", "1024",
-            "--seed", "9200",
-        ])
-        _sync_bundle()
-
-    # 3. Phase 3D: Grand League Wave 3 — Grandmaster Consolidation (`carbon_league_w3_gm`, 350 rounds)
-    w3_dir = CARBON_DIR / "runs/carbon_league_w3_gm"
-    if not (w3_dir / "league_pool.pkl").exists():
-        rt_w2_data = json.loads(rt_w2_summary.read_text())
-        all_injs = rt_w1_injs + rt_w2_data.get("harvested_exploiters", [])
-        w2_sel = CARBON_DIR / "runs/redteam/rt_w2/selected"
-        init_w3 = [
-            str(w2_sel / "champ0.pkl"),
-            str(w2_sel / "champ1.pkl"),
-            str(w2_sel / "top_expp.pkl"),
-            str(w2_sel / "fortress.pkl"),
-            str(BUNDLE_DIR / "w1_main0_r400.pkl"),
-            str(BUNDLE_DIR / "w1_main1_r400.pkl"),
-            str(BUNDLE_DIR / "p1_a2_cross_swiglu.pkl"),
-        ]
-        _run([
-            sys.executable, "-u", "-m", "carbon_sw.train_league",
-            "--run-id", "carbon_league_w3_gm",
-            "--phase", "P3D_league_w3_gm",
+            "--run-id", "carbon_league_w3_gm_resumed" if done_r > 0 else "carbon_league_w3_gm",
+            "--phase", "P3D_league_w3_gm_resumed" if done_r > 0 else "P3D_league_w3_gm",
             "--shared-simplex-critic",
             "--init-ckpts", *init_w3,
             "--inject-exploiters", *all_injs,
-            "--total-rounds", "340",
+            *(["--exp-classic-ckpt", expc_ck] if expc_ck and Path(expc_ck).exists() else []),
+            "--total-rounds", str(rem_rounds),
             "--main-updates-per-round", "16",
             "--exp-updates-per-round", "12",
-            "--vf-warmup-updates", "6",
+            "--vf-warmup-updates", "0" if done_r > 0 else "6",
             "--num-envs", "1536", "--sp-envs", "384", "--anchor-envs", "128", "--num-slots", "8",
             "--exp-num-envs", "2048", "--exp-num-slots", "8",
             "--ppo-epochs", "2",
-            "--lr", "3.6e-5", "--lr-min-ratio", "0.35", "--exp-lr", "1.15e-4",
+            "--lr", f"{cur_lr:.6g}", "--lr-min-ratio", f"{next_min_ratio:.4f}", "--exp-lr", "1.15e-4",
             "--clip-param", "0.12",
-            "--ent-coef", "0.00042", "--ent-coef-end", "0.00025", "--exp-ent-coef", "0.00065",
+            "--ent-coef", f"{0.00042 - (0.00042 - 0.00025) * prog:.6g}",
+            "--ent-coef-end", "0.00025",
+            "--exp-ent-coef", "0.00065",
             "--random-orbit-prob", "0.65",
             "--max-pool-size", "184",
             "--snapshot-every-rounds", "4",
             "--persist-snap-every", "8",
             "--exp-max-rounds", "32",
             "--eval-every-rounds", "20",
-            "--seed", "8080",
-        ])
-        _sync_bundle()
+            "--seed", str(8080 + done_r),
+        ]
+        print(
+            f"[RESUME] Phase 3D (Wave 3 Shared-Simplex Grandmaster): {done_r}/340 rounds completed "
+            f"-> {rem_rounds} rounds remaining (resumed lr={cur_lr:.2e}, vf_warmup=0).",
+            flush=True,
+        )
+        if args.dry_run:
+            print("[DRY-RUN] Would run Wave 3 continuation:\n ", " ".join(cmd_w3))
+            print("[DRY-RUN] Followed immediately by:\n ", f"{sys.executable} -u -m carbon_sw.run_phase4_validation --league-dir {w3_res if done_r > 0 else w3_orig}")
+            return
 
-    # 4. Phase 4: Final Zero-Leakage Selection, Audit & Official Python SW_1v1_env Verification
-    final_rt = CARBON_DIR / "runs/redteam/rt_final_audit/gauntlet_summary.json"
-    if not final_rt.exists():
-        rt_w2_data = json.loads(rt_w2_summary.read_text())
-        extra_final = base_seeds + rt_w1_injs + rt_w2_data.get("harvested_exploiters", [])
-        _run([
-            sys.executable, "-u", "-m", "carbon_sw.run_redteam_gauntlet",
-            "--league-dir", str(w3_dir),
-            "--gauntlet-id", "rt_final_audit",
-            "--extra-internal-ckpts", *extra_final,
-            "--steps-per-rt", "75000000",
-            "--stage1-games", "256",
-            "--stage2-games", "1024",
-            "--seed", "9900",
-        ])
-        _run([
-            sys.executable, "-u", "-m", "carbon_sw.eval_python_official",
-            "--onnx", str(CARBON_DIR / "final_agent/actor.onnx"),
-            "--name", "carbon_final_champ",
-            "--n-games", "1000",
-            "--workers", "20",
-            "--out-json", str(CARBON_DIR / "runs/final_official_python_eval.json"),
-        ])
+        _ensure_telemetry_daemon()
+        _run(cmd_w3)
+        active_w3_dir = w3_res if done_r > 0 else w3_orig
         _sync_bundle()
+    else:
+        print(f"[RESUME] Phase 3D (Wave 3 Grandmaster) already complete at {active_w3_dir}.", flush=True)
+        if args.dry_run:
+            print("[DRY-RUN] Would run Phase 4 Grand Validation:\n ", f"{sys.executable} -u -m carbon_sw.run_phase4_validation --league-dir {active_w3_dir}")
+            return
 
+    _ensure_telemetry_daemon()
+    _run([
+        sys.executable, "-u", "-m", "carbon_sw.run_phase4_validation",
+        "--league-dir", str(active_w3_dir),
+    ])
     print("\n[RESUME] ALL CAMPAIGN PHASES COMPLETED SUCCESSFULLY!", flush=True)
 
 

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-02T13:58:13Z",
+  "updated_utc": "2026-12-02T15:09:36Z",
   "files": [
     {
       "file": "p1_a2_cross_swiglu.pkl",
@@ -35,7 +35,7 @@
       "file": "w1_expp_r400.pkl",
       "size_mb": 7.19,
       "sha1": "7d28da2b6ed8c6f28892916bb63c84a62a8d69e2",
-      "desc": "Wave 1 r=400 persistent exploiter (21.6% Nash pillar)"
+      "desc": "Wave 1 r=400 persistent exploiter"
     },
     {
       "file": "w2_main0_latest_milestone.pkl",
@@ -62,28 +62,112 @@
       "desc": "Wave 2 r400 expc full state"
     },
     {
+      "file": "w2_snap_main1_r360.pkl",
+      "size_mb": 3.61,
+      "sha1": "103fbd5502c0a4f6571f20e18e4cafbb678f46a2",
+      "desc": "Wave 2 r=360 main_1 trajectory milestone"
+    },
+    {
+      "file": "w2_rt_champ0.pkl",
+      "size_mb": 3.61,
+      "sha1": "80ec7bbea8bad9a1641387c15d8be93cc4b9de48",
+      "desc": "Wave 2 zero-leakage #1 champion (main1_r400)"
+    },
+    {
+      "file": "w2_rt_champ1.pkl",
+      "size_mb": 3.61,
+      "sha1": "3a5d7f5e5850347875dbdfd48b867cda7eb3e25c",
+      "desc": "Wave 2 zero-leakage #2 fortress/partner (main0_r320)"
+    },
+    {
+      "file": "w2_rt_top_expp.pkl",
+      "size_mb": 3.61,
+      "sha1": "4e2cf955509c468ce19a8801edc7c144b3c7e9b1",
+      "desc": "Wave 2 top persistent exploiter"
+    },
+    {
       "file": "w3_main0_latest_milestone.pkl",
       "size_mb": 7.13,
-      "sha1": "5fc678868d251dc29e1ec192009ee2f98c7c4a8f",
-      "desc": "Wave 3 r160 main0 full state"
+      "sha1": "db6117729f64b8ce7874bc7079bb7b5bcdbdef8a",
+      "desc": "Wave 3 r240 main0 full state (Shared 4-Simplex Critic)"
     },
     {
       "file": "w3_main1_latest_milestone.pkl",
       "size_mb": 7.13,
-      "sha1": "4e30292b64fa8ffc2d49d9285f315373b430849f",
-      "desc": "Wave 3 r160 main1 full state"
+      "sha1": "a80e9f46b70d668ad8d1cbdb72e229677af66d15",
+      "desc": "Wave 3 r240 main1 full state (Shared 4-Simplex Critic)"
     },
     {
       "file": "w3_expp_latest_milestone.pkl",
       "size_mb": 7.13,
-      "sha1": "0175b8cfad6749384975d7243cb8a92b3182043f",
-      "desc": "Wave 3 r160 expp full state"
+      "sha1": "bd3e9f5c29c0cf4cd387c9ca1e523063dc7a3565",
+      "desc": "Wave 3 r240 expp full state (Shared 4-Simplex Critic)"
     },
     {
       "file": "w3_expc_latest_milestone.pkl",
       "size_mb": 7.13,
-      "sha1": "1cdeb23a09e12900d0a6c0c842c06a68fe335242",
-      "desc": "Wave 3 r160 expc full state"
+      "sha1": "88e9a3f2339e0a6bdb512dfe5b4d13d54e16c1d6",
+      "desc": "Wave 3 r240 expc full state (Shared 4-Simplex Critic)"
+    },
+    {
+      "file": "w3_snap_main0_r080.pkl",
+      "size_mb": 3.61,
+      "sha1": "15db83d92ddeb722411de6de370e6638d1b28ba9",
+      "desc": "Wave 3 r080 main_0 snapshot"
+    },
+    {
+      "file": "w3_snap_main1_r080.pkl",
+      "size_mb": 3.61,
+      "sha1": "42766bf8289b25c2a14342d137263260ffc86d41",
+      "desc": "Wave 3 r080 main_1 snapshot"
+    },
+    {
+      "file": "w3_snap_main0_r120.pkl",
+      "size_mb": 3.61,
+      "sha1": "2f76dc148f4730c217666f10df71f892e7bdb8a1",
+      "desc": "Wave 3 r120 main_0 snapshot"
+    },
+    {
+      "file": "w3_snap_main1_r120.pkl",
+      "size_mb": 3.61,
+      "sha1": "513b649a77edee8f6438c31f29f797a2a42b8e67",
+      "desc": "Wave 3 r120 main_1 snapshot"
+    },
+    {
+      "file": "w3_snap_main0_r160.pkl",
+      "size_mb": 3.61,
+      "sha1": "d855f54aacfb4f36f724a893bd791bbdb4957cc3",
+      "desc": "Wave 3 r160 main_0 snapshot"
+    },
+    {
+      "file": "w3_snap_main1_r160.pkl",
+      "size_mb": 3.61,
+      "sha1": "791f4d6415d1ad896a77db9e59d75ccd425fa728",
+      "desc": "Wave 3 r160 main_1 snapshot"
+    },
+    {
+      "file": "w3_snap_main0_r200.pkl",
+      "size_mb": 3.61,
+      "sha1": "825ecfa4801f8c670c69dab19ffdb2bce032773d",
+      "desc": "Wave 3 r200 main_0 snapshot"
+    },
+    {
+      "file": "w3_snap_main1_r200.pkl",
+      "size_mb": 3.61,
+      "sha1": "ed9fe3e32ce6f468a88db1968805d8d157779f4e",
+      "desc": "Wave 3 r200 main_1 snapshot"
+    },
+    {
+      "file": "w3_best_internal.pkl",
+      "size_mb": 3.61,
+      "sha1": "8d8cba0f74d8ad8a1bc4b862ff53b84a91b20fbf",
+      "desc": "Wave 3 live best internal Elo checkpoint"
+    },
+    {
+      "file": "w3_best_fortress.pkl",
+      "size_mb": 3.61,
+      "sha1": "c299fbb15a37d4a495d78306249cfa4e13301ced",
+      "desc": "Wave 3 live best fortress checkpoint"
     },
     {
       "file": "rt_w1_inj_00.pkl",
@@ -237,5 +321,7 @@
     }
   ],
   "latest_w2_milestone": "r400",
-  "latest_w3_milestone": "r160"
+  "rt_w2_completed": true,
+  "latest_w3_milestone": "r240",
+  "w3_completed": false
 }

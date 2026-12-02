@@ -17,6 +17,7 @@ Strict Integrity Guarantee:
   - Step 4 runs `45,000` exact games (`1,000` games × `15` matchups × `3` policies: `carbon_champ`,
     `carbon_fortress`, and `carbon_nash_ensemble`) on the 100%-JAX-free unmodified Python `SW_1v1_env.py`.
 """
+import argparse
 import json
 import os
 import shutil
@@ -66,12 +67,19 @@ cb = Path("/content/rllib_sw/carbon_sw")
 bd = cb / "resume_checkpoints"
 rel = Path("/content/rllib_sw/checkpoints_release")
 
+w2_c0 = cb / "runs/redteam/rt_w2/selected/champ0.pkl"
+if not w2_c0.exists():
+    w2_c0 = bd / "w2_rt_champ0.pkl"
+w2_c1 = cb / "runs/redteam/rt_w2/selected/champ1.pkl"
+if not w2_c1.exists():
+    w2_c1 = bd / "w2_rt_champ1.pkl"
+
 agents = [
     make_pkl_agent("carbon_w3_champ", str(cb / "final_agent/champion.pkl")),
     make_pkl_agent("carbon_w3_champ1", str(cb / "runs/redteam/rt_final_audit/selected/champ1.pkl")),
     make_pkl_agent("carbon_w3_fortress", str(cb / "final_agent_fortress/champion.pkl")),
-    make_pkl_agent("carbon_w2_champ0", str(cb / "runs/redteam/rt_w2/selected/champ0.pkl")),
-    make_pkl_agent("carbon_w2_champ1", str(cb / "runs/redteam/rt_w2/selected/champ1.pkl")),
+    make_pkl_agent("carbon_w2_champ0", str(w2_c0)),
+    make_pkl_agent("carbon_w2_champ1", str(w2_c1)),
     make_pkl_agent("carbon_w1_champ0", str(bd / "w1_main0_r400.pkl")),
     make_pkl_agent("carbon_w1_champ1", str(bd / "w1_main1_r400.pkl")),
     make_pkl_agent("carbon_p1_a2_scratch", str(bd / "p1_a2_cross_swiglu.pkl")),
@@ -130,27 +138,45 @@ print(f"[TOURNAMENT] Saved Grand Cross-Branch results to {out_json}", flush=True
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    default_w3 = (
+        CARBON_DIR / "runs/carbon_league_w3_gm_resumed"
+        if (CARBON_DIR / "runs/carbon_league_w3_gm_resumed/league_pool.pkl").exists()
+        else CARBON_DIR / "runs/carbon_league_w3_gm"
+    )
+    ap.add_argument("--league-dir", default=str(default_w3))
+    args = ap.parse_args()
+
     t0 = time.time()
     VAL_DIR.mkdir(parents=True, exist_ok=True)
+    league_dir = Path(args.league_dir)
 
     # 1. Step 1: Zero-Leakage Grand Selection + 6-Exploiter Final Red-Team Audit (`rt_final_audit`)
     rt_final_summary = CARBON_DIR / "runs/redteam/rt_final_audit/gauntlet_summary.json"
     if not rt_final_summary.exists():
-        extra_ckpts = [
-            str(CARBON_DIR / "runs/redteam/rt_w2/selected/champ0.pkl"),
-            str(CARBON_DIR / "runs/redteam/rt_w2/selected/champ1.pkl"),
-            str(CARBON_DIR / "runs/carbon_league_w2_apex/main1_r360.pkl"),
-            str(CARBON_DIR / "runs/carbon_league_w2_apex/main0_r400.pkl"),
-            str(BUNDLE_DIR / "w1_main0_r400.pkl"),
-            str(BUNDLE_DIR / "w1_main1_r400.pkl"),
-            str(BUNDLE_DIR / "p1_a2_cross_swiglu.pkl"),
-            str(BUNDLE_DIR / "p1b_s1_orbital.pkl"),
-            *[str(p) for p in sorted(BUNDLE_DIR.glob("rt_w1_inj_*.pkl"))],
-            *[str(p) for p in sorted(BUNDLE_DIR.glob("rt_w2_inj_*.pkl"))],
+        cand_paths = [
+            CARBON_DIR / "runs/redteam/rt_w2/selected/champ0.pkl",
+            CARBON_DIR / "runs/redteam/rt_w2/selected/champ1.pkl",
+            CARBON_DIR / "runs/carbon_league_w2_apex/main1_r360.pkl",
+            CARBON_DIR / "runs/carbon_league_w2_apex/main0_r400.pkl",
+            BUNDLE_DIR / "w2_rt_champ0.pkl",
+            BUNDLE_DIR / "w2_rt_champ1.pkl",
+            BUNDLE_DIR / "w2_snap_main1_r360.pkl",
+            BUNDLE_DIR / "w2_main0_latest_milestone.pkl",
+            BUNDLE_DIR / "w2_main1_latest_milestone.pkl",
+            *sorted(BUNDLE_DIR.glob("w3_snap_main*.pkl")),
+            *sorted((CARBON_DIR / "runs/carbon_league_w3_gm").glob("main*_r*.pkl")),
+            BUNDLE_DIR / "w1_main0_r400.pkl",
+            BUNDLE_DIR / "w1_main1_r400.pkl",
+            BUNDLE_DIR / "p1_a2_cross_swiglu.pkl",
+            BUNDLE_DIR / "p1b_s1_orbital.pkl",
+            *sorted(BUNDLE_DIR.glob("rt_w1_inj_*.pkl")),
+            *sorted(BUNDLE_DIR.glob("rt_w2_inj_*.pkl")),
         ]
+        extra_ckpts = [str(p) for p in cand_paths if p.exists()]
         _run([
             sys.executable, "-u", "-m", "carbon_sw.run_redteam_gauntlet",
-            "--league-dir", str(CARBON_DIR / "runs/carbon_league_w3_gm"),
+            "--league-dir", str(league_dir),
             "--gauntlet-id", "rt_final_audit",
             "--extra-internal-ckpts", *extra_ckpts,
             "--steps-per-rt", "70000000",
