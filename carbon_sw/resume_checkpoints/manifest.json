@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-02T15:09:36Z",
+  "updated_utc": "2026-12-02T19:39:52Z",
   "files": [
     {
       "file": "p1_a2_cross_swiglu.pkl",
@@ -88,26 +88,26 @@
     {
       "file": "w3_main0_latest_milestone.pkl",
       "size_mb": 7.13,
-      "sha1": "db6117729f64b8ce7874bc7079bb7b5bcdbdef8a",
-      "desc": "Wave 3 r240 main0 full state (Shared 4-Simplex Critic)"
+      "sha1": "fee601c1167b3653590e7a1b60eafdda86756c05",
+      "desc": "Wave 3 r340 main0 full state (Shared 4-Simplex Critic)"
     },
     {
       "file": "w3_main1_latest_milestone.pkl",
       "size_mb": 7.13,
-      "sha1": "a80e9f46b70d668ad8d1cbdb72e229677af66d15",
-      "desc": "Wave 3 r240 main1 full state (Shared 4-Simplex Critic)"
+      "sha1": "65bc3b81f6dee7d51782b0326c3c1e6d419bd0ff",
+      "desc": "Wave 3 r340 main1 full state (Shared 4-Simplex Critic)"
     },
     {
       "file": "w3_expp_latest_milestone.pkl",
       "size_mb": 7.13,
-      "sha1": "bd3e9f5c29c0cf4cd387c9ca1e523063dc7a3565",
-      "desc": "Wave 3 r240 expp full state (Shared 4-Simplex Critic)"
+      "sha1": "7beed7dea55da5cf52de13c736ba85c8c40bafce",
+      "desc": "Wave 3 r340 expp full state (Shared 4-Simplex Critic)"
     },
     {
       "file": "w3_expc_latest_milestone.pkl",
       "size_mb": 7.13,
-      "sha1": "88e9a3f2339e0a6bdb512dfe5b4d13d54e16c1d6",
-      "desc": "Wave 3 r240 expc full state (Shared 4-Simplex Critic)"
+      "sha1": "f9a672ea3050d8f6c6c3cf57d0dcecdbbc8f3985",
+      "desc": "Wave 3 r340 expc full state (Shared 4-Simplex Critic)"
     },
     {
       "file": "w3_snap_main0_r080.pkl",
@@ -158,9 +158,45 @@
       "desc": "Wave 3 r200 main_1 snapshot"
     },
     {
+      "file": "w3_snap_main0_r240.pkl",
+      "size_mb": 3.61,
+      "sha1": "071c4194a39d6fc2fc8c6a1e6a224b40b6bf6bb0",
+      "desc": "Wave 3 r240 main_0 snapshot"
+    },
+    {
+      "file": "w3_snap_main1_r240.pkl",
+      "size_mb": 3.61,
+      "sha1": "3fa10a8699d3c97ec30d296bdabf54f36772c054",
+      "desc": "Wave 3 r240 main_1 snapshot"
+    },
+    {
+      "file": "w3_snap_main0_r280.pkl",
+      "size_mb": 3.61,
+      "sha1": "da2743082fa2d7d17476d7835d95847b713f7c0a",
+      "desc": "Wave 3 r280 main_0 snapshot"
+    },
+    {
+      "file": "w3_snap_main1_r280.pkl",
+      "size_mb": 3.61,
+      "sha1": "236f7e60849a057374431742437c0f19fb5dcd08",
+      "desc": "Wave 3 r280 main_1 snapshot"
+    },
+    {
+      "file": "w3_snap_main0_r320.pkl",
+      "size_mb": 3.61,
+      "sha1": "9c79afc1a777c3ae60afb374e70cd3a1cc8ac676",
+      "desc": "Wave 3 r320 main_0 snapshot"
+    },
+    {
+      "file": "w3_snap_main1_r320.pkl",
+      "size_mb": 3.61,
+      "sha1": "8f506ccbe16326d6f262040c2e9cd85e74c89a00",
+      "desc": "Wave 3 r320 main_1 snapshot"
+    },
+    {
       "file": "w3_best_internal.pkl",
       "size_mb": 3.61,
-      "sha1": "8d8cba0f74d8ad8a1bc4b862ff53b84a91b20fbf",
+      "sha1": "570c32361082c00b5d292cd3c84f78188e0a40a8",
       "desc": "Wave 3 live best internal Elo checkpoint"
     },
     {
@@ -318,10 +354,100 @@
       "size_mb": 3.61,
       "sha1": "8df2895473b0026518ec883d27d98190c838e8b9",
       "desc": "Harvested rt_w2 exploiter (selected/top_expc.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_00.pkl",
+      "size_mb": 3.61,
+      "sha1": "2ffd06804bfccbd2ba338d62d5ac8354b0159543",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_01_scratch_5050_c0/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_01.pkl",
+      "size_mb": 3.61,
+      "sha1": "043260abdda5f035f9f03629c8c52130438e6d3f",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_01_scratch_5050_c0/best_classic_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_02.pkl",
+      "size_mb": 3.61,
+      "sha1": "dfbc9dde0c92e9b259b299626796f81b53b17213",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_02_scratch_classic_c0/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_03.pkl",
+      "size_mb": 3.61,
+      "sha1": "fa559fd044e829ae3783873410f266f8a6138204",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_03_warm_classic_c0/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_04.pkl",
+      "size_mb": 3.61,
+      "sha1": "f9ea32acf7aba04ea34dc9f3e164518c2e78f1b5",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_03_warm_classic_c0/best_classic_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_05.pkl",
+      "size_mb": 3.61,
+      "sha1": "0c0d82ca374fbca7f89a56f35894fc621d51ff18",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_03_warm_classic_c0/best_rand_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_06.pkl",
+      "size_mb": 3.61,
+      "sha1": "88b6908b965383b45f69ea6f6ca4b43fb29c2ba6",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_04_warm_rand_c0/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_07.pkl",
+      "size_mb": 3.61,
+      "sha1": "42aa56103a07bcef33436d2677eab909806da9c4",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_04_warm_rand_c0/best_classic_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_08.pkl",
+      "size_mb": 3.61,
+      "sha1": "95d2a065461bc76ec859575b675e57816e73d418",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_04_warm_rand_c0/best_rand_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_09.pkl",
+      "size_mb": 3.61,
+      "sha1": "d188226df6553f8ea448c0631354cf96ce6ef170",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_05_scratch_5050_c1/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_10.pkl",
+      "size_mb": 3.61,
+      "sha1": "46b38ded76a41417b40efca64a6c5ed59853b9a0",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_05_scratch_5050_c1/best_classic_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_11.pkl",
+      "size_mb": 3.61,
+      "sha1": "5f2e260c264f4f6ba725eefc023933091e4f538c",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_06_warm_brawler_c1/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_12.pkl",
+      "size_mb": 3.61,
+      "sha1": "6290d34da4a603e0d9f68d2350436e02bcc491d7",
+      "desc": "Harvested rt_final_audit exploiter (rt_final_audit_06_warm_brawler_c1/best_classic_exploiter.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_13.pkl",
+      "size_mb": 3.61,
+      "sha1": "e5ec119c89c07f608af6d479cafd0e5efb40c0dd",
+      "desc": "Harvested rt_final_audit exploiter (selected/top_expp.pkl)"
+    },
+    {
+      "file": "rt_final_audit_inj_14.pkl",
+      "size_mb": 3.61,
+      "sha1": "d4d94b97a3373c93ce40b70af880139b98ae3a76",
+      "desc": "Harvested rt_final_audit exploiter (selected/top_expc.pkl)"
     }
   ],
   "latest_w2_milestone": "r400",
   "rt_w2_completed": true,
-  "latest_w3_milestone": "r240",
-  "w3_completed": false
+  "latest_w3_milestone": "r340",
+  "w3_completed": true
 }

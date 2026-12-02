@@ -8,4 +8,6 @@ runs/**/*.pkl
 runs/**/*.tmp*
 !final_agent/**
 !final_agent_fortress/**
+!final_agent_partner/**
+!final_agent_apex/**
 !resume_checkpoints/**

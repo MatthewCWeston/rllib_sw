@@ -1,0 +1,442 @@
+{
+  "name": "carbon_nash_ensemble",
+  "onnx": "/content/rllib_sw/carbon_sw/final_agent/actor.onnx",
+  "latency_ms": 0.7138,
+  "matchups": [
+    {
+      "label": "carbon_nash_ensemble vs master_pfsp(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.758,
+      "ci95": [
+        0.7305,
+        0.7835
+      ],
+      "wins": 754,
+      "draws": 8,
+      "losses": 238,
+      "mean_len": 172.9,
+      "a_deaths": [
+        145,
+        43,
+        55
+      ],
+      "b_deaths": [
+        409,
+        98,
+        252
+      ],
+      "a_shots": 11.18,
+      "b_shots": 15.89,
+      "a_jumps": 1.101,
+      "b_jumps": 1.882,
+      "elapsed_sec": 37.3
+    },
+    {
+      "label": "carbon_nash_ensemble vs master_pfsp(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.812,
+      "ci95": [
+        0.7866,
+        0.835
+      ],
+      "wins": 758,
+      "draws": 108,
+      "losses": 134,
+      "mean_len": 136.4,
+      "a_deaths": [
+        110,
+        12,
+        20
+      ],
+      "b_deaths": [
+        573,
+        35,
+        158
+      ],
+      "a_shots": 5.93,
+      "b_shots": 7.26,
+      "a_jumps": 0.517,
+      "b_jumps": 1.188,
+      "elapsed_sec": 28.8
+    },
+    {
+      "label": "carbon_nash_ensemble vs master_1111(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.9665,
+      "ci95": [
+        0.9534,
+        0.976
+      ],
+      "wins": 966,
+      "draws": 1,
+      "losses": 33,
+      "mean_len": 89.7,
+      "a_deaths": [
+        17,
+        2,
+        14
+      ],
+      "b_deaths": [
+        0,
+        1,
+        965
+      ],
+      "a_shots": 7.1,
+      "b_shots": 1.53,
+      "a_jumps": 0.085,
+      "b_jumps": 0.0,
+      "elapsed_sec": 19.1
+    },
+    {
+      "label": "carbon_nash_ensemble vs master_1111(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.975,
+      "ci95": [
+        0.9634,
+        0.983
+      ],
+      "wins": 967,
+      "draws": 16,
+      "losses": 17,
+      "mean_len": 77.8,
+      "a_deaths": [
+        11,
+        1,
+        5
+      ],
+      "b_deaths": [
+        0,
+        55,
+        912
+      ],
+      "a_shots": 4.68,
+      "b_shots": 1.37,
+      "a_jumps": 0.04,
+      "b_jumps": 0.0,
+      "elapsed_sec": 17.7
+    },
+    {
+      "label": "carbon_nash_ensemble vs master_1110(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.997,
+      "ci95": [
+        0.9912,
+        0.999
+      ],
+      "wins": 997,
+      "draws": 0,
+      "losses": 3,
+      "mean_len": 67.0,
+      "a_deaths": [
+        2,
+        0,
+        1
+      ],
+      "b_deaths": [
+        0,
+        0,
+        997
+      ],
+      "a_shots": 6.1,
+      "b_shots": 0.04,
+      "a_jumps": 0.008,
+      "b_jumps": 0.0,
+      "elapsed_sec": 14.0
+    },
+    {
+      "label": "carbon_nash_ensemble vs claude_final(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.7325,
+      "ci95": [
+        0.7042,
+        0.759
+      ],
+      "wins": 718,
+      "draws": 29,
+      "losses": 253,
+      "mean_len": 267.5,
+      "a_deaths": [
+        144,
+        35,
+        78
+      ],
+      "b_deaths": [
+        330,
+        107,
+        285
+      ],
+      "a_shots": 15.1,
+      "b_shots": 20.02,
+      "a_jumps": 1.026,
+      "b_jumps": 1.549,
+      "elapsed_sec": 58.3
+    },
+    {
+      "label": "carbon_nash_ensemble vs claude_final(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.725,
+      "ci95": [
+        0.6965,
+        0.7518
+      ],
+      "wins": 660,
+      "draws": 130,
+      "losses": 210,
+      "mean_len": 115.0,
+      "a_deaths": [
+        198,
+        17,
+        53
+      ],
+      "b_deaths": [
+        542,
+        32,
+        144
+      ],
+      "a_shots": 6.13,
+      "b_shots": 8.05,
+      "a_jumps": 0.692,
+      "b_jumps": 1.108,
+      "elapsed_sec": 24.9
+    },
+    {
+      "label": "carbon_nash_ensemble vs neon_apex0(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.6625,
+      "ci95": [
+        0.6326,
+        0.6911
+      ],
+      "wins": 659,
+      "draws": 7,
+      "losses": 334,
+      "mean_len": 257.1,
+      "a_deaths": [
+        180,
+        39,
+        119
+      ],
+      "b_deaths": [
+        349,
+        76,
+        238
+      ],
+      "a_shots": 10.75,
+      "b_shots": 13.23,
+      "a_jumps": 1.154,
+      "b_jumps": 1.792,
+      "elapsed_sec": 52.1
+    },
+    {
+      "label": "carbon_nash_ensemble vs neon_apex0(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.645,
+      "ci95": [
+        0.6148,
+        0.6741
+      ],
+      "wins": 560,
+      "draws": 170,
+      "losses": 270,
+      "mean_len": 112.2,
+      "a_deaths": [
+        269,
+        15,
+        49
+      ],
+      "b_deaths": [
+        513,
+        27,
+        83
+      ],
+      "a_shots": 5.63,
+      "b_shots": 6.5,
+      "a_jumps": 0.849,
+      "b_jumps": 1.155,
+      "elapsed_sec": 24.1
+    },
+    {
+      "label": "carbon_nash_ensemble vs neon_apex1(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.6735,
+      "ci95": [
+        0.6438,
+        0.7019
+      ],
+      "wins": 666,
+      "draws": 15,
+      "losses": 319,
+      "mean_len": 272.2,
+      "a_deaths": [
+        185,
+        53,
+        90
+      ],
+      "b_deaths": [
+        349,
+        88,
+        238
+      ],
+      "a_shots": 10.91,
+      "b_shots": 17.13,
+      "a_jumps": 1.179,
+      "b_jumps": 1.777,
+      "elapsed_sec": 56.9
+    },
+    {
+      "label": "carbon_nash_ensemble vs neon_apex1(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.661,
+      "ci95": [
+        0.6311,
+        0.6897
+      ],
+      "wins": 576,
+      "draws": 170,
+      "losses": 254,
+      "mean_len": 120.1,
+      "a_deaths": [
+        252,
+        14,
+        48
+      ],
+      "b_deaths": [
+        526,
+        21,
+        89
+      ],
+      "a_shots": 5.84,
+      "b_shots": 6.76,
+      "a_jumps": 0.861,
+      "b_jumps": 1.152,
+      "elapsed_sec": 26.3
+    },
+    {
+      "label": "carbon_nash_ensemble vs unified_main1(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.5945,
+      "ci95": [
+        0.5638,
+        0.6245
+      ],
+      "wins": 592,
+      "draws": 5,
+      "losses": 403,
+      "mean_len": 163.4,
+      "a_deaths": [
+        220,
+        59,
+        127
+      ],
+      "b_deaths": [
+        335,
+        79,
+        181
+      ],
+      "a_shots": 12.7,
+      "b_shots": 13.06,
+      "a_jumps": 1.356,
+      "b_jumps": 1.641,
+      "elapsed_sec": 33.5
+    },
+    {
+      "label": "carbon_nash_ensemble vs unified_main1(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.6505,
+      "ci95": [
+        0.6204,
+        0.6794
+      ],
+      "wins": 567,
+      "draws": 167,
+      "losses": 266,
+      "mean_len": 108.3,
+      "a_deaths": [
+        270,
+        18,
+        46
+      ],
+      "b_deaths": [
+        518,
+        26,
+        91
+      ],
+      "a_shots": 5.9,
+      "b_shots": 6.07,
+      "a_jumps": 0.782,
+      "b_jumps": 1.118,
+      "elapsed_sec": 22.5
+    },
+    {
+      "label": "carbon_nash_ensemble vs unified_boss(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.6965,
+      "ci95": [
+        0.6673,
+        0.7242
+      ],
+      "wins": 692,
+      "draws": 9,
+      "losses": 299,
+      "mean_len": 263.7,
+      "a_deaths": [
+        142,
+        49,
+        113
+      ],
+      "b_deaths": [
+        361,
+        96,
+        240
+      ],
+      "a_shots": 10.08,
+      "b_shots": 16.65,
+      "a_jumps": 0.977,
+      "b_jumps": 1.746,
+      "elapsed_sec": 53.4
+    },
+    {
+      "label": "carbon_nash_ensemble vs unified_boss(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.6545,
+      "ci95": [
+        0.6245,
+        0.6833
+      ],
+      "wins": 590,
+      "draws": 129,
+      "losses": 281,
+      "mean_len": 113.8,
+      "a_deaths": [
+        247,
+        16,
+        53
+      ],
+      "b_deaths": [
+        526,
+        25,
+        74
+      ],
+      "a_shots": 6.24,
+      "b_shots": 5.57,
+      "a_jumps": 0.876,
+      "b_jumps": 1.139,
+      "elapsed_sec": 23.1
+    }
+  ]
+}

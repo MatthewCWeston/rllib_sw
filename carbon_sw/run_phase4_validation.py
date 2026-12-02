@@ -54,12 +54,12 @@ sys.path.insert(0, "/content/rllib_sw")
 
 from carbon_sw.eval_tpu import (
     HELDOUT_SCRATCH_DIR,
-    PolicyAgent,
     make_pkl_agent,
     make_rllib_agent,
+    make_scripted_agent,
     run_tournament,
 )
-from carbon_sw.env import scripted_dodger_bot, scripted_rusher_bot, scripted_sniper_bot
+from carbon_sw.env import scripted_rusher_bot, scripted_sniper_bot
 
 out_json = Path(sys.argv[1])
 n_games = int(sys.argv[2])
@@ -76,7 +76,11 @@ if not w2_c1.exists():
 
 agents = [
     make_pkl_agent("carbon_w3_champ", str(cb / "final_agent/champion.pkl")),
-    make_pkl_agent("carbon_w3_champ1", str(cb / "runs/redteam/rt_final_audit/selected/champ1.pkl")),
+    make_pkl_agent("carbon_w3_partner", str(cb / "runs/redteam/rt_final_audit/selected/champ1.pkl")),
+]
+if (cb / "runs/carbon_league_w3_gm/main1_r340.pkl").exists():
+    agents.append(make_pkl_agent("carbon_w3_m1_r340", str(cb / "runs/carbon_league_w3_gm/main1_r340.pkl")))
+agents.extend([
     make_pkl_agent("carbon_w3_fortress", str(cb / "final_agent_fortress/champion.pkl")),
     make_pkl_agent("carbon_w2_champ0", str(w2_c0)),
     make_pkl_agent("carbon_w2_champ1", str(w2_c1)),
@@ -85,7 +89,7 @@ agents = [
     make_pkl_agent("carbon_p1_a2_scratch", str(bd / "p1_a2_cross_swiglu.pkl")),
     make_pkl_agent("unified_main1", "/content/rllib_sw/unified_sw/final_agent_main/champion.pkl"),
     make_pkl_agent("unified_boss", "/content/rllib_sw/unified_sw/final_agent/champion.pkl"),
-]
+])
 if (HELDOUT_SCRATCH_DIR / "neon_apex0/champion.pkl").exists():
     agents.append(make_pkl_agent("neon_apex0", str(HELDOUT_SCRATCH_DIR / "neon_apex0/champion.pkl")))
 if (HELDOUT_SCRATCH_DIR / "neon_apex1/champion.pkl").exists():
@@ -93,11 +97,11 @@ if (HELDOUT_SCRATCH_DIR / "neon_apex1/champion.pkl").exists():
 if (HELDOUT_SCRATCH_DIR / "claude_final/module_state.pkl").exists():
     agents.append(make_rllib_agent("claude_final", str(HELDOUT_SCRATCH_DIR / "claude_final")))
 agents.extend([
-    make_rllib_agent("master_pfsp", f"{rel}/pfsp/learner_group/learner/rl_module/my_policy"),
-    make_rllib_agent("master_1111", f"{rel}/1111/learner_group/learner/rl_module/my_policy"),
-    make_rllib_agent("master_1110", f"{rel}/1110/learner_group/learner/rl_module/my_policy"),
-    PolicyAgent("bot_sniper", "bot_sniper", lambda _, o, k: scripted_sniper_bot(o, k)),
-    PolicyAgent("bot_rusher", "bot_rusher", lambda _, o, k: scripted_rusher_bot(o, k)),
+    make_rllib_agent("master_pfsp", f"{rel}/pfsp"),
+    make_rllib_agent("master_1111", f"{rel}/1111"),
+    make_rllib_agent("master_1110", f"{rel}/1110"),
+    make_scripted_agent("bot_sniper", scripted_sniper_bot),
+    make_scripted_agent("bot_rusher", scripted_rusher_bot),
 ])
 
 # Deduplicate if fortress shares identical weights with champ0 or champ1
@@ -105,7 +109,7 @@ import hashlib, jax, numpy as np
 dedup = []
 seen_p = set()
 for a in agents:
-    if a.params is not None:
+    if a.params is not None and not a.arch_key.startswith("bot_"):
         h = hashlib.sha1()
         for lf in jax.tree.leaves(a.params):
             h.update(np.asarray(lf, dtype=np.float32).tobytes())
@@ -203,7 +207,7 @@ def main():
         ("rt70m_vs_unified_boss", "/content/rllib_sw/unified_sw/final_agent/champion.pkl", "pkl"),
         ("rt70m_vs_neon_apex0", str(HELDOUT_DIR / "neon_apex0/champion.pkl"), "pkl"),
         ("rt70m_vs_claude_final", str(HELDOUT_DIR / "claude_final"), "rllib"),
-        ("rt70m_vs_master_pfsp", "/content/rllib_sw/checkpoints_release/pfsp/learner_group/learner/rl_module/my_policy", "rllib"),
+        ("rt70m_vs_master_pfsp", "/content/rllib_sw/checkpoints_release/pfsp", "rllib"),
     ]
     scratch_flags = [
         "--d-model", "128", "--num-layers", "2", "--num-heads", "4",
@@ -245,19 +249,19 @@ def main():
             "--out-json", str(py_champ_json),
         ])
 
-    py_fort_json = VAL_DIR / "official_python_fortress_1000g.json"
-    if not py_fort_json.exists():
+    py_part_json = VAL_DIR / "official_python_partner_1000g.json"
+    partner_onnx = CARBON_DIR / "final_agent_partner/actor.onnx"
+    if partner_onnx.exists() and not py_part_json.exists():
         _run([
             sys.executable, "-u", "-m", "carbon_sw.eval_python_official",
-            "--onnx", str(CARBON_DIR / "final_agent_fortress/actor.onnx"),
-            "--name", "carbon_fortress",
+            "--onnx", str(partner_onnx),
+            "--name", "carbon_partner",
             "--n-games", "1000",
             "--workers", "22",
-            "--out-json", str(py_fort_json),
+            "--out-json", str(py_part_json),
         ])
 
     py_nash_json = VAL_DIR / "official_python_nash_1000g.json"
-    partner_onnx = CARBON_DIR / "final_agent_partner/actor.onnx"
     if partner_onnx.exists() and not py_nash_json.exists():
         _run([
             sys.executable, "-u", "-m", "carbon_sw.eval_python_official",

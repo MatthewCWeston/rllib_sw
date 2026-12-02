@@ -60,3 +60,17 @@
 | `2026-12-02T14:37:42Z` | 18.13 | 5.87 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 986.2M @ 76658.0 | GREEN |
 | `2026-12-02T14:57:38Z` | 18.46 | 5.54 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 1080.6M @ 76738.0 | GREEN |
 | `2026-12-02T15:10:05Z` | 18.67 | 5.33 | pid=None hbm=1.332G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 1137.2M @ 76710.0 | GREEN |
+| `2026-12-02T15:17:49Z` | 18.80 | 5.20 | pid=None hbm=1.332G duty=None% | 16.7/47.0 | `carbon_league_w3_gm (running)` | 1174.9M @ 76805.0 | GREEN |
+| `2026-12-02T15:37:38Z` | 19.13 | 4.87 | pid=None hbm=1.98G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 1264.6M @ 76852.0 | GREEN |
+| `2026-12-02T15:57:37Z` | 19.46 | 4.54 | pid=None hbm=1.98G duty=None% | 16.7/47.0 | `carbon_league_w3_gm (running)` | 1359.0M @ 76899.0 | GREEN |
+| `2026-12-02T16:18:42Z` | 19.81 | 4.19 | pid=None hbm=1.332G duty=None% | 16.7/47.0 | `carbon_league_w3_gm (running)` | 1458.0M @ 76958.0 | GREEN |
+| `2026-12-02T16:37:38Z` | 20.13 | 3.87 | pid=None hbm=1.98G duty=None% | 16.6/47.0 | `carbon_league_w3_gm (running)` | 1547.7M @ 76989.0 | GREEN |
+| `2026-12-02T16:57:37Z` | 20.46 | 3.54 | pid=None hbm=1.317G duty=None% | 9.0/47.0 | `carbon_league_w3_gm (completed)` | 1604.3M @ - | GREEN |
+| `2026-12-02T17:17:42Z` | 20.80 | 3.20 | pid=None hbm=1.317G duty=None% | 9.9/47.0 | `carbon_league_w3_gm (completed)` | 1604.3M @ - | GREEN |
+| `2026-12-02T17:37:42Z` | 21.13 | 2.87 | pid=None hbm=0.138G duty=None% | 10.8/47.0 | `rt_final_audit_02_scratch_classic_c0 (completed)` | 70.0M @ - | GREEN |
+| `2026-12-02T17:57:37Z` | 21.46 | 2.54 | pid=None hbm=0.142G duty=None% | 10.5/47.0 | `rt_final_audit_05_scratch_5050_c1 (running)` | 42.6M @ 153163.0 | GREEN |
+| `2026-12-02T18:17:41Z` | 21.80 | 2.20 | pid=None hbm=0.149G duty=None% | 11.4/47.0 | `rt70m_vs_unified_boss (running)` | 6.6M @ 107977.0 | GREEN |
+| `2026-12-02T18:37:36Z` | 22.13 | 1.87 | pid=None hbm=0.153G duty=None% | 11.4/47.0 | `rt70m_vs_claude_final (running)` | 42.6M @ 135338.0 | GREEN |
+| `2026-12-02T18:57:41Z` | 22.46 | 1.54 | pid=None hbm=0.15G duty=None% | 14.7/47.0 | `rt70m_vs_master_pfsp (completed)` | 70.0M @ - | GREEN |
+| `2026-12-02T19:17:45Z` | 22.80 | 1.20 | pid=None hbm=0.15G duty=None% | 3.6/47.0 | `rt70m_vs_master_pfsp (completed)` | 70.0M @ - | GREEN |
+| `2026-12-02T19:39:52Z` | 23.17 | 0.83 | pid=None hbm=0.139G duty=None% | 2.9/47.0 | `rt70m_vs_carbon_w3_m1_r340 (completed)` | 70.0M @ - | GREEN |

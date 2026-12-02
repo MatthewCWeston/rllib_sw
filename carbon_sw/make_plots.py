@@ -119,7 +119,9 @@ def make_fig2():
         ("unified_main1", audit_dir / "rt70m_vs_unified_main1/metrics.jsonl", "#377eb8", "-"),
         ("carbon Wave-1", CARBON_DIR / "runs/redteam/rt_w1/rt_w1_01_scratch_5050_c0/metrics.jsonl", "#66c2a5", "-"),
         ("carbon Wave-2", CARBON_DIR / "runs/redteam/rt_w2/rt_w2_01_scratch_5050_c0/metrics.jsonl", "#2ca25f", "-"),
-        ("carbon Final (Wave-3)", CARBON_DIR / "runs/redteam/rt_final_audit/rt_final_audit_01_scratch_5050_c0/metrics.jsonl", "#005a32", "-"),
+        ("carbon W3 Champ (m0)", CARBON_DIR / "runs/redteam/rt_final_audit/rt_final_audit_01_scratch_5050_c0/metrics.jsonl", "#006d2c", "-"),
+        ("carbon W3 Partner (m1)", CARBON_DIR / "runs/redteam/rt_final_audit/rt_final_audit_05_scratch_5050_c1/metrics.jsonl", "#00441b", "-"),
+        ("carbon W3 Apex (m1_340)", audit_dir / "rt70m_vs_carbon_w3_m1_r340/metrics.jsonl", "#08519c", "-"),
     ]
 
     ax = axes[0]
@@ -130,19 +132,20 @@ def make_fig2():
             continue
         xs = [r["env_steps"] / 1e6 for r in rows]
         ys = [0.5 * (r["exploit_classic"] + r["exploit_rand"]) * 100.0 for r in rows]
-        lw = 2.6 if "carbon Final" in label or "carbon Wave-2" in label else 1.8
-        ax.plot(xs, ys, linestyle=ls, linewidth=lw, color=col, marker="o", markersize=3, label=label)
+        lw = 2.4 if label.startswith("carbon W3") or "Wave-2" in label else 1.7
+        ax.plot(xs, ys, linestyle=ls, linewidth=lw, color=col, marker="o", markersize=2.8, label=label)
         peaks_label.append(label)
         peaks_comb.append(max(ys))
         peaks_c.append(max(r["exploit_classic"] * 100.0 for r in rows))
         peaks_r.append(max(r["exploit_rand"] * 100.0 for r in rows))
 
-    ax.axhline(50.0, color="black", linestyle=":", linewidth=1.2, label="50% Unexploitable Threshold")
+    ax.axhline(50.0, color="black", linestyle=":", linewidth=1.2, label="50% Unexploitable")
+    ax.set_ylim(-6, 96)
     ax.set_xlabel("Dedicated Adversarial Red-Team PPO Steps (Millions)", fontsize=10, fontweight="bold")
     ax.set_ylabel("Exploiter Dual-Mode Win Score vs Frozen Target (%)", fontsize=10, fontweight="bold")
     ax.set_title("A. Matched 70M Scratch 50/50 Red-Team Exploitability Curves", fontsize=11.5, fontweight="bold")
     ax.grid(True, linestyle="--", alpha=0.35)
-    ax.legend(loc="lower right", fontsize=8)
+    ax.legend(loc="lower right", ncol=2, fontsize=7.3, framealpha=0.93)
 
     ax2 = axes[1]
     if peaks_label:
@@ -193,10 +196,10 @@ def make_fig3():
     # Panel B: Official Unmodified Python SW_1v1_env.py (1,000 games/matchup) with 95% Wilson CIs
     ax2 = axes[1]
     py_path = CARBON_DIR / "runs/final_validation/official_python_champ_1000g.json"
+    part_path = CARBON_DIR / "runs/final_validation/official_python_partner_1000g.json"
     nash_path = CARBON_DIR / "runs/final_validation/official_python_nash_1000g.json"
-    src_path = py_path if py_path.exists() else nash_path
-    if src_path.exists():
-        pd = json.loads(src_path.read_text())
+    if py_path.exists():
+        pd = json.loads(py_path.read_text())
         ms = pd["matchups"]
         labels = [m["label"].split(" vs ")[-1] for m in ms]
         scores = [m["score"] * 100.0 for m in ms]
@@ -204,22 +207,28 @@ def make_fig3():
         hi_err = [m["ci95"][1] * 100.0 - m["score"] * 100.0 for m in ms]
         y = np.arange(len(ms))
         cols = ["#1b9e77" if s >= 50.0 else "#d95f02" for s in scores]
-        ax2.barh(y, scores, xerr=[lo_err, hi_err], color=cols, edgecolor="black", height=0.62, capsize=2.5)
-        ax2.axvline(50.0, color="crimson", linestyle="--", linewidth=1.3)
-        ax2.set_yticks(y)
-        ax2.set_yticklabels(labels, fontsize=8.2)
-        ax2.invert_yaxis()
-        ax2.set_xlim(40, 105)
-        ax2.set_xlabel("Win Score on Unmodified Python SW_1v1_env.py (% ± 95% CI, 1,000 g/row)", fontsize=9.2, fontweight="bold")
-        sub = f"Mean {np.mean(scores):.1f}%, Min {np.min(scores):.1f}%"
-        if nash_path.exists() and src_path != nash_path:
+        ax2.barh(y, scores, xerr=[lo_err, hi_err], color=cols, edgecolor="black", height=0.60, capsize=2.3, label="final_agent (m0_r340)")
+        sub_parts = [f"Champ: {np.mean(scores):.1f}% (Min {np.min(scores):.1f}%)"]
+        if part_path.exists():
+            ptd = json.loads(part_path.read_text())
+            ps = [m["score"] * 100.0 for m in ptd["matchups"]]
+            ax2.scatter(ps, y, marker="D", s=34, color="#ffd92f", edgecolors="black", linewidths=0.9, zorder=5, label="final_agent_partner (m1_r320)")
+            sub_parts.append(f"Partner: {np.mean(ps):.1f}% (Min {np.min(ps):.1f}%)")
+        if nash_path.exists():
             nd = json.loads(nash_path.read_text())
             ns = [m["score"] * 100.0 for m in nd["matchups"]]
-            sub += f" | Nash: {np.mean(ns):.1f}% / Min {np.min(ns):.1f}%"
-        ax2.set_title(f"B. Official Python Verification ({pd['name']}: {sub})", fontsize=10.3, fontweight="bold")
+            sub_parts.append(f"Nash: {np.mean(ns):.1f}% (Min {np.min(ns):.1f}%)")
+        ax2.axvline(50.0, color="crimson", linestyle="--", linewidth=1.3)
+        ax2.set_yticks(y)
+        ax2.set_yticklabels(labels, fontsize=8.1)
+        ax2.invert_yaxis()
+        ax2.set_xlim(40, 106)
+        ax2.set_xlabel("Win Score on Unmodified Python SW_1v1_env.py (% ± 95% CI, 1,000 g/row)", fontsize=9.2, fontweight="bold")
+        ax2.set_title("B. Official JAX-Free Python SW_1v1_env.py (15/15 Matchups Won)\n" + " | ".join(sub_parts), fontsize=8.4, fontweight="bold")
         ax2.grid(axis="x", linestyle="--", alpha=0.35)
+        ax2.legend(loc="lower right", fontsize=7.8, framealpha=0.92)
         for i, s in enumerate(scores):
-            ax2.text(min(s + hi_err[i] + 0.8, 100.5), i, f"{s:.1f}%", va="center", fontsize=7.8, fontweight="bold")
+            ax2.text(min(s + hi_err[i] + 0.9, 100.8), i, f"{s:.1f}%", va="center", fontsize=7.6, fontweight="bold")
 
     plt.tight_layout()
     FIG_DIR.mkdir(parents=True, exist_ok=True)
