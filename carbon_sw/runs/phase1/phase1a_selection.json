@@ -1,0 +1,5434 @@
+{
+  "winner": "P1_A2_cross_swiglu",
+  "internal_combined_elo": {
+    "P1_A0_base_L14": 1403.2716426724505,
+    "P1_A1_hsfix_dualcrit": 1402.81353442892,
+    "P1_A2_cross_swiglu": 1413.4485526258554,
+    "P1_A3_deep_3L": 1401.7273407397236,
+    "P1_A4_compact_L10": 1403.6974111042
+  },
+  "internal_classic": {
+    "title": "Phase1A Internal Classic (ro=0.0)",
+    "random_orbit_prob": 0.0,
+    "n_games": 1024,
+    "names": [
+      "P1_A0_base_L14",
+      "P1_A1_hsfix_dualcrit",
+      "P1_A2_cross_swiglu",
+      "P1_A3_deep_3L",
+      "P1_A4_compact_L10",
+      "bot_sniper",
+      "bot_rusher",
+      "bot_dodger"
+    ],
+    "elo": {
+      "P1_A0_base_L14": 1425.0340880957133,
+      "P1_A1_hsfix_dualcrit": 1428.3115905973305,
+      "P1_A2_cross_swiglu": 1434.818243420727,
+      "P1_A3_deep_3L": 1443.6065875214158,
+      "P1_A4_compact_L10": 1438.7192098488442,
+      "bot_sniper": 1116.4836261416358,
+      "bot_rusher": 587.3283397919948,
+      "bot_dodger": 725.6983145823382
+    },
+    "bt": {
+      "P1_A0_base_L14": 3.652457912554487,
+      "P1_A1_hsfix_dualcrit": 3.7220223486220765,
+      "P1_A2_cross_swiglu": 3.864075545063536,
+      "P1_A3_deep_3L": 4.064587421223942,
+      "P1_A4_compact_L10": 3.9518279144503206,
+      "bot_sniper": 0.6183139791479314,
+      "bot_rusher": 0.02939820740142194,
+      "bot_dodger": 0.06519972837657566
+    },
+    "nash": {
+      "P1_A0_base_L14": 0.0910780210019169,
+      "P1_A1_hsfix_dualcrit": 0.09352686801884415,
+      "P1_A2_cross_swiglu": 0.6473601226010729,
+      "P1_A3_deep_3L": 0.09123847374248391,
+      "P1_A4_compact_L10": 0.07464842535674789,
+      "bot_sniper": 0.000979303094201817,
+      "bot_rusher": 0.0005546873680327491,
+      "bot_dodger": 0.0006140988167017866
+    },
+    "score_matrix": [
+      [
+        0.0,
+        0.466796875,
+        0.50732421875,
+        0.4091796875,
+        0.5556640625,
+        0.84375,
+        1.0,
+        0.982421875
+      ],
+      [
+        0.533203125,
+        0.0,
+        0.50048828125,
+        0.49755859375,
+        0.4453125,
+        0.85009765625,
+        1.0,
+        0.96484375
+      ],
+      [
+        0.49267578125,
+        0.49951171875,
+        0.0,
+        0.51318359375,
+        0.53076171875,
+        0.8291015625,
+        1.0,
+        0.978515625
+      ],
+      [
+        0.5908203125,
+        0.50244140625,
+        0.48681640625,
+        0.0,
+        0.44677734375,
+        0.9013671875,
+        1.0,
+        0.98583984375
+      ],
+      [
+        0.4443359375,
+        0.5546875,
+        0.46923828125,
+        0.55322265625,
+        0.0,
+        0.87548828125,
+        1.0,
+        0.97802734375
+      ],
+      [
+        0.15625,
+        0.14990234375,
+        0.1708984375,
+        0.0986328125,
+        0.12451171875,
+        0.0,
+        1.0,
+        0.85107421875
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.392578125
+      ],
+      [
+        0.017578125,
+        0.03515625,
+        0.021484375,
+        0.01416015625,
+        0.02197265625,
+        0.14892578125,
+        0.607421875,
+        0.0
+      ]
+    ],
+    "details": {
+      "P1_A0_base_L14_vs_P1_A1_hsfix_dualcrit": {
+        "games": 1024,
+        "wins": 470,
+        "draws": 16,
+        "losses": 538,
+        "win_rate": 0.458984375,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.525390625,
+        "score": 0.466796875,
+        "mean_len": 173.671875,
+        "a_deaths": [
+          286,
+          88,
+          175
+        ],
+        "b_deaths": [
+          269,
+          73,
+          139
+        ],
+        "a_shots": 14.48,
+        "b_shots": 12.76,
+        "a_jumps": 1.634,
+        "b_jumps": 1.354
+      },
+      "P1_A0_base_L14_vs_P1_A2_cross_swiglu": {
+        "games": 1024,
+        "wins": 510,
+        "draws": 19,
+        "losses": 495,
+        "win_rate": 0.498046875,
+        "draw_rate": 0.0185546875,
+        "loss_rate": 0.4833984375,
+        "score": 0.50732421875,
+        "mean_len": 269.7109375,
+        "a_deaths": [
+          269,
+          75,
+          156
+        ],
+        "b_deaths": [
+          279,
+          65,
+          171
+        ],
+        "a_shots": 15.4,
+        "b_shots": 14.91,
+        "a_jumps": 1.473,
+        "b_jumps": 1.494
+      },
+      "P1_A0_base_L14_vs_P1_A3_deep_3L": {
+        "games": 1024,
+        "wins": 411,
+        "draws": 16,
+        "losses": 597,
+        "win_rate": 0.4013671875,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.5830078125,
+        "score": 0.4091796875,
+        "mean_len": 180.404296875,
+        "a_deaths": [
+          327,
+          100,
+          178
+        ],
+        "b_deaths": [
+          227,
+          79,
+          113
+        ],
+        "a_shots": 13.9,
+        "b_shots": 15.01,
+        "a_jumps": 1.719,
+        "b_jumps": 1.33
+      },
+      "P1_A0_base_L14_vs_P1_A4_compact_L10": {
+        "games": 1024,
+        "wins": 559,
+        "draws": 20,
+        "losses": 445,
+        "win_rate": 0.5458984375,
+        "draw_rate": 0.01953125,
+        "loss_rate": 0.4345703125,
+        "score": 0.5556640625,
+        "mean_len": 285.0703125,
+        "a_deaths": [
+          267,
+          67,
+          119
+        ],
+        "b_deaths": [
+          269,
+          84,
+          214
+        ],
+        "a_shots": 15.57,
+        "b_shots": 12.96,
+        "a_jumps": 1.409,
+        "b_jumps": 1.499
+      },
+      "P1_A0_base_L14_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 862,
+        "draws": 4,
+        "losses": 158,
+        "win_rate": 0.841796875,
+        "draw_rate": 0.00390625,
+        "loss_rate": 0.154296875,
+        "score": 0.84375,
+        "mean_len": 185.025390625,
+        "a_deaths": [
+          89,
+          29,
+          40
+        ],
+        "b_deaths": [
+          496,
+          92,
+          274
+        ],
+        "a_shots": 14.31,
+        "b_shots": 3.91,
+        "a_jumps": 0.671,
+        "b_jumps": 2.055
+      },
+      "P1_A0_base_L14_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 1024,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0,
+        "score": 1.0,
+        "mean_len": 45.021484375,
+        "a_deaths": [
+          0,
+          0,
+          0
+        ],
+        "b_deaths": [
+          0,
+          734,
+          290
+        ],
+        "a_shots": 3.42,
+        "b_shots": 0.23,
+        "a_jumps": 0.0,
+        "b_jumps": 0.0
+      },
+      "P1_A0_base_L14_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 1006,
+        "draws": 0,
+        "losses": 18,
+        "win_rate": 0.982421875,
+        "draw_rate": 0.0,
+        "loss_rate": 0.017578125,
+        "score": 0.982421875,
+        "mean_len": 88.48828125,
+        "a_deaths": [
+          11,
+          2,
+          5
+        ],
+        "b_deaths": [
+          480,
+          153,
+          373
+        ],
+        "a_shots": 5.46,
+        "b_shots": 0.73,
+        "a_jumps": 0.185,
+        "b_jumps": 2.156
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A2_cross_swiglu": {
+        "games": 1024,
+        "wins": 506,
+        "draws": 13,
+        "losses": 505,
+        "win_rate": 0.494140625,
+        "draw_rate": 0.0126953125,
+        "loss_rate": 0.4931640625,
+        "score": 0.50048828125,
+        "mean_len": 169.802734375,
+        "a_deaths": [
+          269,
+          65,
+          178
+        ],
+        "b_deaths": [
+          295,
+          71,
+          147
+        ],
+        "a_shots": 12.2,
+        "b_shots": 15.53,
+        "a_jumps": 1.5,
+        "b_jumps": 1.575
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A3_deep_3L": {
+        "games": 1024,
+        "wins": 502,
+        "draws": 15,
+        "losses": 507,
+        "win_rate": 0.490234375,
+        "draw_rate": 0.0146484375,
+        "loss_rate": 0.4951171875,
+        "score": 0.49755859375,
+        "mean_len": 155.103515625,
+        "a_deaths": [
+          274,
+          82,
+          162
+        ],
+        "b_deaths": [
+          282,
+          89,
+          142
+        ],
+        "a_shots": 13.29,
+        "b_shots": 13.74,
+        "a_jumps": 1.625,
+        "b_jumps": 1.64
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A4_compact_L10": {
+        "games": 1024,
+        "wins": 449,
+        "draws": 14,
+        "losses": 561,
+        "win_rate": 0.4384765625,
+        "draw_rate": 0.013671875,
+        "loss_rate": 0.5478515625,
+        "score": 0.4453125,
+        "mean_len": 167.7236328125,
+        "a_deaths": [
+          265,
+          80,
+          222
+        ],
+        "b_deaths": [
+          225,
+          60,
+          170
+        ],
+        "a_shots": 11.42,
+        "b_shots": 11.9,
+        "a_jumps": 1.468,
+        "b_jumps": 1.345
+      },
+      "P1_A1_hsfix_dualcrit_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 869,
+        "draws": 3,
+        "losses": 152,
+        "win_rate": 0.8486328125,
+        "draw_rate": 0.0029296875,
+        "loss_rate": 0.1484375,
+        "score": 0.85009765625,
+        "mean_len": 188.6982421875,
+        "a_deaths": [
+          88,
+          31,
+          35
+        ],
+        "b_deaths": [
+          490,
+          126,
+          255
+        ],
+        "a_shots": 14.56,
+        "b_shots": 4.12,
+        "a_jumps": 0.72,
+        "b_jumps": 2.068
+      },
+      "P1_A1_hsfix_dualcrit_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 1024,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0,
+        "score": 1.0,
+        "mean_len": 44.7578125,
+        "a_deaths": [
+          0,
+          0,
+          0
+        ],
+        "b_deaths": [
+          0,
+          200,
+          824
+        ],
+        "a_shots": 5.77,
+        "b_shots": 0.63,
+        "a_jumps": 0.001,
+        "b_jumps": 0.0
+      },
+      "P1_A1_hsfix_dualcrit_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 988,
+        "draws": 0,
+        "losses": 36,
+        "win_rate": 0.96484375,
+        "draw_rate": 0.0,
+        "loss_rate": 0.03515625,
+        "score": 0.96484375,
+        "mean_len": 81.5947265625,
+        "a_deaths": [
+          15,
+          10,
+          11
+        ],
+        "b_deaths": [
+          491,
+          141,
+          356
+        ],
+        "a_shots": 4.59,
+        "b_shots": 0.75,
+        "a_jumps": 0.214,
+        "b_jumps": 2.016
+      },
+      "P1_A2_cross_swiglu_vs_P1_A3_deep_3L": {
+        "games": 1024,
+        "wins": 516,
+        "draws": 19,
+        "losses": 489,
+        "win_rate": 0.50390625,
+        "draw_rate": 0.0185546875,
+        "loss_rate": 0.4775390625,
+        "score": 0.51318359375,
+        "mean_len": 167.9833984375,
+        "a_deaths": [
+          284,
+          73,
+          139
+        ],
+        "b_deaths": [
+          286,
+          78,
+          159
+        ],
+        "a_shots": 16.0,
+        "b_shots": 14.05,
+        "a_jumps": 1.651,
+        "b_jumps": 1.647
+      },
+      "P1_A2_cross_swiglu_vs_P1_A4_compact_L10": {
+        "games": 1024,
+        "wins": 535,
+        "draws": 17,
+        "losses": 472,
+        "win_rate": 0.5224609375,
+        "draw_rate": 0.0166015625,
+        "loss_rate": 0.4609375,
+        "score": 0.53076171875,
+        "mean_len": 305.1259765625,
+        "a_deaths": [
+          277,
+          65,
+          137
+        ],
+        "b_deaths": [
+          287,
+          69,
+          186
+        ],
+        "a_shots": 16.07,
+        "b_shots": 10.37,
+        "a_jumps": 1.494,
+        "b_jumps": 1.584
+      },
+      "P1_A2_cross_swiglu_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 846,
+        "draws": 6,
+        "losses": 172,
+        "win_rate": 0.826171875,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.16796875,
+        "score": 0.8291015625,
+        "mean_len": 178.642578125,
+        "a_deaths": [
+          78,
+          37,
+          59
+        ],
+        "b_deaths": [
+          478,
+          123,
+          247
+        ],
+        "a_shots": 16.1,
+        "b_shots": 4.14,
+        "a_jumps": 0.7,
+        "b_jumps": 2.025
+      },
+      "P1_A2_cross_swiglu_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 1024,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0,
+        "score": 1.0,
+        "mean_len": 45.302734375,
+        "a_deaths": [
+          0,
+          0,
+          0
+        ],
+        "b_deaths": [
+          0,
+          441,
+          583
+        ],
+        "a_shots": 6.0,
+        "b_shots": 0.7,
+        "a_jumps": 0.0,
+        "b_jumps": 0.0
+      },
+      "P1_A2_cross_swiglu_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 1002,
+        "draws": 0,
+        "losses": 22,
+        "win_rate": 0.978515625,
+        "draw_rate": 0.0,
+        "loss_rate": 0.021484375,
+        "score": 0.978515625,
+        "mean_len": 83.5126953125,
+        "a_deaths": [
+          15,
+          1,
+          6
+        ],
+        "b_deaths": [
+          483,
+          138,
+          381
+        ],
+        "a_shots": 6.16,
+        "b_shots": 0.79,
+        "a_jumps": 0.168,
+        "b_jumps": 2.076
+      },
+      "P1_A3_deep_3L_vs_P1_A4_compact_L10": {
+        "games": 1024,
+        "wins": 453,
+        "draws": 9,
+        "losses": 562,
+        "win_rate": 0.4423828125,
+        "draw_rate": 0.0087890625,
+        "loss_rate": 0.548828125,
+        "score": 0.44677734375,
+        "mean_len": 157.2939453125,
+        "a_deaths": [
+          249,
+          58,
+          258
+        ],
+        "b_deaths": [
+          224,
+          57,
+          175
+        ],
+        "a_shots": 13.82,
+        "b_shots": 11.39,
+        "a_jumps": 1.281,
+        "b_jumps": 1.299
+      },
+      "P1_A3_deep_3L_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 920,
+        "draws": 6,
+        "losses": 98,
+        "win_rate": 0.8984375,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.095703125,
+        "score": 0.9013671875,
+        "mean_len": 182.90234375,
+        "a_deaths": [
+          47,
+          21,
+          33
+        ],
+        "b_deaths": [
+          515,
+          119,
+          289
+        ],
+        "a_shots": 14.89,
+        "b_shots": 2.02,
+        "a_jumps": 0.437,
+        "b_jumps": 2.162
+      },
+      "P1_A3_deep_3L_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 1024,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0,
+        "score": 1.0,
+        "mean_len": 42.6318359375,
+        "a_deaths": [
+          0,
+          0,
+          0
+        ],
+        "b_deaths": [
+          0,
+          69,
+          955
+        ],
+        "a_shots": 3.23,
+        "b_shots": 0.23,
+        "a_jumps": 0.0,
+        "b_jumps": 0.0
+      },
+      "P1_A3_deep_3L_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 1009,
+        "draws": 1,
+        "losses": 14,
+        "win_rate": 0.9853515625,
+        "draw_rate": 0.0009765625,
+        "loss_rate": 0.013671875,
+        "score": 0.98583984375,
+        "mean_len": 83.65234375,
+        "a_deaths": [
+          5,
+          3,
+          7
+        ],
+        "b_deaths": [
+          501,
+          111,
+          398
+        ],
+        "a_shots": 4.27,
+        "b_shots": 0.64,
+        "a_jumps": 0.127,
+        "b_jumps": 2.092
+      },
+      "P1_A4_compact_L10_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 894,
+        "draws": 5,
+        "losses": 125,
+        "win_rate": 0.873046875,
+        "draw_rate": 0.0048828125,
+        "loss_rate": 0.1220703125,
+        "score": 0.87548828125,
+        "mean_len": 209.1259765625,
+        "a_deaths": [
+          55,
+          26,
+          44
+        ],
+        "b_deaths": [
+          523,
+          115,
+          256
+        ],
+        "a_shots": 18.76,
+        "b_shots": 3.39,
+        "a_jumps": 0.499,
+        "b_jumps": 2.1
+      },
+      "P1_A4_compact_L10_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 1024,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0,
+        "score": 1.0,
+        "mean_len": 45.998046875,
+        "a_deaths": [
+          0,
+          0,
+          0
+        ],
+        "b_deaths": [
+          0,
+          1024,
+          0
+        ],
+        "a_shots": 4.14,
+        "b_shots": 1.45,
+        "a_jumps": 0.006,
+        "b_jumps": 0.0
+      },
+      "P1_A4_compact_L10_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 1001,
+        "draws": 1,
+        "losses": 22,
+        "win_rate": 0.9775390625,
+        "draw_rate": 0.0009765625,
+        "loss_rate": 0.021484375,
+        "score": 0.97802734375,
+        "mean_len": 83.716796875,
+        "a_deaths": [
+          10,
+          2,
+          11
+        ],
+        "b_deaths": [
+          470,
+          183,
+          349
+        ],
+        "a_shots": 4.35,
+        "b_shots": 0.71,
+        "a_jumps": 0.17,
+        "b_jumps": 2.051
+      },
+      "bot_sniper_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 1024,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0,
+        "score": 1.0,
+        "mean_len": 45.0,
+        "a_deaths": [
+          0,
+          0,
+          0
+        ],
+        "b_deaths": [
+          0,
+          1024,
+          0
+        ],
+        "a_shots": 0.0,
+        "b_shots": 0.0,
+        "a_jumps": 0.0,
+        "b_jumps": 0.0
+      },
+      "bot_sniper_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 871,
+        "draws": 1,
+        "losses": 152,
+        "win_rate": 0.8505859375,
+        "draw_rate": 0.0009765625,
+        "loss_rate": 0.1484375,
+        "score": 0.85107421875,
+        "mean_len": 83.5712890625,
+        "a_deaths": [
+          77,
+          37,
+          39
+        ],
+        "b_deaths": [
+          574,
+          161,
+          137
+        ],
+        "a_shots": 0.89,
+        "b_shots": 0.78,
+        "a_jumps": 0.674,
+        "b_jumps": 2.268
+      },
+      "bot_rusher_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 400,
+        "draws": 4,
+        "losses": 620,
+        "win_rate": 0.390625,
+        "draw_rate": 0.00390625,
+        "loss_rate": 0.60546875,
+        "score": 0.392578125,
+        "mean_len": 53.22265625,
+        "a_deaths": [
+          0,
+          522,
+          102
+        ],
+        "b_deaths": [
+          219,
+          66,
+          119
+        ],
+        "a_shots": 1.05,
+        "b_shots": 0.55,
+        "a_jumps": 0.0,
+        "b_jumps": 1.705
+      }
+    }
+  },
+  "internal_random": {
+    "title": "Phase1A Internal Random (ro=1.0)",
+    "random_orbit_prob": 1.0,
+    "n_games": 1024,
+    "names": [
+      "P1_A0_base_L14",
+      "P1_A1_hsfix_dualcrit",
+      "P1_A2_cross_swiglu",
+      "P1_A3_deep_3L",
+      "P1_A4_compact_L10",
+      "bot_sniper",
+      "bot_rusher",
+      "bot_dodger"
+    ],
+    "elo": {
+      "P1_A0_base_L14": 1381.509197249188,
+      "P1_A1_hsfix_dualcrit": 1377.3154782605097,
+      "P1_A2_cross_swiglu": 1392.078861830984,
+      "P1_A3_deep_3L": 1359.8480939580313,
+      "P1_A4_compact_L10": 1368.675612359556,
+      "bot_sniper": 1132.9951549462155,
+      "bot_rusher": 877.6337381391795,
+      "bot_dodger": 709.943863256336
+    },
+    "bt": {
+      "P1_A0_base_L14": 2.842974688597605,
+      "P1_A1_hsfix_dualcrit": 2.7751642718222893,
+      "P1_A2_cross_swiglu": 3.021322984591361,
+      "P1_A3_deep_3L": 2.5096908939218214,
+      "P1_A4_compact_L10": 2.6405173831606334,
+      "bot_sniper": 0.6799670802043489,
+      "bot_rusher": 0.15634512546853743,
+      "bot_dodger": 0.05954696869573686
+    },
+    "nash": {
+      "P1_A0_base_L14": 0.03382620093694569,
+      "P1_A1_hsfix_dualcrit": 0.04707474535210643,
+      "P1_A2_cross_swiglu": 0.8844594555463878,
+      "P1_A3_deep_3L": 0.013567552431481278,
+      "P1_A4_compact_L10": 0.018648136022671454,
+      "bot_sniper": 0.001182456163857719,
+      "bot_rusher": 0.0006595648327129901,
+      "bot_dodger": 0.0005818887138381479
+    },
+    "score_matrix": [
+      [
+        0.0,
+        0.49560546875,
+        0.46728515625,
+        0.5361328125,
+        0.53076171875,
+        0.78466796875,
+        0.9853515625,
+        0.9755859375
+      ],
+      [
+        0.50439453125,
+        0.0,
+        0.48291015625,
+        0.5390625,
+        0.4921875,
+        0.76953125,
+        0.98291015625,
+        0.96875
+      ],
+      [
+        0.53271484375,
+        0.51708984375,
+        0.0,
+        0.53076171875,
+        0.546875,
+        0.80810546875,
+        0.953125,
+        0.97607421875
+      ],
+      [
+        0.4638671875,
+        0.4609375,
+        0.46923828125,
+        0.0,
+        0.474609375,
+        0.787109375,
+        0.97021484375,
+        0.96435546875
+      ],
+      [
+        0.46923828125,
+        0.5078125,
+        0.453125,
+        0.525390625,
+        0.0,
+        0.79931640625,
+        0.955078125,
+        0.9560546875
+      ],
+      [
+        0.21533203125,
+        0.23046875,
+        0.19189453125,
+        0.212890625,
+        0.20068359375,
+        0.0,
+        0.76416015625,
+        0.908203125
+      ],
+      [
+        0.0146484375,
+        0.01708984375,
+        0.046875,
+        0.02978515625,
+        0.044921875,
+        0.23583984375,
+        0.0,
+        0.7900390625
+      ],
+      [
+        0.0244140625,
+        0.03125,
+        0.02392578125,
+        0.03564453125,
+        0.0439453125,
+        0.091796875,
+        0.2099609375,
+        0.0
+      ]
+    ],
+    "details": {
+      "P1_A0_base_L14_vs_P1_A1_hsfix_dualcrit": {
+        "games": 1024,
+        "wins": 390,
+        "draws": 235,
+        "losses": 399,
+        "win_rate": 0.380859375,
+        "draw_rate": 0.2294921875,
+        "loss_rate": 0.3896484375,
+        "score": 0.49560546875,
+        "mean_len": 115.3857421875,
+        "a_deaths": [
+          405,
+          27,
+          63
+        ],
+        "b_deaths": [
+          378,
+          19,
+          89
+        ],
+        "a_shots": 7.13,
+        "b_shots": 6.47,
+        "a_jumps": 1.062,
+        "b_jumps": 0.986
+      },
+      "P1_A0_base_L14_vs_P1_A2_cross_swiglu": {
+        "games": 1024,
+        "wins": 369,
+        "draws": 219,
+        "losses": 436,
+        "win_rate": 0.3603515625,
+        "draw_rate": 0.2138671875,
+        "loss_rate": 0.42578125,
+        "score": 0.46728515625,
+        "mean_len": 122.2548828125,
+        "a_deaths": [
+          424,
+          33,
+          55
+        ],
+        "b_deaths": [
+          361,
+          17,
+          67
+        ],
+        "a_shots": 6.76,
+        "b_shots": 6.95,
+        "a_jumps": 1.098,
+        "b_jumps": 1.003
+      },
+      "P1_A0_base_L14_vs_P1_A3_deep_3L": {
+        "games": 1024,
+        "wins": 425,
+        "draws": 248,
+        "losses": 351,
+        "win_rate": 0.4150390625,
+        "draw_rate": 0.2421875,
+        "loss_rate": 0.3427734375,
+        "score": 0.5361328125,
+        "mean_len": 115.6484375,
+        "a_deaths": [
+          362,
+          28,
+          51
+        ],
+        "b_deaths": [
+          418,
+          20,
+          77
+        ],
+        "a_shots": 6.86,
+        "b_shots": 7.36,
+        "a_jumps": 1.023,
+        "b_jumps": 1.024
+      },
+      "P1_A0_base_L14_vs_P1_A4_compact_L10": {
+        "games": 1024,
+        "wins": 439,
+        "draws": 209,
+        "losses": 376,
+        "win_rate": 0.4287109375,
+        "draw_rate": 0.2041015625,
+        "loss_rate": 0.3671875,
+        "score": 0.53076171875,
+        "mean_len": 125.12890625,
+        "a_deaths": [
+          382,
+          27,
+          46
+        ],
+        "b_deaths": [
+          430,
+          23,
+          65
+        ],
+        "a_shots": 7.24,
+        "b_shots": 5.91,
+        "a_jumps": 1.062,
+        "b_jumps": 1.041
+      },
+      "P1_A0_base_L14_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 772,
+        "draws": 63,
+        "losses": 189,
+        "win_rate": 0.75390625,
+        "draw_rate": 0.0615234375,
+        "loss_rate": 0.1845703125,
+        "score": 0.78466796875,
+        "mean_len": 133.4619140625,
+        "a_deaths": [
+          153,
+          22,
+          38
+        ],
+        "b_deaths": [
+          570,
+          53,
+          173
+        ],
+        "a_shots": 6.7,
+        "b_shots": 2.16,
+        "a_jumps": 0.649,
+        "b_jumps": 1.142
+      },
+      "P1_A0_base_L14_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 1004,
+        "draws": 10,
+        "losses": 10,
+        "win_rate": 0.98046875,
+        "draw_rate": 0.009765625,
+        "loss_rate": 0.009765625,
+        "score": 0.9853515625,
+        "mean_len": 59.5693359375,
+        "a_deaths": [
+          7,
+          2,
+          5
+        ],
+        "b_deaths": [
+          0,
+          37,
+          971
+        ],
+        "a_shots": 4.57,
+        "b_shots": 2.96,
+        "a_jumps": 0.204,
+        "b_jumps": 0.0
+      },
+      "P1_A0_base_L14_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 996,
+        "draws": 6,
+        "losses": 22,
+        "win_rate": 0.97265625,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.021484375,
+        "score": 0.9755859375,
+        "mean_len": 60.091796875,
+        "a_deaths": [
+          18,
+          0,
+          6
+        ],
+        "b_deaths": [
+          588,
+          76,
+          334
+        ],
+        "a_shots": 2.52,
+        "b_shots": 0.46,
+        "a_jumps": 0.111,
+        "b_jumps": 1.235
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A2_cross_swiglu": {
+        "games": 1024,
+        "wins": 388,
+        "draws": 213,
+        "losses": 423,
+        "win_rate": 0.37890625,
+        "draw_rate": 0.2080078125,
+        "loss_rate": 0.4130859375,
+        "score": 0.48291015625,
+        "mean_len": 123.103515625,
+        "a_deaths": [
+          403,
+          26,
+          80
+        ],
+        "b_deaths": [
+          386,
+          17,
+          71
+        ],
+        "a_shots": 6.43,
+        "b_shots": 6.71,
+        "a_jumps": 1.057,
+        "b_jumps": 1.006
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A3_deep_3L": {
+        "games": 1024,
+        "wins": 418,
+        "draws": 268,
+        "losses": 338,
+        "win_rate": 0.408203125,
+        "draw_rate": 0.26171875,
+        "loss_rate": 0.330078125,
+        "score": 0.5390625,
+        "mean_len": 121.9541015625,
+        "a_deaths": [
+          359,
+          18,
+          74
+        ],
+        "b_deaths": [
+          425,
+          25,
+          81
+        ],
+        "a_shots": 6.94,
+        "b_shots": 7.93,
+        "a_jumps": 0.995,
+        "b_jumps": 1.072
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A4_compact_L10": {
+        "games": 1024,
+        "wins": 389,
+        "draws": 230,
+        "losses": 405,
+        "win_rate": 0.3798828125,
+        "draw_rate": 0.224609375,
+        "loss_rate": 0.3955078125,
+        "score": 0.4921875,
+        "mean_len": 226.3798828125,
+        "a_deaths": [
+          395,
+          21,
+          69
+        ],
+        "b_deaths": [
+          359,
+          27,
+          83
+        ],
+        "a_shots": 7.31,
+        "b_shots": 6.71,
+        "a_jumps": 1.017,
+        "b_jumps": 0.938
+      },
+      "P1_A1_hsfix_dualcrit_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 725,
+        "draws": 126,
+        "losses": 173,
+        "win_rate": 0.7080078125,
+        "draw_rate": 0.123046875,
+        "loss_rate": 0.1689453125,
+        "score": 0.76953125,
+        "mean_len": 216.6787109375,
+        "a_deaths": [
+          152,
+          20,
+          27
+        ],
+        "b_deaths": [
+          556,
+          43,
+          152
+        ],
+        "a_shots": 7.07,
+        "b_shots": 2.7,
+        "a_jumps": 0.729,
+        "b_jumps": 1.188
+      },
+      "P1_A1_hsfix_dualcrit_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 1001,
+        "draws": 11,
+        "losses": 12,
+        "win_rate": 0.9775390625,
+        "draw_rate": 0.0107421875,
+        "loss_rate": 0.01171875,
+        "score": 0.98291015625,
+        "mean_len": 76.072265625,
+        "a_deaths": [
+          7,
+          2,
+          5
+        ],
+        "b_deaths": [
+          0,
+          42,
+          961
+        ],
+        "a_shots": 4.72,
+        "b_shots": 3.26,
+        "a_jumps": 0.209,
+        "b_jumps": 0.0
+      },
+      "P1_A1_hsfix_dualcrit_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 988,
+        "draws": 8,
+        "losses": 28,
+        "win_rate": 0.96484375,
+        "draw_rate": 0.0078125,
+        "loss_rate": 0.02734375,
+        "score": 0.96875,
+        "mean_len": 80.994140625,
+        "a_deaths": [
+          20,
+          0,
+          9
+        ],
+        "b_deaths": [
+          549,
+          78,
+          362
+        ],
+        "a_shots": 2.69,
+        "b_shots": 0.58,
+        "a_jumps": 0.145,
+        "b_jumps": 1.189
+      },
+      "P1_A2_cross_swiglu_vs_P1_A3_deep_3L": {
+        "games": 1024,
+        "wins": 423,
+        "draws": 241,
+        "losses": 360,
+        "win_rate": 0.4130859375,
+        "draw_rate": 0.2353515625,
+        "loss_rate": 0.3515625,
+        "score": 0.53076171875,
+        "mean_len": 121.9775390625,
+        "a_deaths": [
+          372,
+          20,
+          56
+        ],
+        "b_deaths": [
+          436,
+          21,
+          54
+        ],
+        "a_shots": 7.06,
+        "b_shots": 7.56,
+        "a_jumps": 0.946,
+        "b_jumps": 1.064
+      },
+      "P1_A2_cross_swiglu_vs_P1_A4_compact_L10": {
+        "games": 1024,
+        "wins": 463,
+        "draws": 194,
+        "losses": 367,
+        "win_rate": 0.4521484375,
+        "draw_rate": 0.189453125,
+        "loss_rate": 0.3583984375,
+        "score": 0.546875,
+        "mean_len": 125.533203125,
+        "a_deaths": [
+          349,
+          28,
+          62
+        ],
+        "b_deaths": [
+          420,
+          21,
+          94
+        ],
+        "a_shots": 6.86,
+        "b_shots": 6.05,
+        "a_jumps": 0.994,
+        "b_jumps": 1.021
+      },
+      "P1_A2_cross_swiglu_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 789,
+        "draws": 77,
+        "losses": 158,
+        "win_rate": 0.7705078125,
+        "draw_rate": 0.0751953125,
+        "loss_rate": 0.154296875,
+        "score": 0.80810546875,
+        "mean_len": 134.6552734375,
+        "a_deaths": [
+          144,
+          12,
+          34
+        ],
+        "b_deaths": [
+          574,
+          49,
+          198
+        ],
+        "a_shots": 6.82,
+        "b_shots": 2.25,
+        "a_jumps": 0.57,
+        "b_jumps": 1.221
+      },
+      "P1_A2_cross_swiglu_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 967,
+        "draws": 18,
+        "losses": 39,
+        "win_rate": 0.9443359375,
+        "draw_rate": 0.017578125,
+        "loss_rate": 0.0380859375,
+        "score": 0.953125,
+        "mean_len": 79.7119140625,
+        "a_deaths": [
+          33,
+          0,
+          10
+        ],
+        "b_deaths": [
+          0,
+          65,
+          906
+        ],
+        "a_shots": 4.63,
+        "b_shots": 3.05,
+        "a_jumps": 0.278,
+        "b_jumps": 0.0
+      },
+      "P1_A2_cross_swiglu_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 995,
+        "draws": 9,
+        "losses": 20,
+        "win_rate": 0.9716796875,
+        "draw_rate": 0.0087890625,
+        "loss_rate": 0.01953125,
+        "score": 0.97607421875,
+        "mean_len": 60.29296875,
+        "a_deaths": [
+          13,
+          2,
+          6
+        ],
+        "b_deaths": [
+          588,
+          64,
+          344
+        ],
+        "a_shots": 2.8,
+        "b_shots": 0.44,
+        "a_jumps": 0.093,
+        "b_jumps": 1.244
+      },
+      "P1_A3_deep_3L_vs_P1_A4_compact_L10": {
+        "games": 1024,
+        "wins": 368,
+        "draws": 236,
+        "losses": 420,
+        "win_rate": 0.359375,
+        "draw_rate": 0.23046875,
+        "loss_rate": 0.41015625,
+        "score": 0.474609375,
+        "mean_len": 127.0224609375,
+        "a_deaths": [
+          419,
+          19,
+          69
+        ],
+        "b_deaths": [
+          377,
+          15,
+          63
+        ],
+        "a_shots": 7.84,
+        "b_shots": 6.16,
+        "a_jumps": 1.054,
+        "b_jumps": 0.957
+      },
+      "P1_A3_deep_3L_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 765,
+        "draws": 82,
+        "losses": 177,
+        "win_rate": 0.7470703125,
+        "draw_rate": 0.080078125,
+        "loss_rate": 0.1728515625,
+        "score": 0.787109375,
+        "mean_len": 135.4951171875,
+        "a_deaths": [
+          153,
+          11,
+          36
+        ],
+        "b_deaths": [
+          593,
+          36,
+          159
+        ],
+        "a_shots": 8.36,
+        "b_shots": 2.5,
+        "a_jumps": 0.612,
+        "b_jumps": 1.166
+      },
+      "P1_A3_deep_3L_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 986,
+        "draws": 15,
+        "losses": 23,
+        "win_rate": 0.962890625,
+        "draw_rate": 0.0146484375,
+        "loss_rate": 0.0224609375,
+        "score": 0.97021484375,
+        "mean_len": 73.05078125,
+        "a_deaths": [
+          15,
+          2,
+          10
+        ],
+        "b_deaths": [
+          0,
+          49,
+          941
+        ],
+        "a_shots": 5.44,
+        "b_shots": 3.01,
+        "a_jumps": 0.239,
+        "b_jumps": 0.0
+      },
+      "P1_A3_deep_3L_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 983,
+        "draws": 9,
+        "losses": 32,
+        "win_rate": 0.9599609375,
+        "draw_rate": 0.0087890625,
+        "loss_rate": 0.03125,
+        "score": 0.96435546875,
+        "mean_len": 66.02734375,
+        "a_deaths": [
+          25,
+          2,
+          6
+        ],
+        "b_deaths": [
+          563,
+          72,
+          349
+        ],
+        "a_shots": 3.33,
+        "b_shots": 0.58,
+        "a_jumps": 0.133,
+        "b_jumps": 1.231
+      },
+      "P1_A4_compact_L10_vs_bot_sniper": {
+        "games": 1024,
+        "wins": 755,
+        "draws": 127,
+        "losses": 142,
+        "win_rate": 0.7373046875,
+        "draw_rate": 0.1240234375,
+        "loss_rate": 0.138671875,
+        "score": 0.79931640625,
+        "mean_len": 246.18359375,
+        "a_deaths": [
+          120,
+          13,
+          34
+        ],
+        "b_deaths": [
+          575,
+          36,
+          169
+        ],
+        "a_shots": 6.28,
+        "b_shots": 2.83,
+        "a_jumps": 0.6,
+        "b_jumps": 1.165
+      },
+      "P1_A4_compact_L10_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 971,
+        "draws": 14,
+        "losses": 39,
+        "win_rate": 0.9482421875,
+        "draw_rate": 0.013671875,
+        "loss_rate": 0.0380859375,
+        "score": 0.955078125,
+        "mean_len": 73.9326171875,
+        "a_deaths": [
+          24,
+          3,
+          14
+        ],
+        "b_deaths": [
+          0,
+          35,
+          938
+        ],
+        "a_shots": 4.53,
+        "b_shots": 3.54,
+        "a_jumps": 0.294,
+        "b_jumps": 0.0
+      },
+      "P1_A4_compact_L10_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 968,
+        "draws": 22,
+        "losses": 34,
+        "win_rate": 0.9453125,
+        "draw_rate": 0.021484375,
+        "loss_rate": 0.033203125,
+        "score": 0.9560546875,
+        "mean_len": 90.0791015625,
+        "a_deaths": [
+          18,
+          2,
+          15
+        ],
+        "b_deaths": [
+          546,
+          77,
+          346
+        ],
+        "a_shots": 2.51,
+        "b_shots": 0.59,
+        "a_jumps": 0.13,
+        "b_jumps": 1.195
+      },
+      "bot_sniper_vs_bot_rusher": {
+        "games": 1024,
+        "wins": 761,
+        "draws": 43,
+        "losses": 220,
+        "win_rate": 0.7431640625,
+        "draw_rate": 0.0419921875,
+        "loss_rate": 0.21484375,
+        "score": 0.76416015625,
+        "mean_len": 105.451171875,
+        "a_deaths": [
+          144,
+          8,
+          79
+        ],
+        "b_deaths": [
+          0,
+          89,
+          683
+        ],
+        "a_shots": 3.58,
+        "b_shots": 5.61,
+        "a_jumps": 0.799,
+        "b_jumps": 0.0
+      },
+      "bot_sniper_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 897,
+        "draws": 66,
+        "losses": 61,
+        "win_rate": 0.8759765625,
+        "draw_rate": 0.064453125,
+        "loss_rate": 0.0595703125,
+        "score": 0.908203125,
+        "mean_len": 106.193359375,
+        "a_deaths": [
+          36,
+          5,
+          38
+        ],
+        "b_deaths": [
+          595,
+          74,
+          246
+        ],
+        "a_shots": 1.15,
+        "b_shots": 0.88,
+        "a_jumps": 0.195,
+        "b_jumps": 1.331
+      },
+      "bot_rusher_vs_bot_dodger": {
+        "games": 1024,
+        "wins": 804,
+        "draws": 10,
+        "losses": 210,
+        "win_rate": 0.78515625,
+        "draw_rate": 0.009765625,
+        "loss_rate": 0.205078125,
+        "score": 0.7900390625,
+        "mean_len": 61.228515625,
+        "a_deaths": [
+          0,
+          33,
+          185
+        ],
+        "b_deaths": [
+          507,
+          59,
+          246
+        ],
+        "a_shots": 3.33,
+        "b_shots": 0.96,
+        "a_jumps": 0.0,
+        "b_jumps": 1.148
+      }
+    }
+  },
+  "crossbranch_classic": {
+    "title": "Phase1A Cross-Branch Classic (ro=0.0)",
+    "random_orbit_prob": 0.0,
+    "n_games": 512,
+    "names": [
+      "P1_A0_base_L14",
+      "P1_A1_hsfix_dualcrit",
+      "P1_A2_cross_swiglu",
+      "P1_A3_deep_3L",
+      "P1_A4_compact_L10",
+      "unified_main1",
+      "neon_apex0",
+      "neon_apex1",
+      "claude_final",
+      "pfsp",
+      "1111",
+      "bot_sniper"
+    ],
+    "elo": {
+      "P1_A0_base_L14": 1260.1310925594325,
+      "P1_A1_hsfix_dualcrit": 1294.1920852236528,
+      "P1_A2_cross_swiglu": 1290.381015419558,
+      "P1_A3_deep_3L": 1316.186678215138,
+      "P1_A4_compact_L10": 1260.1971133593288,
+      "unified_main1": 1360.048853368386,
+      "neon_apex0": 1316.9357628482403,
+      "neon_apex1": 1294.3259671974658,
+      "claude_final": 1186.034605409841,
+      "pfsp": 1007.4043769304931,
+      "1111": 822.0582700482254,
+      "bot_sniper": 992.1041794202383
+    },
+    "bt": {
+      "P1_A0_base_L14": 1.4136038893259193,
+      "P1_A1_hsfix_dualcrit": 1.7198089830382213,
+      "P1_A2_cross_swiglu": 1.6824901817159443,
+      "P1_A3_deep_3L": 1.9519410410540323,
+      "P1_A4_compact_L10": 1.4141412263172057,
+      "unified_main1": 2.512592930065887,
+      "neon_apex0": 1.9603761359556209,
+      "neon_apex1": 1.7211349276418724,
+      "claude_final": 0.9227552260733983,
+      "pfsp": 0.32999772230900093,
+      "1111": 0.11353915954837719,
+      "bot_sniper": 0.3021763343563179
+    },
+    "nash": {
+      "P1_A0_base_L14": 0.004378783618635273,
+      "P1_A1_hsfix_dualcrit": 0.007024417921905582,
+      "P1_A2_cross_swiglu": 0.01843495045059639,
+      "P1_A3_deep_3L": 0.015400625921332166,
+      "P1_A4_compact_L10": 0.0034394906940050135,
+      "unified_main1": 0.9019845042266191,
+      "neon_apex0": 0.015215894608151878,
+      "neon_apex1": 0.03120250693787508,
+      "claude_final": 0.001389427818856196,
+      "pfsp": 0.0005710203587396317,
+      "1111": 0.0004064256759647001,
+      "bot_sniper": 0.0005519517673209549
+    },
+    "score_matrix": [
+      [
+        0.0,
+        0.4423828125,
+        0.5087890625,
+        0.4140625,
+        0.5361328125,
+        0.41015625,
+        0.416015625,
+        0.4755859375,
+        0.591796875,
+        0.8056640625,
+        0.7939453125,
+        0.8291015625
+      ],
+      [
+        0.5576171875,
+        0.0,
+        0.4677734375,
+        0.4912109375,
+        0.4521484375,
+        0.41015625,
+        0.513671875,
+        0.482421875,
+        0.6572265625,
+        0.876953125,
+        0.96875,
+        0.8466796875
+      ],
+      [
+        0.4912109375,
+        0.5322265625,
+        0.0,
+        0.53515625,
+        0.5537109375,
+        0.47265625,
+        0.5322265625,
+        0.458984375,
+        0.58984375,
+        0.7060546875,
+        0.96875,
+        0.828125
+      ],
+      [
+        0.5859375,
+        0.5087890625,
+        0.46484375,
+        0.0,
+        0.4619140625,
+        0.4765625,
+        0.4833984375,
+        0.4677734375,
+        0.7783203125,
+        0.9208984375,
+        0.9921875,
+        0.90234375
+      ],
+      [
+        0.4638671875,
+        0.5478515625,
+        0.4462890625,
+        0.5380859375,
+        0.0,
+        0.302734375,
+        0.4375,
+        0.44921875,
+        0.5302734375,
+        0.716796875,
+        0.91015625,
+        0.8818359375
+      ],
+      [
+        0.58984375,
+        0.58984375,
+        0.52734375,
+        0.5234375,
+        0.697265625,
+        0.0,
+        0.53125,
+        0.5244140625,
+        0.83984375,
+        0.9189453125,
+        0.994140625,
+        0.9208984375
+      ],
+      [
+        0.583984375,
+        0.486328125,
+        0.4677734375,
+        0.5166015625,
+        0.5625,
+        0.46875,
+        0.0,
+        0.462890625,
+        0.6982421875,
+        0.927734375,
+        0.97265625,
+        0.90625
+      ],
+      [
+        0.5244140625,
+        0.517578125,
+        0.541015625,
+        0.5322265625,
+        0.55078125,
+        0.4755859375,
+        0.537109375,
+        0.0,
+        0.396484375,
+        0.9150390625,
+        0.9189453125,
+        0.8173828125
+      ],
+      [
+        0.408203125,
+        0.3427734375,
+        0.41015625,
+        0.2216796875,
+        0.4697265625,
+        0.16015625,
+        0.3017578125,
+        0.603515625,
+        0.0,
+        0.66796875,
+        0.998046875,
+        0.5478515625
+      ],
+      [
+        0.1943359375,
+        0.123046875,
+        0.2939453125,
+        0.0791015625,
+        0.283203125,
+        0.0810546875,
+        0.072265625,
+        0.0849609375,
+        0.33203125,
+        0.0,
+        0.642578125,
+        0.609375
+      ],
+      [
+        0.2060546875,
+        0.03125,
+        0.03125,
+        0.0078125,
+        0.08984375,
+        0.005859375,
+        0.02734375,
+        0.0810546875,
+        0.001953125,
+        0.357421875,
+        0.0,
+        0.283203125
+      ],
+      [
+        0.1708984375,
+        0.1533203125,
+        0.171875,
+        0.09765625,
+        0.1181640625,
+        0.0791015625,
+        0.09375,
+        0.1826171875,
+        0.4521484375,
+        0.390625,
+        0.716796875,
+        0.0
+      ]
+    ],
+    "details": {
+      "P1_A0_base_L14_vs_P1_A1_hsfix_dualcrit": {
+        "games": 512,
+        "wins": 223,
+        "draws": 7,
+        "losses": 282,
+        "win_rate": 0.435546875,
+        "draw_rate": 0.013671875,
+        "loss_rate": 0.55078125,
+        "score": 0.4423828125,
+        "mean_len": 181.67578125,
+        "a_deaths": [
+          178,
+          36,
+          73
+        ],
+        "b_deaths": [
+          134,
+          31,
+          63
+        ],
+        "a_shots": 15.13,
+        "b_shots": 13.42,
+        "a_jumps": 1.738,
+        "b_jumps": 1.418
+      },
+      "P1_A0_base_L14_vs_P1_A2_cross_swiglu": {
+        "games": 512,
+        "wins": 255,
+        "draws": 11,
+        "losses": 246,
+        "win_rate": 0.498046875,
+        "draw_rate": 0.021484375,
+        "loss_rate": 0.48046875,
+        "score": 0.5087890625,
+        "mean_len": 280.8515625,
+        "a_deaths": [
+          133,
+          34,
+          81
+        ],
+        "b_deaths": [
+          148,
+          35,
+          74
+        ],
+        "a_shots": 15.84,
+        "b_shots": 15.28,
+        "a_jumps": 1.529,
+        "b_jumps": 1.625
+      },
+      "P1_A0_base_L14_vs_P1_A3_deep_3L": {
+        "games": 512,
+        "wins": 208,
+        "draws": 8,
+        "losses": 296,
+        "win_rate": 0.40625,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.578125,
+        "score": 0.4140625,
+        "mean_len": 191.53515625,
+        "a_deaths": [
+          161,
+          40,
+          98
+        ],
+        "b_deaths": [
+          121,
+          28,
+          62
+        ],
+        "a_shots": 14.54,
+        "b_shots": 15.71,
+        "a_jumps": 1.797,
+        "b_jumps": 1.342
+      },
+      "P1_A0_base_L14_vs_P1_A4_compact_L10": {
+        "games": 512,
+        "wins": 271,
+        "draws": 7,
+        "losses": 234,
+        "win_rate": 0.529296875,
+        "draw_rate": 0.013671875,
+        "loss_rate": 0.45703125,
+        "score": 0.5361328125,
+        "mean_len": 277.24609375,
+        "a_deaths": [
+          130,
+          39,
+          68
+        ],
+        "b_deaths": [
+          135,
+          42,
+          97
+        ],
+        "a_shots": 15.66,
+        "b_shots": 12.88,
+        "a_jumps": 1.365,
+        "b_jumps": 1.482
+      },
+      "P1_A0_base_L14_vs_unified_main1": {
+        "games": 512,
+        "wins": 206,
+        "draws": 8,
+        "losses": 298,
+        "win_rate": 0.40234375,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.58203125,
+        "score": 0.41015625,
+        "mean_len": 178.53515625,
+        "a_deaths": [
+          167,
+          38,
+          97
+        ],
+        "b_deaths": [
+          120,
+          31,
+          59
+        ],
+        "a_shots": 13.79,
+        "b_shots": 12.77,
+        "a_jumps": 1.787,
+        "b_jumps": 1.285
+      },
+      "P1_A0_base_L14_vs_neon_apex0": {
+        "games": 512,
+        "wins": 209,
+        "draws": 8,
+        "losses": 295,
+        "win_rate": 0.408203125,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.576171875,
+        "score": 0.416015625,
+        "mean_len": 195.138671875,
+        "a_deaths": [
+          170,
+          45,
+          87
+        ],
+        "b_deaths": [
+          121,
+          26,
+          69
+        ],
+        "a_shots": 13.98,
+        "b_shots": 13.33,
+        "a_jumps": 1.744,
+        "b_jumps": 1.447
+      },
+      "P1_A0_base_L14_vs_neon_apex1": {
+        "games": 512,
+        "wins": 240,
+        "draws": 7,
+        "losses": 265,
+        "win_rate": 0.46875,
+        "draw_rate": 0.013671875,
+        "loss_rate": 0.517578125,
+        "score": 0.4755859375,
+        "mean_len": 230.169921875,
+        "a_deaths": [
+          147,
+          42,
+          82
+        ],
+        "b_deaths": [
+          134,
+          34,
+          78
+        ],
+        "a_shots": 13.98,
+        "b_shots": 14.45,
+        "a_jumps": 1.516,
+        "b_jumps": 1.418
+      },
+      "P1_A0_base_L14_vs_claude_final": {
+        "games": 512,
+        "wins": 298,
+        "draws": 10,
+        "losses": 204,
+        "win_rate": 0.58203125,
+        "draw_rate": 0.01953125,
+        "loss_rate": 0.3984375,
+        "score": 0.591796875,
+        "mean_len": 199.24609375,
+        "a_deaths": [
+          120,
+          35,
+          53
+        ],
+        "b_deaths": [
+          144,
+          40,
+          118
+        ],
+        "a_shots": 12.32,
+        "b_shots": 17.37,
+        "a_jumps": 1.404,
+        "b_jumps": 1.66
+      },
+      "P1_A0_base_L14_vs_pfsp": {
+        "games": 512,
+        "wins": 410,
+        "draws": 5,
+        "losses": 97,
+        "win_rate": 0.80078125,
+        "draw_rate": 0.009765625,
+        "loss_rate": 0.189453125,
+        "score": 0.8056640625,
+        "mean_len": 168.5234375,
+        "a_deaths": [
+          64,
+          12,
+          24
+        ],
+        "b_deaths": [
+          183,
+          69,
+          161
+        ],
+        "a_shots": 15.23,
+        "b_shots": 15.36,
+        "a_jumps": 0.764,
+        "b_jumps": 1.812
+      },
+      "P1_A0_base_L14_vs_1111": {
+        "games": 512,
+        "wins": 402,
+        "draws": 9,
+        "losses": 101,
+        "win_rate": 0.78515625,
+        "draw_rate": 0.017578125,
+        "loss_rate": 0.197265625,
+        "score": 0.7939453125,
+        "mean_len": 211.8125,
+        "a_deaths": [
+          47,
+          7,
+          48
+        ],
+        "b_deaths": [
+          0,
+          19,
+          384
+        ],
+        "a_shots": 10.15,
+        "b_shots": 7.21,
+        "a_jumps": 0.57,
+        "b_jumps": 0.0
+      },
+      "P1_A0_base_L14_vs_bot_sniper": {
+        "games": 512,
+        "wins": 424,
+        "draws": 1,
+        "losses": 87,
+        "win_rate": 0.828125,
+        "draw_rate": 0.001953125,
+        "loss_rate": 0.169921875,
+        "score": 0.8291015625,
+        "mean_len": 193.4765625,
+        "a_deaths": [
+          44,
+          13,
+          30
+        ],
+        "b_deaths": [
+          246,
+          58,
+          120
+        ],
+        "a_shots": 14.44,
+        "b_shots": 3.84,
+        "a_jumps": 0.693,
+        "b_jumps": 2.111
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A2_cross_swiglu": {
+        "games": 512,
+        "wins": 236,
+        "draws": 7,
+        "losses": 269,
+        "win_rate": 0.4609375,
+        "draw_rate": 0.013671875,
+        "loss_rate": 0.525390625,
+        "score": 0.4677734375,
+        "mean_len": 169.91015625,
+        "a_deaths": [
+          144,
+          41,
+          88
+        ],
+        "b_deaths": [
+          130,
+          30,
+          80
+        ],
+        "a_shots": 12.57,
+        "b_shots": 15.78,
+        "a_jumps": 1.547,
+        "b_jumps": 1.576
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A3_deep_3L": {
+        "games": 512,
+        "wins": 245,
+        "draws": 13,
+        "losses": 254,
+        "win_rate": 0.478515625,
+        "draw_rate": 0.025390625,
+        "loss_rate": 0.49609375,
+        "score": 0.4912109375,
+        "mean_len": 159.626953125,
+        "a_deaths": [
+          158,
+          40,
+          65
+        ],
+        "b_deaths": [
+          146,
+          42,
+          66
+        ],
+        "a_shots": 13.1,
+        "b_shots": 13.67,
+        "a_jumps": 1.617,
+        "b_jumps": 1.59
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A4_compact_L10": {
+        "games": 512,
+        "wins": 227,
+        "draws": 9,
+        "losses": 276,
+        "win_rate": 0.443359375,
+        "draw_rate": 0.017578125,
+        "loss_rate": 0.5390625,
+        "score": 0.4521484375,
+        "mean_len": 171.1015625,
+        "a_deaths": [
+          122,
+          40,
+          120
+        ],
+        "b_deaths": [
+          111,
+          31,
+          91
+        ],
+        "a_shots": 11.92,
+        "b_shots": 12.38,
+        "a_jumps": 1.457,
+        "b_jumps": 1.34
+      },
+      "P1_A1_hsfix_dualcrit_vs_unified_main1": {
+        "games": 512,
+        "wins": 204,
+        "draws": 12,
+        "losses": 296,
+        "win_rate": 0.3984375,
+        "draw_rate": 0.0234375,
+        "loss_rate": 0.578125,
+        "score": 0.41015625,
+        "mean_len": 152.052734375,
+        "a_deaths": [
+          167,
+          44,
+          94
+        ],
+        "b_deaths": [
+          109,
+          34,
+          70
+        ],
+        "a_shots": 12.72,
+        "b_shots": 13.03,
+        "a_jumps": 1.664,
+        "b_jumps": 1.525
+      },
+      "P1_A1_hsfix_dualcrit_vs_neon_apex0": {
+        "games": 512,
+        "wins": 259,
+        "draws": 8,
+        "losses": 245,
+        "win_rate": 0.505859375,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.478515625,
+        "score": 0.513671875,
+        "mean_len": 163.09375,
+        "a_deaths": [
+          143,
+          35,
+          74
+        ],
+        "b_deaths": [
+          156,
+          50,
+          60
+        ],
+        "a_shots": 12.87,
+        "b_shots": 13.35,
+        "a_jumps": 1.686,
+        "b_jumps": 1.684
+      },
+      "P1_A1_hsfix_dualcrit_vs_neon_apex1": {
+        "games": 512,
+        "wins": 241,
+        "draws": 12,
+        "losses": 259,
+        "win_rate": 0.470703125,
+        "draw_rate": 0.0234375,
+        "loss_rate": 0.505859375,
+        "score": 0.482421875,
+        "mean_len": 166.173828125,
+        "a_deaths": [
+          134,
+          41,
+          95
+        ],
+        "b_deaths": [
+          131,
+          37,
+          84
+        ],
+        "a_shots": 12.91,
+        "b_shots": 15.33,
+        "a_jumps": 1.564,
+        "b_jumps": 1.58
+      },
+      "P1_A1_hsfix_dualcrit_vs_claude_final": {
+        "games": 512,
+        "wins": 329,
+        "draws": 15,
+        "losses": 168,
+        "win_rate": 0.642578125,
+        "draw_rate": 0.029296875,
+        "loss_rate": 0.328125,
+        "score": 0.6572265625,
+        "mean_len": 188.177734375,
+        "a_deaths": [
+          96,
+          26,
+          50
+        ],
+        "b_deaths": [
+          173,
+          55,
+          105
+        ],
+        "a_shots": 13.71,
+        "b_shots": 16.98,
+        "a_jumps": 1.137,
+        "b_jumps": 1.693
+      },
+      "P1_A1_hsfix_dualcrit_vs_pfsp": {
+        "games": 512,
+        "wins": 448,
+        "draws": 2,
+        "losses": 62,
+        "win_rate": 0.875,
+        "draw_rate": 0.00390625,
+        "loss_rate": 0.12109375,
+        "score": 0.876953125,
+        "mean_len": 181.33203125,
+        "a_deaths": [
+          33,
+          14,
+          17
+        ],
+        "b_deaths": [
+          206,
+          67,
+          177
+        ],
+        "a_shots": 13.68,
+        "b_shots": 16.47,
+        "a_jumps": 0.596,
+        "b_jumps": 1.918
+      },
+      "P1_A1_hsfix_dualcrit_vs_1111": {
+        "games": 512,
+        "wins": 496,
+        "draws": 0,
+        "losses": 16,
+        "win_rate": 0.96875,
+        "draw_rate": 0.0,
+        "loss_rate": 0.03125,
+        "score": 0.96875,
+        "mean_len": 68.150390625,
+        "a_deaths": [
+          5,
+          2,
+          9
+        ],
+        "b_deaths": [
+          0,
+          0,
+          496
+        ],
+        "a_shots": 8.05,
+        "b_shots": 5.18,
+        "a_jumps": 0.07,
+        "b_jumps": 0.0
+      },
+      "P1_A1_hsfix_dualcrit_vs_bot_sniper": {
+        "games": 512,
+        "wins": 433,
+        "draws": 1,
+        "losses": 78,
+        "win_rate": 0.845703125,
+        "draw_rate": 0.001953125,
+        "loss_rate": 0.15234375,
+        "score": 0.8466796875,
+        "mean_len": 181.28125,
+        "a_deaths": [
+          42,
+          14,
+          22
+        ],
+        "b_deaths": [
+          253,
+          54,
+          126
+        ],
+        "a_shots": 14.01,
+        "b_shots": 4.01,
+        "a_jumps": 0.688,
+        "b_jumps": 2.037
+      },
+      "P1_A2_cross_swiglu_vs_P1_A3_deep_3L": {
+        "games": 512,
+        "wins": 268,
+        "draws": 12,
+        "losses": 232,
+        "win_rate": 0.5234375,
+        "draw_rate": 0.0234375,
+        "loss_rate": 0.453125,
+        "score": 0.53515625,
+        "mean_len": 155.470703125,
+        "a_deaths": [
+          144,
+          27,
+          68
+        ],
+        "b_deaths": [
+          174,
+          39,
+          62
+        ],
+        "a_shots": 15.44,
+        "b_shots": 13.4,
+        "a_jumps": 1.605,
+        "b_jumps": 1.641
+      },
+      "P1_A2_cross_swiglu_vs_P1_A4_compact_L10": {
+        "games": 512,
+        "wins": 277,
+        "draws": 13,
+        "losses": 222,
+        "win_rate": 0.541015625,
+        "draw_rate": 0.025390625,
+        "loss_rate": 0.43359375,
+        "score": 0.5537109375,
+        "mean_len": 301.02734375,
+        "a_deaths": [
+          130,
+          34,
+          65
+        ],
+        "b_deaths": [
+          148,
+          32,
+          104
+        ],
+        "a_shots": 16.08,
+        "b_shots": 10.19,
+        "a_jumps": 1.443,
+        "b_jumps": 1.562
+      },
+      "P1_A2_cross_swiglu_vs_unified_main1": {
+        "games": 512,
+        "wins": 238,
+        "draws": 8,
+        "losses": 266,
+        "win_rate": 0.46484375,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.51953125,
+        "score": 0.47265625,
+        "mean_len": 160.685546875,
+        "a_deaths": [
+          151,
+          36,
+          85
+        ],
+        "b_deaths": [
+          146,
+          31,
+          67
+        ],
+        "a_shots": 15.29,
+        "b_shots": 13.33,
+        "a_jumps": 1.682,
+        "b_jumps": 1.586
+      },
+      "P1_A2_cross_swiglu_vs_neon_apex0": {
+        "games": 512,
+        "wins": 267,
+        "draws": 11,
+        "losses": 234,
+        "win_rate": 0.521484375,
+        "draw_rate": 0.021484375,
+        "loss_rate": 0.45703125,
+        "score": 0.5322265625,
+        "mean_len": 167.283203125,
+        "a_deaths": [
+          144,
+          35,
+          65
+        ],
+        "b_deaths": [
+          164,
+          47,
+          66
+        ],
+        "a_shots": 14.95,
+        "b_shots": 12.53,
+        "a_jumps": 1.58,
+        "b_jumps": 1.605
+      },
+      "P1_A2_cross_swiglu_vs_neon_apex1": {
+        "games": 512,
+        "wins": 229,
+        "draws": 12,
+        "losses": 271,
+        "win_rate": 0.447265625,
+        "draw_rate": 0.0234375,
+        "loss_rate": 0.529296875,
+        "score": 0.458984375,
+        "mean_len": 180.169921875,
+        "a_deaths": [
+          166,
+          36,
+          79
+        ],
+        "b_deaths": [
+          136,
+          34,
+          69
+        ],
+        "a_shots": 16.11,
+        "b_shots": 16.01,
+        "a_jumps": 1.676,
+        "b_jumps": 1.512
+      },
+      "P1_A2_cross_swiglu_vs_claude_final": {
+        "games": 512,
+        "wins": 300,
+        "draws": 4,
+        "losses": 208,
+        "win_rate": 0.5859375,
+        "draw_rate": 0.0078125,
+        "loss_rate": 0.40625,
+        "score": 0.58984375,
+        "mean_len": 238.515625,
+        "a_deaths": [
+          119,
+          25,
+          65
+        ],
+        "b_deaths": [
+          134,
+          41,
+          126
+        ],
+        "a_shots": 14.06,
+        "b_shots": 17.36,
+        "a_jumps": 1.246,
+        "b_jumps": 1.49
+      },
+      "P1_A2_cross_swiglu_vs_pfsp": {
+        "games": 512,
+        "wins": 360,
+        "draws": 3,
+        "losses": 149,
+        "win_rate": 0.703125,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.291015625,
+        "score": 0.7060546875,
+        "mean_len": 170.138671875,
+        "a_deaths": [
+          84,
+          26,
+          40
+        ],
+        "b_deaths": [
+          198,
+          54,
+          109
+        ],
+        "a_shots": 15.16,
+        "b_shots": 15.91,
+        "a_jumps": 1.178,
+        "b_jumps": 1.723
+      },
+      "P1_A2_cross_swiglu_vs_1111": {
+        "games": 512,
+        "wins": 495,
+        "draws": 2,
+        "losses": 15,
+        "win_rate": 0.966796875,
+        "draw_rate": 0.00390625,
+        "loss_rate": 0.029296875,
+        "score": 0.96875,
+        "mean_len": 84.2109375,
+        "a_deaths": [
+          9,
+          2,
+          4
+        ],
+        "b_deaths": [
+          0,
+          2,
+          493
+        ],
+        "a_shots": 8.34,
+        "b_shots": 3.98,
+        "a_jumps": 0.119,
+        "b_jumps": 0.008
+      },
+      "P1_A2_cross_swiglu_vs_bot_sniper": {
+        "games": 512,
+        "wins": 424,
+        "draws": 0,
+        "losses": 88,
+        "win_rate": 0.828125,
+        "draw_rate": 0.0,
+        "loss_rate": 0.171875,
+        "score": 0.828125,
+        "mean_len": 175.546875,
+        "a_deaths": [
+          49,
+          21,
+          18
+        ],
+        "b_deaths": [
+          238,
+          58,
+          128
+        ],
+        "a_shots": 16.31,
+        "b_shots": 4.23,
+        "a_jumps": 0.693,
+        "b_jumps": 2.043
+      },
+      "P1_A3_deep_3L_vs_P1_A4_compact_L10": {
+        "games": 512,
+        "wins": 234,
+        "draws": 5,
+        "losses": 273,
+        "win_rate": 0.45703125,
+        "draw_rate": 0.009765625,
+        "loss_rate": 0.533203125,
+        "score": 0.4619140625,
+        "mean_len": 143.609375,
+        "a_deaths": [
+          107,
+          34,
+          136
+        ],
+        "b_deaths": [
+          109,
+          32,
+          97
+        ],
+        "a_shots": 13.28,
+        "b_shots": 11.16,
+        "a_jumps": 1.248,
+        "b_jumps": 1.215
+      },
+      "P1_A3_deep_3L_vs_unified_main1": {
+        "games": 512,
+        "wins": 237,
+        "draws": 14,
+        "losses": 261,
+        "win_rate": 0.462890625,
+        "draw_rate": 0.02734375,
+        "loss_rate": 0.509765625,
+        "score": 0.4765625,
+        "mean_len": 147.908203125,
+        "a_deaths": [
+          149,
+          35,
+          90
+        ],
+        "b_deaths": [
+          158,
+          36,
+          56
+        ],
+        "a_shots": 13.23,
+        "b_shots": 12.83,
+        "a_jumps": 1.627,
+        "b_jumps": 1.59
+      },
+      "P1_A3_deep_3L_vs_neon_apex0": {
+        "games": 512,
+        "wins": 241,
+        "draws": 13,
+        "losses": 258,
+        "win_rate": 0.470703125,
+        "draw_rate": 0.025390625,
+        "loss_rate": 0.50390625,
+        "score": 0.4833984375,
+        "mean_len": 151.416015625,
+        "a_deaths": [
+          149,
+          37,
+          83
+        ],
+        "b_deaths": [
+          146,
+          41,
+          65
+        ],
+        "a_shots": 13.53,
+        "b_shots": 12.93,
+        "a_jumps": 1.617,
+        "b_jumps": 1.613
+      },
+      "P1_A3_deep_3L_vs_neon_apex1": {
+        "games": 512,
+        "wins": 234,
+        "draws": 11,
+        "losses": 267,
+        "win_rate": 0.45703125,
+        "draw_rate": 0.021484375,
+        "loss_rate": 0.521484375,
+        "score": 0.4677734375,
+        "mean_len": 154.353515625,
+        "a_deaths": [
+          156,
+          42,
+          79
+        ],
+        "b_deaths": [
+          140,
+          36,
+          68
+        ],
+        "a_shots": 13.92,
+        "b_shots": 14.33,
+        "a_jumps": 1.676,
+        "b_jumps": 1.676
+      },
+      "P1_A3_deep_3L_vs_claude_final": {
+        "games": 512,
+        "wins": 394,
+        "draws": 9,
+        "losses": 109,
+        "win_rate": 0.76953125,
+        "draw_rate": 0.017578125,
+        "loss_rate": 0.212890625,
+        "score": 0.7783203125,
+        "mean_len": 176.51171875,
+        "a_deaths": [
+          61,
+          16,
+          34
+        ],
+        "b_deaths": [
+          170,
+          62,
+          164
+        ],
+        "a_shots": 16.24,
+        "b_shots": 14.97,
+        "a_jumps": 0.637,
+        "b_jumps": 1.744
+      },
+      "P1_A3_deep_3L_vs_pfsp": {
+        "games": 512,
+        "wins": 470,
+        "draws": 3,
+        "losses": 39,
+        "win_rate": 0.91796875,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.076171875,
+        "score": 0.9208984375,
+        "mean_len": 173.8046875,
+        "a_deaths": [
+          19,
+          9,
+          11
+        ],
+        "b_deaths": [
+          224,
+          63,
+          183
+        ],
+        "a_shots": 14.89,
+        "b_shots": 15.95,
+        "a_jumps": 0.385,
+        "b_jumps": 1.998
+      },
+      "P1_A3_deep_3L_vs_1111": {
+        "games": 512,
+        "wins": 508,
+        "draws": 0,
+        "losses": 4,
+        "win_rate": 0.9921875,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0078125,
+        "score": 0.9921875,
+        "mean_len": 63.55078125,
+        "a_deaths": [
+          1,
+          0,
+          3
+        ],
+        "b_deaths": [
+          0,
+          0,
+          508
+        ],
+        "a_shots": 6.38,
+        "b_shots": 3.03,
+        "a_jumps": 0.027,
+        "b_jumps": 0.0
+      },
+      "P1_A3_deep_3L_vs_bot_sniper": {
+        "games": 512,
+        "wins": 461,
+        "draws": 2,
+        "losses": 49,
+        "win_rate": 0.900390625,
+        "draw_rate": 0.00390625,
+        "loss_rate": 0.095703125,
+        "score": 0.90234375,
+        "mean_len": 183.44921875,
+        "a_deaths": [
+          27,
+          10,
+          12
+        ],
+        "b_deaths": [
+          246,
+          67,
+          148
+        ],
+        "a_shots": 14.55,
+        "b_shots": 1.87,
+        "a_jumps": 0.436,
+        "b_jumps": 2.154
+      },
+      "P1_A4_compact_L10_vs_unified_main1": {
+        "games": 512,
+        "wins": 153,
+        "draws": 4,
+        "losses": 355,
+        "win_rate": 0.298828125,
+        "draw_rate": 0.0078125,
+        "loss_rate": 0.693359375,
+        "score": 0.302734375,
+        "mean_len": 163.77734375,
+        "a_deaths": [
+          178,
+          51,
+          128
+        ],
+        "b_deaths": [
+          83,
+          31,
+          41
+        ],
+        "a_shots": 10.53,
+        "b_shots": 12.06,
+        "a_jumps": 1.693,
+        "b_jumps": 1.141
+      },
+      "P1_A4_compact_L10_vs_neon_apex0": {
+        "games": 512,
+        "wins": 220,
+        "draws": 8,
+        "losses": 284,
+        "win_rate": 0.4296875,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.5546875,
+        "score": 0.4375,
+        "mean_len": 267.19140625,
+        "a_deaths": [
+          158,
+          50,
+          82
+        ],
+        "b_deaths": [
+          122,
+          39,
+          65
+        ],
+        "a_shots": 9.5,
+        "b_shots": 13.51,
+        "a_jumps": 1.588,
+        "b_jumps": 1.424
+      },
+      "P1_A4_compact_L10_vs_neon_apex1": {
+        "games": 512,
+        "wins": 224,
+        "draws": 12,
+        "losses": 276,
+        "win_rate": 0.4375,
+        "draw_rate": 0.0234375,
+        "loss_rate": 0.5390625,
+        "score": 0.44921875,
+        "mean_len": 292.787109375,
+        "a_deaths": [
+          138,
+          45,
+          98
+        ],
+        "b_deaths": [
+          143,
+          20,
+          66
+        ],
+        "a_shots": 10.08,
+        "b_shots": 17.93,
+        "a_jumps": 1.572,
+        "b_jumps": 1.486
+      },
+      "P1_A4_compact_L10_vs_claude_final": {
+        "games": 512,
+        "wins": 267,
+        "draws": 9,
+        "losses": 236,
+        "win_rate": 0.521484375,
+        "draw_rate": 0.017578125,
+        "loss_rate": 0.4609375,
+        "score": 0.5302734375,
+        "mean_len": 184.197265625,
+        "a_deaths": [
+          130,
+          36,
+          77
+        ],
+        "b_deaths": [
+          140,
+          37,
+          97
+        ],
+        "a_shots": 12.22,
+        "b_shots": 16.18,
+        "a_jumps": 1.525,
+        "b_jumps": 1.588
+      },
+      "P1_A4_compact_L10_vs_pfsp": {
+        "games": 512,
+        "wins": 363,
+        "draws": 8,
+        "losses": 141,
+        "win_rate": 0.708984375,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.275390625,
+        "score": 0.716796875,
+        "mean_len": 187.212890625,
+        "a_deaths": [
+          80,
+          28,
+          37
+        ],
+        "b_deaths": [
+          206,
+          57,
+          104
+        ],
+        "a_shots": 11.84,
+        "b_shots": 15.9,
+        "a_jumps": 1.18,
+        "b_jumps": 1.783
+      },
+      "P1_A4_compact_L10_vs_1111": {
+        "games": 512,
+        "wins": 466,
+        "draws": 0,
+        "losses": 46,
+        "win_rate": 0.91015625,
+        "draw_rate": 0.0,
+        "loss_rate": 0.08984375,
+        "score": 0.91015625,
+        "mean_len": 170.533203125,
+        "a_deaths": [
+          23,
+          4,
+          19
+        ],
+        "b_deaths": [
+          0,
+          8,
+          458
+        ],
+        "a_shots": 10.5,
+        "b_shots": 2.33,
+        "a_jumps": 0.256,
+        "b_jumps": 0.002
+      },
+      "P1_A4_compact_L10_vs_bot_sniper": {
+        "games": 512,
+        "wins": 450,
+        "draws": 3,
+        "losses": 59,
+        "win_rate": 0.87890625,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.115234375,
+        "score": 0.8818359375,
+        "mean_len": 210.296875,
+        "a_deaths": [
+          25,
+          16,
+          19
+        ],
+        "b_deaths": [
+          283,
+          48,
+          120
+        ],
+        "a_shots": 19.07,
+        "b_shots": 3.31,
+        "a_jumps": 0.545,
+        "b_jumps": 2.166
+      },
+      "unified_main1_vs_neon_apex0": {
+        "games": 512,
+        "wins": 267,
+        "draws": 10,
+        "losses": 235,
+        "win_rate": 0.521484375,
+        "draw_rate": 0.01953125,
+        "loss_rate": 0.458984375,
+        "score": 0.53125,
+        "mean_len": 147.439453125,
+        "a_deaths": [
+          142,
+          38,
+          62
+        ],
+        "b_deaths": [
+          163,
+          44,
+          67
+        ],
+        "a_shots": 12.53,
+        "b_shots": 11.57,
+        "a_jumps": 1.609,
+        "b_jumps": 1.617
+      },
+      "unified_main1_vs_neon_apex1": {
+        "games": 512,
+        "wins": 263,
+        "draws": 11,
+        "losses": 238,
+        "win_rate": 0.513671875,
+        "draw_rate": 0.021484375,
+        "loss_rate": 0.46484375,
+        "score": 0.5244140625,
+        "mean_len": 153.96875,
+        "a_deaths": [
+          131,
+          44,
+          70
+        ],
+        "b_deaths": [
+          148,
+          47,
+          75
+        ],
+        "a_shots": 12.99,
+        "b_shots": 13.92,
+        "a_jumps": 1.648,
+        "b_jumps": 1.678
+      },
+      "unified_main1_vs_claude_final": {
+        "games": 512,
+        "wins": 429,
+        "draws": 2,
+        "losses": 81,
+        "win_rate": 0.837890625,
+        "draw_rate": 0.00390625,
+        "loss_rate": 0.158203125,
+        "score": 0.83984375,
+        "mean_len": 176.169921875,
+        "a_deaths": [
+          46,
+          16,
+          20
+        ],
+        "b_deaths": [
+          198,
+          61,
+          171
+        ],
+        "a_shots": 11.98,
+        "b_shots": 14.4,
+        "a_jumps": 0.611,
+        "b_jumps": 1.783
+      },
+      "unified_main1_vs_pfsp": {
+        "games": 512,
+        "wins": 470,
+        "draws": 1,
+        "losses": 41,
+        "win_rate": 0.91796875,
+        "draw_rate": 0.001953125,
+        "loss_rate": 0.080078125,
+        "score": 0.9189453125,
+        "mean_len": 171.599609375,
+        "a_deaths": [
+          23,
+          4,
+          15
+        ],
+        "b_deaths": [
+          244,
+          67,
+          160
+        ],
+        "a_shots": 10.29,
+        "b_shots": 15.53,
+        "a_jumps": 0.391,
+        "b_jumps": 2.064
+      },
+      "unified_main1_vs_1111": {
+        "games": 512,
+        "wins": 509,
+        "draws": 0,
+        "losses": 3,
+        "win_rate": 0.994140625,
+        "draw_rate": 0.0,
+        "loss_rate": 0.005859375,
+        "score": 0.994140625,
+        "mean_len": 51.32421875,
+        "a_deaths": [
+          1,
+          2,
+          0
+        ],
+        "b_deaths": [
+          0,
+          0,
+          509
+        ],
+        "a_shots": 5.8,
+        "b_shots": 4.2,
+        "a_jumps": 0.09,
+        "b_jumps": 0.0
+      },
+      "unified_main1_vs_bot_sniper": {
+        "games": 512,
+        "wins": 470,
+        "draws": 3,
+        "losses": 39,
+        "win_rate": 0.91796875,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.076171875,
+        "score": 0.9208984375,
+        "mean_len": 182.6328125,
+        "a_deaths": [
+          21,
+          10,
+          10
+        ],
+        "b_deaths": [
+          261,
+          56,
+          155
+        ],
+        "a_shots": 10.81,
+        "b_shots": 1.3,
+        "a_jumps": 0.344,
+        "b_jumps": 2.137
+      },
+      "neon_apex0_vs_neon_apex1": {
+        "games": 512,
+        "wins": 233,
+        "draws": 8,
+        "losses": 271,
+        "win_rate": 0.455078125,
+        "draw_rate": 0.015625,
+        "loss_rate": 0.529296875,
+        "score": 0.462890625,
+        "mean_len": 221.306640625,
+        "a_deaths": [
+          150,
+          43,
+          86
+        ],
+        "b_deaths": [
+          134,
+          42,
+          65
+        ],
+        "a_shots": 12.26,
+        "b_shots": 14.72,
+        "a_jumps": 1.551,
+        "b_jumps": 1.494
+      },
+      "neon_apex0_vs_claude_final": {
+        "games": 512,
+        "wins": 352,
+        "draws": 11,
+        "losses": 149,
+        "win_rate": 0.6875,
+        "draw_rate": 0.021484375,
+        "loss_rate": 0.291015625,
+        "score": 0.6982421875,
+        "mean_len": 218.478515625,
+        "a_deaths": [
+          89,
+          23,
+          40
+        ],
+        "b_deaths": [
+          177,
+          46,
+          132
+        ],
+        "a_shots": 14.16,
+        "b_shots": 15.97,
+        "a_jumps": 1.125,
+        "b_jumps": 1.73
+      },
+      "neon_apex0_vs_pfsp": {
+        "games": 512,
+        "wins": 472,
+        "draws": 6,
+        "losses": 34,
+        "win_rate": 0.921875,
+        "draw_rate": 0.01171875,
+        "loss_rate": 0.06640625,
+        "score": 0.927734375,
+        "mean_len": 170.4609375,
+        "a_deaths": [
+          18,
+          13,
+          6
+        ],
+        "b_deaths": [
+          228,
+          66,
+          181
+        ],
+        "a_shots": 12.11,
+        "b_shots": 15.49,
+        "a_jumps": 0.424,
+        "b_jumps": 2.033
+      },
+      "neon_apex0_vs_1111": {
+        "games": 512,
+        "wins": 498,
+        "draws": 0,
+        "losses": 14,
+        "win_rate": 0.97265625,
+        "draw_rate": 0.0,
+        "loss_rate": 0.02734375,
+        "score": 0.97265625,
+        "mean_len": 82.724609375,
+        "a_deaths": [
+          9,
+          3,
+          2
+        ],
+        "b_deaths": [
+          0,
+          4,
+          494
+        ],
+        "a_shots": 6.24,
+        "b_shots": 1.76,
+        "a_jumps": 0.098,
+        "b_jumps": 0.002
+      },
+      "neon_apex0_vs_bot_sniper": {
+        "games": 512,
+        "wins": 463,
+        "draws": 2,
+        "losses": 47,
+        "win_rate": 0.904296875,
+        "draw_rate": 0.00390625,
+        "loss_rate": 0.091796875,
+        "score": 0.90625,
+        "mean_len": 180.2890625,
+        "a_deaths": [
+          21,
+          10,
+          16
+        ],
+        "b_deaths": [
+          244,
+          58,
+          161
+        ],
+        "a_shots": 13.6,
+        "b_shots": 1.4,
+        "a_jumps": 0.408,
+        "b_jumps": 2.111
+      },
+      "neon_apex1_vs_claude_final": {
+        "games": 512,
+        "wins": 193,
+        "draws": 20,
+        "losses": 299,
+        "win_rate": 0.376953125,
+        "draw_rate": 0.0390625,
+        "loss_rate": 0.583984375,
+        "score": 0.396484375,
+        "mean_len": 260.8046875,
+        "a_deaths": [
+          154,
+          38,
+          108
+        ],
+        "b_deaths": [
+          86,
+          39,
+          69
+        ],
+        "a_shots": 17.53,
+        "b_shots": 22.38,
+        "a_jumps": 1.553,
+        "b_jumps": 1.025
+      },
+      "neon_apex1_vs_pfsp": {
+        "games": 512,
+        "wins": 468,
+        "draws": 1,
+        "losses": 43,
+        "win_rate": 0.9140625,
+        "draw_rate": 0.001953125,
+        "loss_rate": 0.083984375,
+        "score": 0.9150390625,
+        "mean_len": 163.8046875,
+        "a_deaths": [
+          23,
+          11,
+          9
+        ],
+        "b_deaths": [
+          233,
+          61,
+          174
+        ],
+        "a_shots": 13.61,
+        "b_shots": 14.49,
+        "a_jumps": 0.398,
+        "b_jumps": 1.961
+      },
+      "neon_apex1_vs_1111": {
+        "games": 512,
+        "wins": 469,
+        "draws": 3,
+        "losses": 40,
+        "win_rate": 0.916015625,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.078125,
+        "score": 0.9189453125,
+        "mean_len": 108.466796875,
+        "a_deaths": [
+          18,
+          5,
+          17
+        ],
+        "b_deaths": [
+          0,
+          7,
+          462
+        ],
+        "a_shots": 8.87,
+        "b_shots": 3.49,
+        "a_jumps": 0.199,
+        "b_jumps": 0.0
+      },
+      "neon_apex1_vs_bot_sniper": {
+        "games": 512,
+        "wins": 417,
+        "draws": 3,
+        "losses": 92,
+        "win_rate": 0.814453125,
+        "draw_rate": 0.005859375,
+        "loss_rate": 0.1796875,
+        "score": 0.8173828125,
+        "mean_len": 175.958984375,
+        "a_deaths": [
+          42,
+          30,
+          21
+        ],
+        "b_deaths": [
+          257,
+          48,
+          113
+        ],
+        "a_shots": 13.94,
+        "b_shots": 1.41,
+        "a_jumps": 0.836,
+        "b_jumps": 2.111
+      },
+      "claude_final_vs_pfsp": {
+        "games": 512,
+        "wins": 339,
+        "draws": 6,
+        "losses": 167,
+        "win_rate": 0.662109375,
+        "draw_rate": 0.01171875,
+        "loss_rate": 0.326171875,
+        "score": 0.66796875,
+        "mean_len": 277.71484375,
+        "a_deaths": [
+          97,
+          33,
+          39
+        ],
+        "b_deaths": [
+          154,
+          49,
+          138
+        ],
+        "a_shots": 16.84,
+        "b_shots": 14.16,
+        "a_jumps": 1.24,
+        "b_jumps": 1.518
+      },
+      "claude_final_vs_1111": {
+        "games": 512,
+        "wins": 511,
+        "draws": 0,
+        "losses": 1,
+        "win_rate": 0.998046875,
+        "draw_rate": 0.0,
+        "loss_rate": 0.001953125,
+        "score": 0.998046875,
+        "mean_len": 60.63671875,
+        "a_deaths": [
+          0,
+          1,
+          0
+        ],
+        "b_deaths": [
+          0,
+          0,
+          511
+        ],
+        "a_shots": 6.17,
+        "b_shots": 0.04,
+        "a_jumps": 0.047,
+        "b_jumps": 0.0
+      },
+      "claude_final_vs_bot_sniper": {
+        "games": 512,
+        "wins": 277,
+        "draws": 7,
+        "losses": 228,
+        "win_rate": 0.541015625,
+        "draw_rate": 0.013671875,
+        "loss_rate": 0.4453125,
+        "score": 0.5478515625,
+        "mean_len": 177.62109375,
+        "a_deaths": [
+          54,
+          38,
+          137
+        ],
+        "b_deaths": [
+          177,
+          47,
+          54
+        ],
+        "a_shots": 15.88,
+        "b_shots": 2.71,
+        "a_jumps": 0.885,
+        "b_jumps": 1.826
+      },
+      "pfsp_vs_1111": {
+        "games": 512,
+        "wins": 329,
+        "draws": 0,
+        "losses": 183,
+        "win_rate": 0.642578125,
+        "draw_rate": 0.0,
+        "loss_rate": 0.357421875,
+        "score": 0.642578125,
+        "mean_len": 136.81640625,
+        "a_deaths": [
+          97,
+          37,
+          49
+        ],
+        "b_deaths": [
+          0,
+          7,
+          322
+        ],
+        "a_shots": 13.8,
+        "b_shots": 6.29,
+        "a_jumps": 1.287,
+        "b_jumps": 0.0
+      },
+      "pfsp_vs_bot_sniper": {
+        "games": 512,
+        "wins": 311,
+        "draws": 2,
+        "losses": 199,
+        "win_rate": 0.607421875,
+        "draw_rate": 0.00390625,
+        "loss_rate": 0.388671875,
+        "score": 0.609375,
+        "mean_len": 217.244140625,
+        "a_deaths": [
+          82,
+          48,
+          69
+        ],
+        "b_deaths": [
+          205,
+          40,
+          66
+        ],
+        "a_shots": 19.88,
+        "b_shots": 2.41,
+        "a_jumps": 0.895,
+        "b_jumps": 1.938
+      },
+      "1111_vs_bot_sniper": {
+        "games": 512,
+        "wins": 145,
+        "draws": 0,
+        "losses": 367,
+        "win_rate": 0.283203125,
+        "draw_rate": 0.0,
+        "loss_rate": 0.716796875,
+        "score": 0.283203125,
+        "mean_len": 137.298828125,
+        "a_deaths": [
+          0,
+          18,
+          349
+        ],
+        "b_deaths": [
+          103,
+          31,
+          11
+        ],
+        "a_shots": 4.06,
+        "b_shots": 3.96,
+        "a_jumps": 0.0,
+        "b_jumps": 1.197
+      }
+    }
+  },
+  "crossbranch_random": {
+    "title": "Phase1A Cross-Branch Random (ro=1.0)",
+    "random_orbit_prob": 1.0,
+    "n_games": 512,
+    "names": [
+      "P1_A0_base_L14",
+      "P1_A1_hsfix_dualcrit",
+      "P1_A2_cross_swiglu",
+      "P1_A3_deep_3L",
+      "P1_A4_compact_L10",
+      "unified_main1",
+      "neon_apex0",
+      "neon_apex1",
+      "claude_final",
+      "pfsp",
+      "1111",
+      "bot_sniper"
+    ],
+    "elo": {
+      "P1_A0_base_L14": 1265.4199573922654,
+      "P1_A1_hsfix_dualcrit": 1242.5786424967641,
+      "P1_A2_cross_swiglu": 1288.8283194453538,
+      "P1_A3_deep_3L": 1245.9979999119641,
+      "P1_A4_compact_L10": 1230.6634704857506,
+      "unified_main1": 1297.1637988368468,
+      "neon_apex0": 1277.7686335165495,
+      "neon_apex1": 1279.0981341812746,
+      "claude_final": 1241.522422453687,
+      "pfsp": 1103.6821610403765,
+      "1111": 909.2911682757258,
+      "bot_sniper": 1017.9852919634421
+    },
+    "bt": {
+      "P1_A0_base_L14": 1.45730311590284,
+      "P1_A1_hsfix_dualcrit": 1.2777521083737975,
+      "P1_A2_cross_swiglu": 1.6675190290663335,
+      "P1_A3_deep_3L": 1.3031517746162709,
+      "P1_A4_compact_L10": 1.1930500855583708,
+      "unified_main1": 1.7494820749341873,
+      "neon_apex0": 1.564665777675873,
+      "neon_apex1": 1.5766864504696831,
+      "claude_final": 1.2700068287406086,
+      "pfsp": 0.5743880588096816,
+      "1111": 0.18759787761534077,
+      "bot_sniper": 0.3507221783588247
+    },
+    "nash": {
+      "P1_A0_base_L14": 0.009031369965793241,
+      "P1_A1_hsfix_dualcrit": 0.007792623761323364,
+      "P1_A2_cross_swiglu": 0.1654784511626264,
+      "P1_A3_deep_3L": 0.005808049304477793,
+      "P1_A4_compact_L10": 0.004039447251788948,
+      "unified_main1": 0.5398755316741886,
+      "neon_apex0": 0.20765401173904396,
+      "neon_apex1": 0.05466716471278011,
+      "claude_final": 0.0036535332058842004,
+      "pfsp": 0.0009043561877799015,
+      "1111": 0.0004620049560521606,
+      "bot_sniper": 0.0006334560782602801
+    },
+    "score_matrix": [
+      [
+        0.0,
+        0.474609375,
+        0.4501953125,
+        0.5146484375,
+        0.5341796875,
+        0.4619140625,
+        0.4716796875,
+        0.462890625,
+        0.5771484375,
+        0.7666015625,
+        0.908203125,
+        0.81640625
+      ],
+      [
+        0.525390625,
+        0.0,
+        0.4384765625,
+        0.5283203125,
+        0.4921875,
+        0.46484375,
+        0.478515625,
+        0.4638671875,
+        0.4912109375,
+        0.6103515625,
+        0.7919921875,
+        0.7958984375
+      ],
+      [
+        0.5498046875,
+        0.5615234375,
+        0.0,
+        0.5478515625,
+        0.5537109375,
+        0.4921875,
+        0.494140625,
+        0.525390625,
+        0.6064453125,
+        0.759765625,
+        0.9091796875,
+        0.7998046875
+      ],
+      [
+        0.4853515625,
+        0.4716796875,
+        0.4521484375,
+        0.0,
+        0.509765625,
+        0.458984375,
+        0.4619140625,
+        0.4140625,
+        0.5146484375,
+        0.705078125,
+        0.8701171875,
+        0.791015625
+      ],
+      [
+        0.4658203125,
+        0.5078125,
+        0.4462890625,
+        0.490234375,
+        0.0,
+        0.400390625,
+        0.4296875,
+        0.44140625,
+        0.443359375,
+        0.65234375,
+        0.8291015625,
+        0.787109375
+      ],
+      [
+        0.5380859375,
+        0.53515625,
+        0.5078125,
+        0.541015625,
+        0.599609375,
+        0.0,
+        0.5048828125,
+        0.4970703125,
+        0.6328125,
+        0.78125,
+        0.9541015625,
+        0.8349609375
+      ],
+      [
+        0.5283203125,
+        0.521484375,
+        0.505859375,
+        0.5380859375,
+        0.5703125,
+        0.4951171875,
+        0.0,
+        0.515625,
+        0.544921875,
+        0.685546875,
+        0.9296875,
+        0.794921875
+      ],
+      [
+        0.537109375,
+        0.5361328125,
+        0.474609375,
+        0.5859375,
+        0.55859375,
+        0.5029296875,
+        0.484375,
+        0.0,
+        0.572265625,
+        0.7294921875,
+        0.8955078125,
+        0.7734375
+      ],
+      [
+        0.4228515625,
+        0.5087890625,
+        0.3935546875,
+        0.4853515625,
+        0.556640625,
+        0.3671875,
+        0.455078125,
+        0.427734375,
+        0.0,
+        0.7451171875,
+        0.9501953125,
+        0.751953125
+      ],
+      [
+        0.2333984375,
+        0.3896484375,
+        0.240234375,
+        0.294921875,
+        0.34765625,
+        0.21875,
+        0.314453125,
+        0.2705078125,
+        0.2548828125,
+        0.0,
+        0.79296875,
+        0.58984375
+      ],
+      [
+        0.091796875,
+        0.2080078125,
+        0.0908203125,
+        0.1298828125,
+        0.1708984375,
+        0.0458984375,
+        0.0703125,
+        0.1044921875,
+        0.0498046875,
+        0.20703125,
+        0.0,
+        0.4658203125
+      ],
+      [
+        0.18359375,
+        0.2041015625,
+        0.2001953125,
+        0.208984375,
+        0.212890625,
+        0.1650390625,
+        0.205078125,
+        0.2265625,
+        0.248046875,
+        0.41015625,
+        0.5341796875,
+        0.0
+      ]
+    ],
+    "details": {
+      "P1_A0_base_L14_vs_P1_A1_hsfix_dualcrit": {
+        "games": 512,
+        "wins": 182,
+        "draws": 122,
+        "losses": 208,
+        "win_rate": 0.35546875,
+        "draw_rate": 0.23828125,
+        "loss_rate": 0.40625,
+        "score": 0.474609375,
+        "mean_len": 120.0859375,
+        "a_deaths": [
+          230,
+          11,
+          31
+        ],
+        "b_deaths": [
+          193,
+          9,
+          44
+        ],
+        "a_shots": 7.46,
+        "b_shots": 6.63,
+        "a_jumps": 1.074,
+        "b_jumps": 1.012
+      },
+      "P1_A0_base_L14_vs_P1_A2_cross_swiglu": {
+        "games": 512,
+        "wins": 182,
+        "draws": 97,
+        "losses": 233,
+        "win_rate": 0.35546875,
+        "draw_rate": 0.189453125,
+        "loss_rate": 0.455078125,
+        "score": 0.4501953125,
+        "mean_len": 123.4375,
+        "a_deaths": [
+          225,
+          13,
+          35
+        ],
+        "b_deaths": [
+          188,
+          9,
+          25
+        ],
+        "a_shots": 6.74,
+        "b_shots": 7.23,
+        "a_jumps": 1.068,
+        "b_jumps": 1.014
+      },
+      "P1_A0_base_L14_vs_P1_A3_deep_3L": {
+        "games": 512,
+        "wins": 197,
+        "draws": 133,
+        "losses": 182,
+        "win_rate": 0.384765625,
+        "draw_rate": 0.259765625,
+        "loss_rate": 0.35546875,
+        "score": 0.5146484375,
+        "mean_len": 115.763671875,
+        "a_deaths": [
+          205,
+          14,
+          23
+        ],
+        "b_deaths": [
+          214,
+          11,
+          32
+        ],
+        "a_shots": 6.87,
+        "b_shots": 7.25,
+        "a_jumps": 1.053,
+        "b_jumps": 1.041
+      },
+      "P1_A0_base_L14_vs_P1_A4_compact_L10": {
+        "games": 512,
+        "wins": 217,
+        "draws": 113,
+        "losses": 182,
+        "win_rate": 0.423828125,
+        "draw_rate": 0.220703125,
+        "loss_rate": 0.35546875,
+        "score": 0.5341796875,
+        "mean_len": 129.259765625,
+        "a_deaths": [
+          183,
+          16,
+          28
+        ],
+        "b_deaths": [
+          212,
+          14,
+          36
+        ],
+        "a_shots": 7.17,
+        "b_shots": 5.92,
+        "a_jumps": 1.07,
+        "b_jumps": 1.098
+      },
+      "P1_A0_base_L14_vs_unified_main1": {
+        "games": 512,
+        "wins": 185,
+        "draws": 103,
+        "losses": 224,
+        "win_rate": 0.361328125,
+        "draw_rate": 0.201171875,
+        "loss_rate": 0.4375,
+        "score": 0.4619140625,
+        "mean_len": 112.9375,
+        "a_deaths": [
+          221,
+          13,
+          34
+        ],
+        "b_deaths": [
+          190,
+          11,
+          28
+        ],
+        "a_shots": 6.53,
+        "b_shots": 5.64,
+        "a_jumps": 1.037,
+        "b_jumps": 1.033
+      },
+      "P1_A0_base_L14_vs_neon_apex0": {
+        "games": 512,
+        "wins": 180,
+        "draws": 123,
+        "losses": 209,
+        "win_rate": 0.3515625,
+        "draw_rate": 0.240234375,
+        "loss_rate": 0.408203125,
+        "score": 0.4716796875,
+        "mean_len": 118.158203125,
+        "a_deaths": [
+          210,
+          10,
+          44
+        ],
+        "b_deaths": [
+          189,
+          12,
+          34
+        ],
+        "a_shots": 7.24,
+        "b_shots": 7.06,
+        "a_jumps": 1.105,
+        "b_jumps": 1.061
+      },
+      "P1_A0_base_L14_vs_neon_apex1": {
+        "games": 512,
+        "wins": 184,
+        "draws": 106,
+        "losses": 222,
+        "win_rate": 0.359375,
+        "draw_rate": 0.20703125,
+        "loss_rate": 0.43359375,
+        "score": 0.462890625,
+        "mean_len": 117.822265625,
+        "a_deaths": [
+          212,
+          20,
+          32
+        ],
+        "b_deaths": [
+          186,
+          9,
+          31
+        ],
+        "a_shots": 6.88,
+        "b_shots": 6.61,
+        "a_jumps": 1.059,
+        "b_jumps": 0.984
+      },
+      "P1_A0_base_L14_vs_claude_final": {
+        "games": 512,
+        "wins": 255,
+        "draws": 81,
+        "losses": 176,
+        "win_rate": 0.498046875,
+        "draw_rate": 0.158203125,
+        "loss_rate": 0.34375,
+        "score": 0.5771484375,
+        "mean_len": 126.9921875,
+        "a_deaths": [
+          169,
+          12,
+          38
+        ],
+        "b_deaths": [
+          233,
+          15,
+          50
+        ],
+        "a_shots": 7.0,
+        "b_shots": 9.12,
+        "a_jumps": 0.85,
+        "b_jumps": 1.027
+      },
+      "P1_A0_base_L14_vs_pfsp": {
+        "games": 512,
+        "wins": 363,
+        "draws": 59,
+        "losses": 90,
+        "win_rate": 0.708984375,
+        "draw_rate": 0.115234375,
+        "loss_rate": 0.17578125,
+        "score": 0.7666015625,
+        "mean_len": 118.90625,
+        "a_deaths": [
+          77,
+          13,
+          12
+        ],
+        "b_deaths": [
+          269,
+          28,
+          78
+        ],
+        "a_shots": 6.75,
+        "b_shots": 7.16,
+        "a_jumps": 0.633,
+        "b_jumps": 1.102
+      },
+      "P1_A0_base_L14_vs_1111": {
+        "games": 512,
+        "wins": 457,
+        "draws": 16,
+        "losses": 39,
+        "win_rate": 0.892578125,
+        "draw_rate": 0.03125,
+        "loss_rate": 0.076171875,
+        "score": 0.908203125,
+        "mean_len": 102.966796875,
+        "a_deaths": [
+          27,
+          2,
+          10
+        ],
+        "b_deaths": [
+          0,
+          20,
+          437
+        ],
+        "a_shots": 4.87,
+        "b_shots": 2.46,
+        "a_jumps": 0.16,
+        "b_jumps": 0.0
+      },
+      "P1_A0_base_L14_vs_bot_sniper": {
+        "games": 512,
+        "wins": 397,
+        "draws": 42,
+        "losses": 73,
+        "win_rate": 0.775390625,
+        "draw_rate": 0.08203125,
+        "loss_rate": 0.142578125,
+        "score": 0.81640625,
+        "mean_len": 143.8046875,
+        "a_deaths": [
+          63,
+          6,
+          18
+        ],
+        "b_deaths": [
+          299,
+          23,
+          89
+        ],
+        "a_shots": 7.19,
+        "b_shots": 2.17,
+        "a_jumps": 0.609,
+        "b_jumps": 1.279
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A2_cross_swiglu": {
+        "games": 512,
+        "wins": 179,
+        "draws": 91,
+        "losses": 242,
+        "win_rate": 0.349609375,
+        "draw_rate": 0.177734375,
+        "loss_rate": 0.47265625,
+        "score": 0.4384765625,
+        "mean_len": 120.99609375,
+        "a_deaths": [
+          232,
+          15,
+          36
+        ],
+        "b_deaths": [
+          178,
+          15,
+          27
+        ],
+        "a_shots": 6.56,
+        "b_shots": 6.86,
+        "a_jumps": 1.074,
+        "b_jumps": 1.035
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A3_deep_3L": {
+        "games": 512,
+        "wins": 209,
+        "draws": 123,
+        "losses": 180,
+        "win_rate": 0.408203125,
+        "draw_rate": 0.240234375,
+        "loss_rate": 0.3515625,
+        "score": 0.5283203125,
+        "mean_len": 127.3671875,
+        "a_deaths": [
+          184,
+          5,
+          33
+        ],
+        "b_deaths": [
+          208,
+          6,
+          37
+        ],
+        "a_shots": 7.09,
+        "b_shots": 8.24,
+        "a_jumps": 1.025,
+        "b_jumps": 1.07
+      },
+      "P1_A1_hsfix_dualcrit_vs_P1_A4_compact_L10": {
+        "games": 512,
+        "wins": 192,
+        "draws": 120,
+        "losses": 200,
+        "win_rate": 0.375,
+        "draw_rate": 0.234375,
+        "loss_rate": 0.390625,
+        "score": 0.4921875,
+        "mean_len": 224.2578125,
+        "a_deaths": [
+          188,
+          14,
+          39
+        ],
+        "b_deaths": [
+          173,
+          18,
+          42
+        ],
+        "a_shots": 7.17,
+        "b_shots": 6.52,
+        "a_jumps": 1.027,
+        "b_jumps": 0.938
+      },
+      "P1_A1_hsfix_dualcrit_vs_unified_main1": {
+        "games": 512,
+        "wins": 197,
+        "draws": 82,
+        "losses": 233,
+        "win_rate": 0.384765625,
+        "draw_rate": 0.16015625,
+        "loss_rate": 0.455078125,
+        "score": 0.46484375,
+        "mean_len": 117.529296875,
+        "a_deaths": [
+          205,
+          17,
+          41
+        ],
+        "b_deaths": [
+          176,
+          17,
+          34
+        ],
+        "a_shots": 6.79,
+        "b_shots": 6.15,
+        "a_jumps": 1.072,
+        "b_jumps": 0.994
+      },
+      "P1_A1_hsfix_dualcrit_vs_neon_apex0": {
+        "games": 512,
+        "wins": 183,
+        "draws": 124,
+        "losses": 205,
+        "win_rate": 0.357421875,
+        "draw_rate": 0.2421875,
+        "loss_rate": 0.400390625,
+        "score": 0.478515625,
+        "mean_len": 111.9921875,
+        "a_deaths": [
+          207,
+          12,
+          40
+        ],
+        "b_deaths": [
+          184,
+          18,
+          35
+        ],
+        "a_shots": 6.73,
+        "b_shots": 6.84,
+        "a_jumps": 1.055,
+        "b_jumps": 1.008
+      },
+      "P1_A1_hsfix_dualcrit_vs_neon_apex1": {
+        "games": 512,
+        "wins": 173,
+        "draws": 129,
+        "losses": 210,
+        "win_rate": 0.337890625,
+        "draw_rate": 0.251953125,
+        "loss_rate": 0.41015625,
+        "score": 0.4638671875,
+        "mean_len": 128.287109375,
+        "a_deaths": [
+          224,
+          11,
+          42
+        ],
+        "b_deaths": [
+          204,
+          8,
+          28
+        ],
+        "a_shots": 6.82,
+        "b_shots": 7.08,
+        "a_jumps": 1.123,
+        "b_jumps": 1.1
+      },
+      "P1_A1_hsfix_dualcrit_vs_claude_final": {
+        "games": 512,
+        "wins": 215,
+        "draws": 73,
+        "losses": 224,
+        "win_rate": 0.419921875,
+        "draw_rate": 0.142578125,
+        "loss_rate": 0.4375,
+        "score": 0.4912109375,
+        "mean_len": 137.560546875,
+        "a_deaths": [
+          192,
+          10,
+          50
+        ],
+        "b_deaths": [
+          180,
+          22,
+          41
+        ],
+        "a_shots": 7.24,
+        "b_shots": 9.21,
+        "a_jumps": 0.992,
+        "b_jumps": 0.939
+      },
+      "P1_A1_hsfix_dualcrit_vs_pfsp": {
+        "games": 512,
+        "wins": 270,
+        "draws": 85,
+        "losses": 157,
+        "win_rate": 0.52734375,
+        "draw_rate": 0.166015625,
+        "loss_rate": 0.306640625,
+        "score": 0.6103515625,
+        "mean_len": 153.93359375,
+        "a_deaths": [
+          123,
+          4,
+          44
+        ],
+        "b_deaths": [
+          206,
+          19,
+          59
+        ],
+        "a_shots": 7.52,
+        "b_shots": 8.64,
+        "a_jumps": 0.83,
+        "b_jumps": 1.047
+      },
+      "P1_A1_hsfix_dualcrit_vs_1111": {
+        "games": 512,
+        "wins": 391,
+        "draws": 29,
+        "losses": 92,
+        "win_rate": 0.763671875,
+        "draw_rate": 0.056640625,
+        "loss_rate": 0.1796875,
+        "score": 0.7919921875,
+        "mean_len": 145.95703125,
+        "a_deaths": [
+          57,
+          2,
+          33
+        ],
+        "b_deaths": [
+          0,
+          46,
+          345
+        ],
+        "a_shots": 5.77,
+        "b_shots": 2.53,
+        "a_jumps": 0.27,
+        "b_jumps": 0.0
+      },
+      "P1_A1_hsfix_dualcrit_vs_bot_sniper": {
+        "games": 512,
+        "wins": 383,
+        "draws": 49,
+        "losses": 80,
+        "win_rate": 0.748046875,
+        "draw_rate": 0.095703125,
+        "loss_rate": 0.15625,
+        "score": 0.7958984375,
+        "mean_len": 202.779296875,
+        "a_deaths": [
+          64,
+          7,
+          18
+        ],
+        "b_deaths": [
+          295,
+          14,
+          83
+        ],
+        "a_shots": 7.03,
+        "b_shots": 2.59,
+        "a_jumps": 0.697,
+        "b_jumps": 1.162
+      },
+      "P1_A2_cross_swiglu_vs_P1_A3_deep_3L": {
+        "games": 512,
+        "wins": 223,
+        "draws": 115,
+        "losses": 174,
+        "win_rate": 0.435546875,
+        "draw_rate": 0.224609375,
+        "loss_rate": 0.33984375,
+        "score": 0.5478515625,
+        "mean_len": 122.064453125,
+        "a_deaths": [
+          174,
+          10,
+          33
+        ],
+        "b_deaths": [
+          218,
+          10,
+          38
+        ],
+        "a_shots": 7.12,
+        "b_shots": 7.42,
+        "a_jumps": 0.943,
+        "b_jumps": 1.057
+      },
+      "P1_A2_cross_swiglu_vs_P1_A4_compact_L10": {
+        "games": 512,
+        "wins": 235,
+        "draws": 97,
+        "losses": 180,
+        "win_rate": 0.458984375,
+        "draw_rate": 0.189453125,
+        "loss_rate": 0.3515625,
+        "score": 0.5537109375,
+        "mean_len": 126.26953125,
+        "a_deaths": [
+          175,
+          10,
+          28
+        ],
+        "b_deaths": [
+          214,
+          10,
+          44
+        ],
+        "a_shots": 6.96,
+        "b_shots": 6.15,
+        "a_jumps": 0.979,
+        "b_jumps": 1.018
+      },
+      "P1_A2_cross_swiglu_vs_unified_main1": {
+        "games": 512,
+        "wins": 204,
+        "draws": 96,
+        "losses": 212,
+        "win_rate": 0.3984375,
+        "draw_rate": 0.1875,
+        "loss_rate": 0.4140625,
+        "score": 0.4921875,
+        "mean_len": 121.623046875,
+        "a_deaths": [
+          197,
+          17,
+          25
+        ],
+        "b_deaths": [
+          174,
+          18,
+          39
+        ],
+        "a_shots": 7.48,
+        "b_shots": 6.12,
+        "a_jumps": 1.006,
+        "b_jumps": 0.977
+      },
+      "P1_A2_cross_swiglu_vs_neon_apex0": {
+        "games": 512,
+        "wins": 196,
+        "draws": 114,
+        "losses": 202,
+        "win_rate": 0.3828125,
+        "draw_rate": 0.22265625,
+        "loss_rate": 0.39453125,
+        "score": 0.494140625,
+        "mean_len": 114.619140625,
+        "a_deaths": [
+          208,
+          14,
+          23
+        ],
+        "b_deaths": [
+          204,
+          6,
+          29
+        ],
+        "a_shots": 6.93,
+        "b_shots": 6.68,
+        "a_jumps": 1.014,
+        "b_jumps": 1.021
+      },
+      "P1_A2_cross_swiglu_vs_neon_apex1": {
+        "games": 512,
+        "wins": 206,
+        "draws": 126,
+        "losses": 180,
+        "win_rate": 0.40234375,
+        "draw_rate": 0.24609375,
+        "loss_rate": 0.3515625,
+        "score": 0.525390625,
+        "mean_len": 119.42578125,
+        "a_deaths": [
+          199,
+          11,
+          26
+        ],
+        "b_deaths": [
+          220,
+          14,
+          28
+        ],
+        "a_shots": 6.61,
+        "b_shots": 6.63,
+        "a_jumps": 1.035,
+        "b_jumps": 1.076
+      },
+      "P1_A2_cross_swiglu_vs_claude_final": {
+        "games": 512,
+        "wins": 280,
+        "draws": 61,
+        "losses": 171,
+        "win_rate": 0.546875,
+        "draw_rate": 0.119140625,
+        "loss_rate": 0.333984375,
+        "score": 0.6064453125,
+        "mean_len": 124.373046875,
+        "a_deaths": [
+          157,
+          17,
+          24
+        ],
+        "b_deaths": [
+          231,
+          24,
+          52
+        ],
+        "a_shots": 6.93,
+        "b_shots": 7.92,
+        "a_jumps": 0.826,
+        "b_jumps": 1.076
+      },
+      "P1_A2_cross_swiglu_vs_pfsp": {
+        "games": 512,
+        "wins": 355,
+        "draws": 68,
+        "losses": 89,
+        "win_rate": 0.693359375,
+        "draw_rate": 0.1328125,
+        "loss_rate": 0.173828125,
+        "score": 0.759765625,
+        "mean_len": 119.1328125,
+        "a_deaths": [
+          83,
+          9,
+          11
+        ],
+        "b_deaths": [
+          280,
+          23,
+          66
+        ],
+        "a_shots": 6.91,
+        "b_shots": 6.97,
+        "a_jumps": 0.707,
+        "b_jumps": 1.156
+      },
+      "P1_A2_cross_swiglu_vs_1111": {
+        "games": 512,
+        "wins": 459,
+        "draws": 13,
+        "losses": 40,
+        "win_rate": 0.896484375,
+        "draw_rate": 0.025390625,
+        "loss_rate": 0.078125,
+        "score": 0.9091796875,
+        "mean_len": 102.240234375,
+        "a_deaths": [
+          35,
+          1,
+          5
+        ],
+        "b_deaths": [
+          0,
+          35,
+          425
+        ],
+        "a_shots": 5.61,
+        "b_shots": 2.42,
+        "a_jumps": 0.174,
+        "b_jumps": 0.0
+      },
+      "P1_A2_cross_swiglu_vs_bot_sniper": {
+        "games": 512,
+        "wins": 393,
+        "draws": 33,
+        "losses": 86,
+        "win_rate": 0.767578125,
+        "draw_rate": 0.064453125,
+        "loss_rate": 0.16796875,
+        "score": 0.7998046875,
+        "mean_len": 140.255859375,
+        "a_deaths": [
+          73,
+          14,
+          12
+        ],
+        "b_deaths": [
+          287,
+          24,
+          95
+        ],
+        "a_shots": 6.72,
+        "b_shots": 2.2,
+        "a_jumps": 0.627,
+        "b_jumps": 1.234
+      },
+      "P1_A3_deep_3L_vs_P1_A4_compact_L10": {
+        "games": 512,
+        "wins": 204,
+        "draws": 114,
+        "losses": 194,
+        "win_rate": 0.3984375,
+        "draw_rate": 0.22265625,
+        "loss_rate": 0.37890625,
+        "score": 0.509765625,
+        "mean_len": 131.5234375,
+        "a_deaths": [
+          200,
+          13,
+          22
+        ],
+        "b_deaths": [
+          204,
+          6,
+          35
+        ],
+        "a_shots": 8.03,
+        "b_shots": 6.4,
+        "a_jumps": 1.111,
+        "b_jumps": 1.014
+      },
+      "P1_A3_deep_3L_vs_unified_main1": {
+        "games": 512,
+        "wins": 196,
+        "draws": 78,
+        "losses": 238,
+        "win_rate": 0.3828125,
+        "draw_rate": 0.15234375,
+        "loss_rate": 0.46484375,
+        "score": 0.458984375,
+        "mean_len": 114.7421875,
+        "a_deaths": [
+          220,
+          11,
+          41
+        ],
+        "b_deaths": [
+          175,
+          13,
+          42
+        ],
+        "a_shots": 7.48,
+        "b_shots": 5.9,
+        "a_jumps": 1.021,
+        "b_jumps": 0.982
+      },
+      "P1_A3_deep_3L_vs_neon_apex0": {
+        "games": 512,
+        "wins": 171,
+        "draws": 131,
+        "losses": 210,
+        "win_rate": 0.333984375,
+        "draw_rate": 0.255859375,
+        "loss_rate": 0.41015625,
+        "score": 0.4619140625,
+        "mean_len": 118.5625,
+        "a_deaths": [
+          205,
+          9,
+          51
+        ],
+        "b_deaths": [
+          184,
+          9,
+          33
+        ],
+        "a_shots": 7.76,
+        "b_shots": 7.06,
+        "a_jumps": 1.053,
+        "b_jumps": 1.02
+      },
+      "P1_A3_deep_3L_vs_neon_apex1": {
+        "games": 512,
+        "wins": 143,
+        "draws": 138,
+        "losses": 231,
+        "win_rate": 0.279296875,
+        "draw_rate": 0.26953125,
+        "loss_rate": 0.451171875,
+        "score": 0.4140625,
+        "mean_len": 118.63671875,
+        "a_deaths": [
+          225,
+          11,
+          44
+        ],
+        "b_deaths": [
+          162,
+          6,
+          24
+        ],
+        "a_shots": 7.35,
+        "b_shots": 6.85,
+        "a_jumps": 1.076,
+        "b_jumps": 0.988
+      },
+      "P1_A3_deep_3L_vs_claude_final": {
+        "games": 512,
+        "wins": 232,
+        "draws": 63,
+        "losses": 217,
+        "win_rate": 0.453125,
+        "draw_rate": 0.123046875,
+        "loss_rate": 0.423828125,
+        "score": 0.5146484375,
+        "mean_len": 130.078125,
+        "a_deaths": [
+          192,
+          15,
+          31
+        ],
+        "b_deaths": [
+          188,
+          19,
+          46
+        ],
+        "a_shots": 8.22,
+        "b_shots": 8.6,
+        "a_jumps": 0.977,
+        "b_jumps": 0.971
+      },
+      "P1_A3_deep_3L_vs_pfsp": {
+        "games": 512,
+        "wins": 308,
+        "draws": 106,
+        "losses": 98,
+        "win_rate": 0.6015625,
+        "draw_rate": 0.20703125,
+        "loss_rate": 0.19140625,
+        "score": 0.705078125,
+        "mean_len": 117.666015625,
+        "a_deaths": [
+          90,
+          11,
+          12
+        ],
+        "b_deaths": [
+          240,
+          14,
+          69
+        ],
+        "a_shots": 8.6,
+        "b_shots": 7.78,
+        "a_jumps": 0.762,
+        "b_jumps": 1.086
+      },
+      "P1_A3_deep_3L_vs_1111": {
+        "games": 512,
+        "wins": 433,
+        "draws": 25,
+        "losses": 54,
+        "win_rate": 0.845703125,
+        "draw_rate": 0.048828125,
+        "loss_rate": 0.10546875,
+        "score": 0.8701171875,
+        "mean_len": 127.0,
+        "a_deaths": [
+          39,
+          1,
+          14
+        ],
+        "b_deaths": [
+          0,
+          28,
+          405
+        ],
+        "a_shots": 7.02,
+        "b_shots": 2.42,
+        "a_jumps": 0.219,
+        "b_jumps": 0.0
+      },
+      "P1_A3_deep_3L_vs_bot_sniper": {
+        "games": 512,
+        "wins": 387,
+        "draws": 36,
+        "losses": 89,
+        "win_rate": 0.755859375,
+        "draw_rate": 0.0703125,
+        "loss_rate": 0.173828125,
+        "score": 0.791015625,
+        "mean_len": 143.208984375,
+        "a_deaths": [
+          73,
+          11,
+          16
+        ],
+        "b_deaths": [
+          296,
+          16,
+          86
+        ],
+        "a_shots": 8.26,
+        "b_shots": 2.51,
+        "a_jumps": 0.676,
+        "b_jumps": 1.207
+      },
+      "P1_A4_compact_L10_vs_unified_main1": {
+        "games": 512,
+        "wins": 160,
+        "draws": 90,
+        "losses": 262,
+        "win_rate": 0.3125,
+        "draw_rate": 0.17578125,
+        "loss_rate": 0.51171875,
+        "score": 0.400390625,
+        "mean_len": 119.912109375,
+        "a_deaths": [
+          231,
+          9,
+          53
+        ],
+        "b_deaths": [
+          163,
+          5,
+          23
+        ],
+        "a_shots": 6.21,
+        "b_shots": 6.32,
+        "a_jumps": 1.057,
+        "b_jumps": 0.957
+      },
+      "P1_A4_compact_L10_vs_neon_apex0": {
+        "games": 512,
+        "wins": 167,
+        "draws": 106,
+        "losses": 239,
+        "win_rate": 0.326171875,
+        "draw_rate": 0.20703125,
+        "loss_rate": 0.466796875,
+        "score": 0.4296875,
+        "mean_len": 121.84765625,
+        "a_deaths": [
+          228,
+          13,
+          42
+        ],
+        "b_deaths": [
+          171,
+          14,
+          26
+        ],
+        "a_shots": 5.98,
+        "b_shots": 6.71,
+        "a_jumps": 1.041,
+        "b_jumps": 1.039
+      },
+      "P1_A4_compact_L10_vs_neon_apex1": {
+        "games": 512,
+        "wins": 171,
+        "draws": 110,
+        "losses": 231,
+        "win_rate": 0.333984375,
+        "draw_rate": 0.21484375,
+        "loss_rate": 0.451171875,
+        "score": 0.44140625,
+        "mean_len": 126.259765625,
+        "a_deaths": [
+          227,
+          15,
+          41
+        ],
+        "b_deaths": [
+          185,
+          17,
+          21
+        ],
+        "a_shots": 5.69,
+        "b_shots": 6.68,
+        "a_jumps": 1.088,
+        "b_jumps": 1.059
+      },
+      "P1_A4_compact_L10_vs_claude_final": {
+        "games": 512,
+        "wins": 191,
+        "draws": 72,
+        "losses": 249,
+        "win_rate": 0.373046875,
+        "draw_rate": 0.140625,
+        "loss_rate": 0.486328125,
+        "score": 0.443359375,
+        "mean_len": 124.52734375,
+        "a_deaths": [
+          230,
+          5,
+          46
+        ],
+        "b_deaths": [
+          171,
+          12,
+          40
+        ],
+        "a_shots": 6.93,
+        "b_shots": 9.22,
+        "a_jumps": 1.021,
+        "b_jumps": 0.98
+      },
+      "P1_A4_compact_L10_vs_pfsp": {
+        "games": 512,
+        "wins": 297,
+        "draws": 74,
+        "losses": 141,
+        "win_rate": 0.580078125,
+        "draw_rate": 0.14453125,
+        "loss_rate": 0.275390625,
+        "score": 0.65234375,
+        "mean_len": 135.09765625,
+        "a_deaths": [
+          118,
+          13,
+          26
+        ],
+        "b_deaths": [
+          237,
+          16,
+          60
+        ],
+        "a_shots": 6.82,
+        "b_shots": 7.86,
+        "a_jumps": 0.895,
+        "b_jumps": 1.072
+      },
+      "P1_A4_compact_L10_vs_1111": {
+        "games": 512,
+        "wins": 407,
+        "draws": 35,
+        "losses": 70,
+        "win_rate": 0.794921875,
+        "draw_rate": 0.068359375,
+        "loss_rate": 0.13671875,
+        "score": 0.8291015625,
+        "mean_len": 142.283203125,
+        "a_deaths": [
+          51,
+          2,
+          18
+        ],
+        "b_deaths": [
+          0,
+          27,
+          381
+        ],
+        "a_shots": 6.46,
+        "b_shots": 2.31,
+        "a_jumps": 0.234,
+        "b_jumps": 0.0
+      },
+      "P1_A4_compact_L10_vs_bot_sniper": {
+        "games": 512,
+        "wins": 367,
+        "draws": 72,
+        "losses": 73,
+        "win_rate": 0.716796875,
+        "draw_rate": 0.140625,
+        "loss_rate": 0.142578125,
+        "score": 0.787109375,
+        "mean_len": 257.3671875,
+        "a_deaths": [
+          66,
+          7,
+          19
+        ],
+        "b_deaths": [
+          287,
+          13,
+          86
+        ],
+        "a_shots": 6.55,
+        "b_shots": 2.99,
+        "a_jumps": 0.613,
+        "b_jumps": 1.189
+      },
+      "unified_main1_vs_neon_apex0": {
+        "games": 512,
+        "wins": 211,
+        "draws": 95,
+        "losses": 206,
+        "win_rate": 0.412109375,
+        "draw_rate": 0.185546875,
+        "loss_rate": 0.40234375,
+        "score": 0.5048828125,
+        "mean_len": 102.134765625,
+        "a_deaths": [
+          192,
+          5,
+          49
+        ],
+        "b_deaths": [
+          196,
+          12,
+          43
+        ],
+        "a_shots": 5.59,
+        "b_shots": 6.54,
+        "a_jumps": 1.0,
+        "b_jumps": 1.012
+      },
+      "unified_main1_vs_neon_apex1": {
+        "games": 512,
+        "wins": 198,
+        "draws": 113,
+        "losses": 201,
+        "win_rate": 0.38671875,
+        "draw_rate": 0.220703125,
+        "loss_rate": 0.392578125,
+        "score": 0.4970703125,
+        "mean_len": 112.66796875,
+        "a_deaths": [
+          203,
+          14,
+          36
+        ],
+        "b_deaths": [
+          206,
+          5,
+          39
+        ],
+        "a_shots": 5.77,
+        "b_shots": 6.71,
+        "a_jumps": 0.969,
+        "b_jumps": 1.01
+      },
+      "unified_main1_vs_claude_final": {
+        "games": 512,
+        "wins": 301,
+        "draws": 46,
+        "losses": 165,
+        "win_rate": 0.587890625,
+        "draw_rate": 0.08984375,
+        "loss_rate": 0.322265625,
+        "score": 0.6328125,
+        "mean_len": 124.146484375,
+        "a_deaths": [
+          138,
+          19,
+          26
+        ],
+        "b_deaths": [
+          248,
+          15,
+          56
+        ],
+        "a_shots": 6.17,
+        "b_shots": 8.51,
+        "a_jumps": 0.832,
+        "b_jumps": 1.115
+      },
+      "unified_main1_vs_pfsp": {
+        "games": 512,
+        "wins": 373,
+        "draws": 54,
+        "losses": 85,
+        "win_rate": 0.728515625,
+        "draw_rate": 0.10546875,
+        "loss_rate": 0.166015625,
+        "score": 0.78125,
+        "mean_len": 110.408203125,
+        "a_deaths": [
+          74,
+          12,
+          7
+        ],
+        "b_deaths": [
+          281,
+          15,
+          85
+        ],
+        "a_shots": 5.62,
+        "b_shots": 6.78,
+        "a_jumps": 0.629,
+        "b_jumps": 1.127
+      },
+      "unified_main1_vs_1111": {
+        "games": 512,
+        "wins": 485,
+        "draws": 7,
+        "losses": 20,
+        "win_rate": 0.947265625,
+        "draw_rate": 0.013671875,
+        "loss_rate": 0.0390625,
+        "score": 0.9541015625,
+        "mean_len": 83.462890625,
+        "a_deaths": [
+          13,
+          3,
+          4
+        ],
+        "b_deaths": [
+          0,
+          21,
+          464
+        ],
+        "a_shots": 4.28,
+        "b_shots": 1.96,
+        "a_jumps": 0.111,
+        "b_jumps": 0.0
+      },
+      "unified_main1_vs_bot_sniper": {
+        "games": 512,
+        "wins": 416,
+        "draws": 23,
+        "losses": 73,
+        "win_rate": 0.8125,
+        "draw_rate": 0.044921875,
+        "loss_rate": 0.142578125,
+        "score": 0.8349609375,
+        "mean_len": 122.044921875,
+        "a_deaths": [
+          60,
+          6,
+          17
+        ],
+        "b_deaths": [
+          299,
+          26,
+          101
+        ],
+        "a_shots": 6.39,
+        "b_shots": 2.13,
+        "a_jumps": 0.568,
+        "b_jumps": 1.176
+      },
+      "neon_apex0_vs_neon_apex1": {
+        "games": 512,
+        "wins": 197,
+        "draws": 134,
+        "losses": 181,
+        "win_rate": 0.384765625,
+        "draw_rate": 0.26171875,
+        "loss_rate": 0.353515625,
+        "score": 0.515625,
+        "mean_len": 104.75390625,
+        "a_deaths": [
+          217,
+          7,
+          35
+        ],
+        "b_deaths": [
+          214,
+          10,
+          51
+        ],
+        "a_shots": 6.24,
+        "b_shots": 6.58,
+        "a_jumps": 1.031,
+        "b_jumps": 1.016
+      },
+      "neon_apex0_vs_claude_final": {
+        "games": 512,
+        "wins": 244,
+        "draws": 70,
+        "losses": 198,
+        "win_rate": 0.4765625,
+        "draw_rate": 0.13671875,
+        "loss_rate": 0.38671875,
+        "score": 0.544921875,
+        "mean_len": 128.470703125,
+        "a_deaths": [
+          190,
+          6,
+          30
+        ],
+        "b_deaths": [
+          207,
+          21,
+          44
+        ],
+        "a_shots": 7.22,
+        "b_shots": 8.51,
+        "a_jumps": 0.92,
+        "b_jumps": 1.062
+      },
+      "neon_apex0_vs_pfsp": {
+        "games": 512,
+        "wins": 319,
+        "draws": 64,
+        "losses": 129,
+        "win_rate": 0.623046875,
+        "draw_rate": 0.125,
+        "loss_rate": 0.251953125,
+        "score": 0.685546875,
+        "mean_len": 115.439453125,
+        "a_deaths": [
+          112,
+          6,
+          23
+        ],
+        "b_deaths": [
+          244,
+          12,
+          75
+        ],
+        "a_shots": 7.16,
+        "b_shots": 7.39,
+        "a_jumps": 0.754,
+        "b_jumps": 1.145
+      },
+      "neon_apex0_vs_1111": {
+        "games": 512,
+        "wins": 470,
+        "draws": 12,
+        "losses": 30,
+        "win_rate": 0.91796875,
+        "draw_rate": 0.0234375,
+        "loss_rate": 0.05859375,
+        "score": 0.9296875,
+        "mean_len": 88.45703125,
+        "a_deaths": [
+          26,
+          1,
+          3
+        ],
+        "b_deaths": [
+          0,
+          33,
+          437
+        ],
+        "a_shots": 5.12,
+        "b_shots": 2.02,
+        "a_jumps": 0.129,
+        "b_jumps": 0.0
+      },
+      "neon_apex0_vs_bot_sniper": {
+        "games": 512,
+        "wins": 387,
+        "draws": 40,
+        "losses": 85,
+        "win_rate": 0.755859375,
+        "draw_rate": 0.078125,
+        "loss_rate": 0.166015625,
+        "score": 0.794921875,
+        "mean_len": 134.6640625,
+        "a_deaths": [
+          72,
+          8,
+          18
+        ],
+        "b_deaths": [
+          297,
+          24,
+          79
+        ],
+        "a_shots": 7.32,
+        "b_shots": 2.31,
+        "a_jumps": 0.625,
+        "b_jumps": 1.168
+      },
+      "neon_apex1_vs_claude_final": {
+        "games": 512,
+        "wins": 258,
+        "draws": 70,
+        "losses": 184,
+        "win_rate": 0.50390625,
+        "draw_rate": 0.13671875,
+        "loss_rate": 0.359375,
+        "score": 0.572265625,
+        "mean_len": 128.341796875,
+        "a_deaths": [
+          174,
+          9,
+          32
+        ],
+        "b_deaths": [
+          222,
+          7,
+          60
+        ],
+        "a_shots": 7.21,
+        "b_shots": 8.55,
+        "a_jumps": 0.922,
+        "b_jumps": 1.027
+      },
+      "neon_apex1_vs_pfsp": {
+        "games": 512,
+        "wins": 344,
+        "draws": 59,
+        "losses": 109,
+        "win_rate": 0.671875,
+        "draw_rate": 0.115234375,
+        "loss_rate": 0.212890625,
+        "score": 0.7294921875,
+        "mean_len": 120.77734375,
+        "a_deaths": [
+          99,
+          7,
+          13
+        ],
+        "b_deaths": [
+          264,
+          16,
+          74
+        ],
+        "a_shots": 7.32,
+        "b_shots": 7.14,
+        "a_jumps": 0.707,
+        "b_jumps": 1.092
+      },
+      "neon_apex1_vs_1111": {
+        "games": 512,
+        "wins": 450,
+        "draws": 17,
+        "losses": 45,
+        "win_rate": 0.87890625,
+        "draw_rate": 0.033203125,
+        "loss_rate": 0.087890625,
+        "score": 0.8955078125,
+        "mean_len": 108.4609375,
+        "a_deaths": [
+          37,
+          3,
+          5
+        ],
+        "b_deaths": [
+          0,
+          25,
+          425
+        ],
+        "a_shots": 5.77,
+        "b_shots": 2.52,
+        "a_jumps": 0.186,
+        "b_jumps": 0.0
+      },
+      "neon_apex1_vs_bot_sniper": {
+        "games": 512,
+        "wins": 382,
+        "draws": 28,
+        "losses": 102,
+        "win_rate": 0.74609375,
+        "draw_rate": 0.0546875,
+        "loss_rate": 0.19921875,
+        "score": 0.7734375,
+        "mean_len": 124.6015625,
+        "a_deaths": [
+          87,
+          10,
+          18
+        ],
+        "b_deaths": [
+          297,
+          18,
+          80
+        ],
+        "a_shots": 7.27,
+        "b_shots": 2.41,
+        "a_jumps": 0.689,
+        "b_jumps": 1.174
+      },
+      "claude_final_vs_pfsp": {
+        "games": 512,
+        "wins": 366,
+        "draws": 31,
+        "losses": 115,
+        "win_rate": 0.71484375,
+        "draw_rate": 0.060546875,
+        "loss_rate": 0.224609375,
+        "score": 0.7451171875,
+        "mean_len": 146.923828125,
+        "a_deaths": [
+          91,
+          11,
+          19
+        ],
+        "b_deaths": [
+          257,
+          13,
+          102
+        ],
+        "a_shots": 8.06,
+        "b_shots": 8.54,
+        "a_jumps": 0.771,
+        "b_jumps": 1.074
+      },
+      "claude_final_vs_1111": {
+        "games": 512,
+        "wins": 484,
+        "draws": 5,
+        "losses": 23,
+        "win_rate": 0.9453125,
+        "draw_rate": 0.009765625,
+        "loss_rate": 0.044921875,
+        "score": 0.9501953125,
+        "mean_len": 77.01953125,
+        "a_deaths": [
+          12,
+          5,
+          6
+        ],
+        "b_deaths": [
+          0,
+          29,
+          455
+        ],
+        "a_shots": 7.82,
+        "b_shots": 1.34,
+        "a_jumps": 0.072,
+        "b_jumps": 0.0
+      },
+      "claude_final_vs_bot_sniper": {
+        "games": 512,
+        "wins": 371,
+        "draws": 28,
+        "losses": 113,
+        "win_rate": 0.724609375,
+        "draw_rate": 0.0546875,
+        "loss_rate": 0.220703125,
+        "score": 0.751953125,
+        "mean_len": 126.56640625,
+        "a_deaths": [
+          103,
+          10,
+          14
+        ],
+        "b_deaths": [
+          288,
+          16,
+          81
+        ],
+        "a_shots": 8.58,
+        "b_shots": 2.76,
+        "a_jumps": 0.711,
+        "b_jumps": 1.156
+      },
+      "pfsp_vs_1111": {
+        "games": 512,
+        "wins": 395,
+        "draws": 22,
+        "losses": 95,
+        "win_rate": 0.771484375,
+        "draw_rate": 0.04296875,
+        "loss_rate": 0.185546875,
+        "score": 0.79296875,
+        "mean_len": 109.869140625,
+        "a_deaths": [
+          56,
+          5,
+          34
+        ],
+        "b_deaths": [
+          0,
+          50,
+          345
+        ],
+        "a_shots": 7.25,
+        "b_shots": 2.39,
+        "a_jumps": 0.26,
+        "b_jumps": 0.0
+      },
+      "pfsp_vs_bot_sniper": {
+        "games": 512,
+        "wins": 277,
+        "draws": 50,
+        "losses": 185,
+        "win_rate": 0.541015625,
+        "draw_rate": 0.09765625,
+        "loss_rate": 0.361328125,
+        "score": 0.58984375,
+        "mean_len": 185.677734375,
+        "a_deaths": [
+          152,
+          23,
+          19
+        ],
+        "b_deaths": [
+          212,
+          18,
+          56
+        ],
+        "a_shots": 8.4,
+        "b_shots": 3.3,
+        "a_jumps": 0.883,
+        "b_jumps": 1.08
+      },
+      "1111_vs_bot_sniper": {
+        "games": 512,
+        "wins": 220,
+        "draws": 37,
+        "losses": 255,
+        "win_rate": 0.4296875,
+        "draw_rate": 0.072265625,
+        "loss_rate": 0.498046875,
+        "score": 0.4658203125,
+        "mean_len": 202.458984375,
+        "a_deaths": [
+          0,
+          32,
+          225
+        ],
+        "b_deaths": [
+          166,
+          7,
+          49
+        ],
+        "a_shots": 3.44,
+        "b_shots": 3.32,
+        "a_jumps": 0.0,
+        "b_jumps": 0.715
+      }
+    }
+  }
+}

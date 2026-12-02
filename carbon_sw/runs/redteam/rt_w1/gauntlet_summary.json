@@ -1,0 +1,115 @@
+{
+  "gauntlet_id": "rt_w1",
+  "elapsed_min": 57.78,
+  "selection": {
+    "champ0": {
+      "idx": 1,
+      "name": "best_internal_live",
+      "role": "main_best",
+      "path": "/content/rllib_sw/carbon_sw/runs/carbon_league_w1/best_internal.pkl",
+      "elo_c": 1247.73,
+      "elo_r": 1223.76,
+      "elo_comb": 1235.74,
+      "worst_c": 0.4844,
+      "worst_r": 0.4912,
+      "worst_comb": 0.4844,
+      "nash_c": 0.1249,
+      "nash_r": 0.1662,
+      "nash_comb": 0.1456,
+      "champ_score": 1365.57,
+      "selected_pkl": "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/selected/champ0.pkl"
+    },
+    "champ1": {
+      "idx": 0,
+      "name": "main0_r400",
+      "role": "main0",
+      "path": "/content/rllib_sw/carbon_sw/runs/carbon_league_w1/main0_r400.pkl",
+      "elo_c": 1249.91,
+      "elo_r": 1219.23,
+      "elo_comb": 1234.57,
+      "worst_c": 0.4941,
+      "worst_r": 0.4692,
+      "worst_comb": 0.4692,
+      "nash_c": 0.3548,
+      "nash_r": 0.029,
+      "nash_comb": 0.1919,
+      "champ_score": 1363.39,
+      "selected_pkl": "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/selected/champ1.pkl"
+    },
+    "fortress": {
+      "idx": 1,
+      "name": "best_internal_live",
+      "role": "main_best",
+      "path": "/content/rllib_sw/carbon_sw/runs/carbon_league_w1/best_internal.pkl",
+      "elo_c": 1247.73,
+      "elo_r": 1223.76,
+      "elo_comb": 1235.74,
+      "worst_c": 0.4844,
+      "worst_r": 0.4912,
+      "worst_comb": 0.4844,
+      "nash_c": 0.1249,
+      "nash_r": 0.1662,
+      "nash_comb": 0.1456,
+      "champ_score": 1365.57,
+      "selected_pkl": "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/selected/fortress.pkl"
+    }
+  },
+  "redteam_runs": [
+    {
+      "id": "rt_w1_01_scratch_5050_c0",
+      "env_steps": 64946176,
+      "peak_comb": 0.498,
+      "peak_classic": 0.5156,
+      "peak_rand": 0.4893
+    },
+    {
+      "id": "rt_w1_02_scratch_classic_c0",
+      "env_steps": 64946176,
+      "peak_comb": 0.3662,
+      "peak_classic": 0.46,
+      "peak_rand": 0.2793
+    },
+    {
+      "id": "rt_w1_03_warm_classic_c0",
+      "env_steps": 64946176,
+      "peak_comb": 0.5747,
+      "peak_classic": 0.7754,
+      "peak_rand": 0.4229
+    },
+    {
+      "id": "rt_w1_04_warm_rand_c0",
+      "env_steps": 64946176,
+      "peak_comb": 0.5596,
+      "peak_classic": 0.4785,
+      "peak_rand": 0.6602
+    },
+    {
+      "id": "rt_w1_05_scratch_5050_c1",
+      "env_steps": 64946176,
+      "peak_comb": 0.7539,
+      "peak_classic": 0.9336,
+      "peak_rand": 0.5742
+    },
+    {
+      "id": "rt_w1_06_warm_brawler_c1",
+      "env_steps": 64946176,
+      "peak_comb": 0.6152,
+      "peak_classic": 0.7012,
+      "peak_rand": 0.5293
+    }
+  ],
+  "harvested_exploiters": [
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_01_scratch_5050_c0/best_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_01_scratch_5050_c0/best_rand_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_02_scratch_classic_c0/best_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_02_scratch_classic_c0/best_rand_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_03_warm_classic_c0/best_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_03_warm_classic_c0/best_rand_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_04_warm_rand_c0/best_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_04_warm_rand_c0/best_rand_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_05_scratch_5050_c1/best_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/rt_w1_06_warm_brawler_c1/best_exploiter.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/selected/top_expp.pkl",
+    "/content/rllib_sw/carbon_sw/runs/redteam/rt_w1/selected/top_expc.pkl"
+  ]
+}

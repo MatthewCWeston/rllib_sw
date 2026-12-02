@@ -1,0 +1,138 @@
+{
+  "updated_utc": "2026-12-02T06:47:51Z",
+  "files": [
+    {
+      "file": "p1_a2_cross_swiglu.pkl",
+      "size_mb": 7.18,
+      "sha1": "c8379dd3c2726b40e67aa9defd30e3963af35601",
+      "desc": "Phase 1A #1 scratch winner (L=14 SwiGLU cross_readout)"
+    },
+    {
+      "file": "p1b_s1_orbital.pkl",
+      "size_mb": 7.18,
+      "sha1": "6251347b97a8237ec8b49fd2b8933b4669748145",
+      "desc": "Phase 1B orbital dynamics scratch lineage"
+    },
+    {
+      "file": "w1_main0_r400.pkl",
+      "size_mb": 7.19,
+      "sha1": "dd0319d984fd70c9e4c4fcf2af603e67c5127b50",
+      "desc": "Wave 1 r=400 main_0 (#1 Elo 1235.74, Worst H2H 48.44%)"
+    },
+    {
+      "file": "w1_main1_r400.pkl",
+      "size_mb": 7.19,
+      "sha1": "655463afa0387436cbff8ff070b801141f6287cd",
+      "desc": "Wave 1 r=400 main_1 (32.1% Nash pillar, #1 Random-Orbit)"
+    },
+    {
+      "file": "w1_main0_r360.pkl",
+      "size_mb": 7.19,
+      "sha1": "312ecb48f247af708bb12418e31f190810e4d87a",
+      "desc": "Wave 1 r=360 main_0 fortress milestone"
+    },
+    {
+      "file": "w1_expp_r400.pkl",
+      "size_mb": 7.19,
+      "sha1": "7d28da2b6ed8c6f28892916bb63c84a62a8d69e2",
+      "desc": "Wave 1 r=400 persistent exploiter (21.6% Nash pillar)"
+    },
+    {
+      "file": "w2_main0_latest_milestone.pkl",
+      "size_mb": 7.21,
+      "sha1": "1c0408332e0df743cd27a695d85b2eaa42b53374",
+      "desc": "Wave 2 r120 main0 full state"
+    },
+    {
+      "file": "w2_main1_latest_milestone.pkl",
+      "size_mb": 7.21,
+      "sha1": "8ee830cc60fa676dc88718cfe2eb9d9b5e955206",
+      "desc": "Wave 2 r120 main1 full state"
+    },
+    {
+      "file": "w2_expp_latest_milestone.pkl",
+      "size_mb": 7.21,
+      "sha1": "3000157330e1f1a3cb9696674a72eee3790fdb1c",
+      "desc": "Wave 2 r120 expp full state"
+    },
+    {
+      "file": "w2_expc_latest_milestone.pkl",
+      "size_mb": 7.21,
+      "sha1": "a0c564e5be8fc780c207c2dbdd87a6fd2de79f38",
+      "desc": "Wave 2 r120 expc full state"
+    },
+    {
+      "file": "rt_w1_inj_00.pkl",
+      "size_mb": 3.61,
+      "sha1": "4213ae79556264c8f945faf2a0409774e023425c",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_01_scratch_5050_c0/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_01.pkl",
+      "size_mb": 3.61,
+      "sha1": "48ec2e28d0ab170310348508ce2df3b8c507dcda",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_01_scratch_5050_c0/best_rand_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_02.pkl",
+      "size_mb": 3.61,
+      "sha1": "175293069fc7dd810a64b6a17ef7f4491cd7ae44",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_02_scratch_classic_c0/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_03.pkl",
+      "size_mb": 3.61,
+      "sha1": "7fd8c6c03f46f8e07ea30208ea222adf8a8054d8",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_02_scratch_classic_c0/best_rand_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_04.pkl",
+      "size_mb": 3.61,
+      "sha1": "106b7229c3c5cee5f7a98383c5f19a225823db07",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_03_warm_classic_c0/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_05.pkl",
+      "size_mb": 3.61,
+      "sha1": "ee70fe55c6c959bc4eeaec66662d31f95a22efff",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_03_warm_classic_c0/best_rand_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_06.pkl",
+      "size_mb": 3.61,
+      "sha1": "b30e2fee1d79ccbca3250aad06c98bc0588cb04c",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_04_warm_rand_c0/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_07.pkl",
+      "size_mb": 3.61,
+      "sha1": "ecbedaff061f3ab2de08ce2778fa257a2382c354",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_04_warm_rand_c0/best_rand_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_08.pkl",
+      "size_mb": 3.61,
+      "sha1": "e94d9c4c819454d71c062ec094c3f3b76cccbb2e",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_05_scratch_5050_c1/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_09.pkl",
+      "size_mb": 3.61,
+      "sha1": "a7810f894042946eafe1fbd12da5b0fe6a6a0d56",
+      "desc": "Harvested rt_w1 exploiter (rt_w1_06_warm_brawler_c1/best_exploiter.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_10.pkl",
+      "size_mb": 3.61,
+      "sha1": "fd8dc9dc63ab7dbf1e3f61371126a8af70cefaa4",
+      "desc": "Harvested rt_w1 exploiter (selected/top_expp.pkl)"
+    },
+    {
+      "file": "rt_w1_inj_11.pkl",
+      "size_mb": 3.61,
+      "sha1": "d703add3358674bb8f001d5a2374ec3c88b5289e",
+      "desc": "Harvested rt_w1 exploiter (selected/top_expc.pkl)"
+    }
+  ],
+  "latest_w2_milestone": "r120"
+}

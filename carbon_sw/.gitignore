@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+monitor/telemetry.jsonl
+monitor/daemon.pid
+monitor/active_run.json
+runs/**/heartbeat.json
+runs/**/*.pkl
+runs/**/*.tmp*
+!final_agent/**
+!final_agent_fortress/**
+!resume_checkpoints/**
