@@ -24,18 +24,28 @@ def obs_to_tensor(obs):
         return r
     else:
         obs = torch.tensor(obs)
-        if (obs.dtype is torch.float64):
-          obs = obs.float().unsqueeze(0) # for non-Discrete observations
+        if obs.is_floating_point():
+            obs = obs.float().unsqueeze(0) # for non-Discrete observations
         return obs
 
 def query_model(agent, obs, action_space):
     # Model expects a vector instead of a dictionary
     obs = obs_to_tensor(obs)
     input_dict = {Columns.OBS: obs}
-    #
-    action_shape = tuple(action_space.nvec)
+    action_shape = tuple(int(x) for x in action_space.nvec)
     module_out = agent.forward_inference(input_dict)
     a = module_out['action_dist_inputs'][0]
+    joint_dim = 1
+    for ax in action_shape:
+        joint_dim *= ax
+    if a.shape[0] == joint_dim:
+        # Joint-24 Categorical head over MultiDiscrete([2, 3, 2, 2])
+        idx = Categorical(logits=a).sample().item()
+        actions = []
+        for ax in reversed(action_shape):
+            actions.append(idx % ax)
+            idx //= ax
+        return list(reversed(actions))
     p = 0
     actions = []
     for ax in action_shape:
@@ -47,7 +57,8 @@ def query_model(agent, obs, action_space):
     return actions
     
 def query_value(agent, obs, env):
+    if getattr(agent, "vf", None) is None:
+        return 0.0  # Shared-critic actor modules omit a local value head
     input_dict = {Columns.OBS: obs_to_tensor(obs)}
-    #
     module_out = agent.compute_values(input_dict)
     return module_out.item()

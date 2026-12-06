@@ -31,7 +31,7 @@ from ray.rllib.utils.metrics import (
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
 )
 
-from classes.attention_encoder import AttentionPPOCatalog, DeterministicTorchModule, MEAN_POOL, MAX_POOL, CLS_TOKEN
+from classes.attention_encoder import AttentionPPOCatalog, DeterministicTorchModule, MEAN_POOL, MAX_POOL, CLS_TOKEN, ENTITY_POOL
 from classes.run_tune_training import run_tune_training
 from classes.curiosity import add_curiosity
 from classes.batched_critic_ppo import BatchedCriticPPOLearner
@@ -78,13 +78,20 @@ parser.add_argument("--gamma", type=float, default=.999) # Reward discount over 
 parser.add_argument("--lambda_", type=float, default=0.8) # Bootstrapping ratio (lower=more bootstrapped)
 parser.add_argument("--attn-dim", type=int, default=128) # Encoder dimensionality
 parser.add_argument("--attn-ff-dim", type=int, default=2048) # Feedforward component of attention layers
-parser.add_argument("--attn-layers", type=int, default=1) # Times to recursively run our attention layer
+parser.add_argument("--attn-layers", type=int, default=1) # Number of attention layers
 parser.add_argument("--full-transformer", action='store_true') # Use full Transformer layers from PyTorch
 parser.add_argument("--gated-transformer", action='store_true') # Use gated attention
+parser.add_argument("--pre-ln", action='store_true') # Use Pre-LN Transformer blocks
+parser.add_argument("--ff-type", type=str, choices=["gelu", "swiglu"], default="gelu")
+parser.add_argument("--use-embed-mlp", action='store_true')
 parser.add_argument("--attn-recursive", action='store_true')
-parser.add_argument("--dropout", type=float, default=0.1) # In theory, this shouldn't help. In practice, it helps.
+parser.add_argument("--dropout", type=float, default=0.1) # Set 0.0 when num-epochs <= 4
 parser.add_argument("--pool-operation", type=str, # Pooling operation after transformer encoder
-    choices=[MEAN_POOL, MAX_POOL, CLS_TOKEN], default=MEAN_POOL)
+    choices=[MEAN_POOL, MAX_POOL, CLS_TOKEN, ENTITY_POOL], default=MEAN_POOL)
+parser.add_argument("--cross-readout", action='store_true')
+parser.add_argument("--residual-head", action='store_true')
+parser.add_argument("--ortho-init", action='store_true')
+parser.add_argument("--joint-actions", action='store_true')
 parser.add_argument('--fcnet', nargs='+', type=int, default=[256,256]) # Head architecture
 parser.add_argument('--obs-norm', action='store_true')
 parser.add_argument("--activation-fn", type=str, default='relu') # Activation function for the network head.
@@ -92,6 +99,9 @@ parser.add_argument('--use-layernorm', action='store_true') # Use the norm
 parser.add_argument("--batch-size", type=int, default=32768)
 parser.add_argument("--minibatch-size", type=int, default=4096)
 parser.add_argument("--critic-batch-size", type=int, default=32768)
+parser.add_argument("--num-epochs", type=int, default=None)
+parser.add_argument("--adamw", action='store_true')
+parser.add_argument("--weight-decay", type=float, default=1e-4)
 parser.add_argument("--render-every", type=int, default=0) # Every X steps, record a video
 parser.add_argument("--evaluate-every", type=int, default=0) # Every X steps, record the average score at max difficulty
 parser.add_argument("--restore-checkpoint", type=os.path.abspath)
@@ -144,9 +154,13 @@ config = (
         learner_config_dict={
             'critic_batch_size': args.critic_batch_size, # Just to avoid OOM; not a hyperparameter
             'vf_cold_start': args.vf_cold_start, # Pre-train the value function for K minibatches
+            'use_adamw': args.adamw,
+            'weight_decay': args.weight_decay,
+            'adam_eps': 1e-5,
         },
         grad_clip=args.grad_clip if hasattr(args, 'grad_clip') else None,
         grad_clip_by="global_norm",
+        **({"num_epochs": args.num_epochs} if args.num_epochs is not None else {}),
     )
     .learners(
         num_gpus_per_learner=args.gpus_per_learner,
@@ -194,6 +208,9 @@ if (not args.no_custom_arch):
                 "attention_emb_dim": args.attn_dim,
                 "full_transformer": args.full_transformer,
                 "gated_transformer": args.gated_transformer,
+                "pre_ln": args.pre_ln,
+                "ff_type": args.ff_type,
+                "use_embed_mlp": args.use_embed_mlp,
                 "attn_layers": args.attn_layers,
                 "attn_ff_dim": args.attn_ff_dim,
                 "recursive": args.attn_recursive,
@@ -204,6 +221,10 @@ if (not args.no_custom_arch):
                 "vf_share_layers": args.share_layers,
                 "head_fcnet_use_layernorm": args.use_layernorm,
                 "pool_operation": args.pool_operation,
+                "cross_readout": args.cross_readout,
+                "residual_head": args.residual_head,
+                "ortho_init": args.ortho_init,
+                "joint_actions": args.joint_actions,
                 "normalize_observations": args.obs_norm,
             },
         )

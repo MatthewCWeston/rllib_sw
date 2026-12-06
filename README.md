@@ -60,6 +60,25 @@ The aim of this repository is to demonstrate the subtleties of practical reinfor
  ```
  python launch_game_MA.py SW_1v1_env --env-config '{"speed": 5.0, "ep_length": 4096, "aug_obs": true, "stochastic_hspace": true}' --ckpt-path <path_to_your_pfsp_checkpoint_here>
  ```
+
+### Improved Recipe (`--carbon-recipe`)
+
+All validated improvements from `carbon_sw` are integrated directly into the repository: deterministic physics-scale normalization, Keplerian/lead-aim/CPA/hyperspace features (`physics_obs=True`), and the tight active-missile observation buffer (derived automatically from missile lifetime & reload cadence) live cleanly in `SW_1v1_env` (`environments/physics_features.py`), while the 2L Pre-LN SwiGLU Transformer, entity+cross readout, Joint-24 action head, Shared Pi-Equivariant 4-Simplex Critic, fixed PPO recipe (`num_epochs=2`, `lambda=0.80`), and draw-aware PFSP/Nash-PSRO league can be enabled together via `--carbon-recipe` — no single-player curriculum required:
+
+**1. Direct 1v1 Self-Play + Draw-Aware Hybrid PFSP from scratch (recommended for modest compute budgets):**
+```
+python run_training_MA.py --carbon-recipe --batch-size 49152 --minibatch-size 2048 --critic-batch-size 2048 --stop-iters 2000 --num-env-runners 40 --envs-per-env-runner 8 --steps-to-clone 20 --checkpoint-freq 100 --checkpoint-at-end
+```
+
+**2. Full AlphaStar / Nash-PSRO Multi-Main + 4-Specialist-Exploiter League (with Shared Pi-Equivariant 4-Simplex Critic & Scripted Anchor Bots):**
+```
+python run_training_MA.py --carbon-recipe --league --anchor-bots --batch-size 61440 --minibatch-size 2048 --critic-batch-size 2048 --stop-iters 4000 --num-env-runners 40 --envs-per-env-runner 8 --steps-to-clone 50 --checkpoint-freq 100 --checkpoint-at-end --restore-checkpoint <optional_stage1_checkpoint>
+```
+
+**3. Evaluate `--carbon-recipe` checkpoints (Draw-Aware Bradley-Terry + Nash Equilibrium + Worst-Case H2H):**
+```
+python -m agent_comparison.BradleyTerry_rllib --carbon-recipe --env-config '{"speed": 5.0, "ep_length": 4096, "aug_obs": true, "stochastic_hspace": true}' --envs-per-env-runner 4 --evaluation-duration 1000 --eval-batch-size 200 --evaluation-num-env-runners 40 --agent-folder <folder_containing_agent_checkpoints_here>
+```
  
  ## Some things I learned that worked
  
