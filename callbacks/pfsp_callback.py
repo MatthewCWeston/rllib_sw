@@ -124,6 +124,7 @@ def create_atm_fn(
     learning_modules: Optional[List[str]] = None,
     nash_weights: Optional[Dict[str, float]] = None,
     pfsp_mode: str = "hybrid",
+    slot_roles: Optional[Dict[str, str]] = None,
 ):
     """Build deterministic episode-consistent `agent_to_module_mapping_fn` supporting PFSP, APFSP, and Full League."""
     agent_names = list(agent_names)
@@ -142,9 +143,18 @@ def create_atm_fn(
     live_set = set(learning_modules)
     anchor_bots = [s for s in agent_names if s.startswith(SCRIPTED_BOT_PREFIX)]
     historical_all = [s for s in agent_names if (s not in live_set) and (s not in just_added) and (s not in anchor_bots)]
-    historical_exps = [s for s in historical_all if is_exploiter_name(s)]
+    roles_copy = dict(slot_roles) if slot_roles else {}
+    historical_exps = [
+        s for s in historical_all
+        if (roles_copy.get(s) == "exp" if s in roles_copy else is_exploiter_name(s))
+    ]
     latest_snap = historical_all[-1] if historical_all else None
     nash_copy = dict(nash_weights) if nash_weights else None
+    use_legacy_mix = (
+        pfsp_mode == "legacy_win_only"
+        and not anchor_bots
+        and set(learning_modules).issubset(set(APFSP_MODULES))
+    )
 
     def atm_fn(agent_id, episode, **kwargs):
         student_agent, student_policy = get_learning_agent(episode, learning_modules)
@@ -153,31 +163,69 @@ def create_atm_fn(
         if agent_id == student_agent:
             return student_policy
 
-        # 1. Main Agent opponent routing (matches carbon_sw balanced slot mix!)
+        # 1. Main Agent opponent routing
         if student_policy in live_mains:
-            selector = rng.random()
-            # ~25% self-play (both sides train => ~40% of learner streams!), ~8% bot anchors (if present),
-            # live co-evolving rival main + live exploiters, dedicated exploiter pool, and Nash-PSRO + PFSP pool.
-            if anchor_bots and selector < 0.08:
-                return str(rng.choice(anchor_bots))
-            if selector < 0.33:
-                return student_policy  # Self-play
+            if use_legacy_mix:
+                # Preserve exact master PFSP/APFSP routing (50% PFSP, 15% >70%-WR verification, 35% self-play)
+                selector = rng.random()
+                if selector < 0.5:
+                    valid_options = historical_all
+                elif selector < 0.65:
+                    if stats is None:
+                        return student_policy
+                    valid_options = [
+                        s for s in historical_all
+                        if stats["l"].get(student_policy, {}).get(s, 0.0) * (3.0 / 7.0)
+                        > stats["w"].get(student_policy, {}).get(s, 0.0)
+                    ]
+                else:
+                    return student_policy
+                if not valid_options:
+                    return student_policy
+                return pfsp_hybrid(student_policy, valid_options, stats, rng, use_nash=False, mode="legacy_win_only")
 
+            # Build normalized active-bucket mix (unused pools redistribute into historical PFSP rather than latest_snap)
             other_mains = [m for m in live_mains if m != student_policy]
-            if other_mains and selector < 0.42:
-                return other_mains[0]  # Live co-evolving rival main
-
             live_exps = [m for m in (EXP_PERSIST, EXP_CLASSIC, EXP_RESET, MAIN_EXPLOITER) if m in learning_modules]
-            if live_exps and selector < 0.56:
-                return str(rng.choice(live_exps))  # Live exploiters (prevents runaway & counters openings)
-
-            if historical_exps and selector < 0.72:
-                return pfsp_hybrid(student_policy, historical_exps, stats, rng, nash_copy, use_nash=False, mode=pfsp_mode)
-
-            if latest_snap is not None and selector < 0.78:
-                return latest_snap
-
+            buckets = []
+            if anchor_bots:
+                buckets.append((0.08, "bot"))
+            buckets.append((0.25, "self"))
+            if other_mains:
+                buckets.append((0.09, "other_main"))
+            if live_exps:
+                buckets.append((0.14, "live_exp"))
+            if historical_exps:
+                buckets.append((0.16, "hist_exp"))
+            if latest_snap is not None:
+                buckets.append((0.06, "latest"))
             if historical_all:
+                used = sum(w for w, _ in buckets)
+                buckets.append((max(0.22, 1.0 - used), "hist_all"))
+
+            total_w = sum(w for w, _ in buckets)
+            r = rng.random() * total_w
+            acc = 0.0
+            choice = "self"
+            for w, tag in buckets:
+                acc += w
+                if r < acc:
+                    choice = tag
+                    break
+
+            if choice == "bot":
+                return str(rng.choice(anchor_bots))
+            if choice == "self":
+                return student_policy
+            if choice == "other_main":
+                return other_mains[0]
+            if choice == "live_exp":
+                return str(rng.choice(live_exps))
+            if choice == "hist_exp":
+                return pfsp_hybrid(student_policy, historical_exps, stats, rng, nash_copy, use_nash=False, mode=pfsp_mode)
+            if choice == "latest":
+                return latest_snap
+            if choice == "hist_all":
                 return pfsp_hybrid(student_policy, historical_all, stats, rng, nash_copy, use_nash=True, mode=pfsp_mode)
             return student_policy
 
@@ -242,10 +290,11 @@ class PFSPCallback(RLlibCallback):
         self.draw_counts_t = defaultdict(lambda: defaultdict(float))
         self.match_counts_t = defaultdict(float)
 
-        self.prev_best = 0.0
+        self.prev_best: Dict[str, float] = defaultdict(float)
         self.just_added = []
         self.nash_weights: Dict[str, float] = {}
         self.snap_added_iter: Dict[str, int] = {m: 0 for m in self.league}
+        self.slot_roles: Dict[str, str] = {m: ("exp" if is_exploiter_name(m) else "main") for m in self.league}
         self.protected_modules = set(self.league)
         self.exp_iters_since_reset: Dict[str, int] = defaultdict(int)
         self._exp_reset_toggle = 0
@@ -276,7 +325,6 @@ class PFSPCallback(RLlibCallback):
                 w_module = episode.module_for(w_agent)
                 l_module = episode.module_for(l_agent)
                 mc_key = get_mc_string(w_module, l_module)
-                self.match_counts[mc_key] += 1
                 metrics_logger.log_value(f"match_count_{mc_key}", 1.0, reduce='lifetime_sum')
                 if outcome != 0:
                     metrics_logger.log_value(
@@ -292,7 +340,17 @@ class PFSPCallback(RLlibCallback):
                     )
 
     def get_max_version(self, module_name):
-        return max((int(s.split('_v')[-1]) for s in self.league if s.startswith(f"{module_name}_v")), default=0)
+        return max(
+            (int(s.split('_v')[-1].split('_s')[0]) for s in self.league if s.startswith(f"{module_name}_v")),
+            default=0,
+        )
+
+    def _alloc_slot_id(self) -> int:
+        used = {self.module_name_to_id(m) for m in self.league} if self.module_name_to_id is not None else set()
+        for idx in range(MAX_OPPONENTS):
+            if idx not in used:
+                return idx
+        return len(self.league) % MAX_OPPONENTS
 
     def _pick_eviction_slot(self, current_iter: int) -> Optional[str]:
         """Nash-protected pool eviction: evict the easiest beaten non-protected, non-recent, non-Nash snapshot."""
@@ -320,8 +378,11 @@ class PFSPCallback(RLlibCallback):
 
         if len(self.league) < MAX_OPPONENTS:
             current_version = self.get_max_version(to_clone)
-            prior_version_name = f"{to_clone}_v{current_version:03d}" if current_version != 0 else to_clone
-            new_module_name = f"{to_clone}_v{current_version + 1:03d}"
+            if self.module_name_to_id is not None:
+                slot_id = self._alloc_slot_id()
+                new_module_name = f"{to_clone}_v{current_version + 1:03d}_s{slot_id:03d}"
+            else:
+                new_module_name = f"{to_clone}_v{current_version + 1:03d}"
             self.just_added.append(new_module_name)
             self.league.append(new_module_name)
             print(f"adding new opponent to the mix ({new_module_name}).")
@@ -334,7 +395,6 @@ class PFSPCallback(RLlibCallback):
             victim = self._pick_eviction_slot(current_iter)
             if victim is None:
                 return
-            prior_version_name = to_clone
             new_module_name = victim
             print(f"recycling weakest pool slot ({victim}) with snapshot of {to_clone}.")
             module_updates = {new_module_name: src_state}
@@ -348,6 +408,7 @@ class PFSPCallback(RLlibCallback):
                 self.draw_counts[new_module_name][m] = 0.0
             self.nash_weights[new_module_name] = 0.0
 
+        self.slot_roles[new_module_name] = "exp" if is_exploiter_name(to_clone) else "main"
         self.snap_added_iter[new_module_name] = current_iter
 
         if self.id_aug and self.module_name_to_id is not None:
@@ -461,6 +522,7 @@ class PFSPCallback(RLlibCallback):
             learning_modules=self.learning_modules,
             nash_weights=self.nash_weights,
             pfsp_mode=self.pfsp_mode,
+            slot_roles=self.slot_roles,
         )
         algorithm.config._is_frozen = False
         algorithm.config.multi_agent(policy_mapping_fn=agent_to_module_mapping_fn)
@@ -477,13 +539,26 @@ class PFSPCallback(RLlibCallback):
         self.just_added = []
         it = algorithm.iteration
 
-        # Update draw-aware Bradley-Terry ratings AND Nash-PSRO meta-strategy weights
+        # Update draw-aware Bradley-Terry ratings AND Nash-PSRO meta-strategy weights.
+        # Smooth observed pairs with a Laplace prior and impute unplayed historical-vs-historical
+        # matchups from BT skills so Nash reflects transitive strength rather than 0.0 unplayed ties.
         score_mat = build_score_matrix(self.league, self.win_counts, self.draw_counts)
         bt_dict = get_BT_skill(self.league, score_mat)
         totals = score_mat + score_mat.T
-        payoff = np.where(totals > 0, (score_mat - score_mat.T) / np.maximum(totals, 1e-12), 0.0)
-        nash_vec = compute_nash_meta(payoff)
-        self.nash_weights = {m: float(w) for m, w in zip(self.league, nash_vec)}
+        skills = np.array([bt_dict[m] for m in self.league], dtype=np.float64)
+        bt_payoff = (skills[:, None] - skills[None, :]) / np.maximum(skills[:, None] + skills[None, :], 1e-12)
+        obs_payoff = (score_mat - score_mat.T) / (totals + 2.0)
+        payoff = np.where(totals > 0.0, obs_payoff, bt_payoff)
+        np.fill_diagonal(payoff, 0.0)
+        hist_idx = [i for i, m in enumerate(self.league) if m not in self.learning_modules]
+        self.nash_weights = {}
+        if len(hist_idx) >= 2:
+            sub_payoff = payoff[np.ix_(hist_idx, hist_idx)]
+            hist_nash = compute_nash_meta(sub_payoff)
+            for idx_h, w in zip(hist_idx, hist_nash):
+                self.nash_weights[self.league[idx_h]] = float(w)
+        elif len(hist_idx) == 1:
+            self.nash_weights[self.league[hist_idx[0]]] = 1.0
 
         for k, v in bt_dict.items():
             algorithm.metrics.log_value(("BradleyTerry", k), v, ema_coeff=1.0)
@@ -499,11 +574,12 @@ class PFSPCallback(RLlibCallback):
             to_reset = []
 
             if it % (self.clone_every + self.warmup) == 0:
-                threshold = min(self.prev_best, max(bt_dict.values())) if bt_dict else 0.0
+                max_bt = max(bt_dict.values()) if bt_dict else 0.0
                 for main_m in self.live_mains:
+                    threshold = min(self.prev_best[main_m], max_bt)
                     if bt_dict.get(main_m, 0.0) >= threshold:
                         to_clone.append(main_m)
-                        self.prev_best = max(self.prev_best, bt_dict[main_m])
+                        self.prev_best[main_m] = max(self.prev_best[main_m], bt_dict.get(main_m, 0.0))
                         self.warmup = 0
 
             # Persistent exploiter: periodically snapshot, NEVER resets
@@ -519,11 +595,14 @@ class PFSPCallback(RLlibCallback):
                     self.exp_iters_since_reset[exp_m] >= self.exp_max_iters
                 ):
                     to_clone.append(exp_m)
-                    if exp_m == EXP_RESET and self.seed_modules and (self._exp_reset_toggle % 3 == 0):
-                        src = self.seed_modules[self._exp_reset_toggle % len(self.seed_modules)]
+                    if exp_m == EXP_RESET:
+                        if self.seed_modules and (self._exp_reset_toggle % 3 == 0):
+                            src = self.seed_modules[self._exp_reset_toggle % len(self.seed_modules)]
+                        else:
+                            src = self.live_mains[it % len(self.live_mains)]
+                        self._exp_reset_toggle += 1
                     else:
                         src = self.live_mains[it % len(self.live_mains)]
-                    self._exp_reset_toggle += 1
                     to_reset.append((src, exp_m))
 
             # League exploiter: targets whole pool + mains, resets to seeds

@@ -107,28 +107,41 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
         )
 
         # Set up KL coefficient variables (per module).
+        # Note that the KL coeff is not controlled by a Scheduler, but seeks
+        # to stay close to a given kl_target value.
         self.curr_kl_coeffs_per_module: Dict[ModuleID, TensorType] = LambdaDefaultDict(
           lambda module_id: self._get_tensor_variable(
               self.config.get_config_for_module(module_id).kl_coeff
           )
         )
 
+        # Extend all episodes by one artificial timestep to allow the value function net
+        # to compute the bootstrap values (and add a mask to the batch to know, which
+        # slots to mask out).
         if (
           self._learner_connector is not None
           and self.config.add_default_connectors_to_learner_pipeline
         ):
+          # Before anything, add one ts to each episode (and record this in the loss
+          # mask, so that the computations at this extra ts are not used to compute
+          # the loss).
           self._learner_connector.prepend(AddOneTsToEpisodesAndTruncate())
+          # At the end of the pipeline (when the batch is already completed), add the
+          # GAE connector, which performs a vf forward pass, then computes the GAE
+          # computations, and puts the results of this (advantages, value targets)
+          # directly back in the batch. This is then the batch used for
+          # `forward_train` and `compute_losses`.
           self._learner_connector.append(
               BatchedGeneralAdvantageEstimation(
-                  gamma=self.config.gamma,
-                  lambda_=self.config.lambda_,
-                  batch_size=lcd["critic_batch_size"],
+                  gamma=self.config.gamma, lambda_=self.config.lambda_, 
+                  batch_size=self.config.learner_config_dict["critic_batch_size"],
                   module_reward_shaping=self.module_reward_shaping,
+                  should_module_be_updated=self.should_module_be_updated,
               )
           )
-        # Cold start / critic warmup tracking (global legacy counter + per-module counter)
-        self.vf_cold_start = int(lcd.get("vf_cold_start", 0))
-        self.cold_start_counter = 0
+        # Cold start the value function?
+        self.vf_cold_start=int(self.config.learner_config_dict.get("vf_cold_start", 0))
+        self.cold_start_counter=0
         self.module_vf_warmup: Dict[str, int] = dict(lcd.get("module_vf_warmup", {}))
 
     @override(TorchLearner)
@@ -145,7 +158,7 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
         lr_spec = self.module_lrs.get(module_id, config.lr)
         if isinstance(lr_spec, (int, float)) and self.lr_min_ratio is not None and self.lr_decay_steps > 0:
             # Apply cosine decay with non-freezing floor to main policies; keep shared critic & exploiters responsive
-            if module_id != SHARED_CRITIC_ID and not module_id.startswith("exp_"):
+            if module_id != SHARED_CRITIC_ID and not module_id.startswith("exp_") and module_id != "main_exploiter":
                 lr_spec = _make_cosine_lr_schedule(float(lr_spec), self.lr_decay_steps, float(self.lr_min_ratio))
 
         self.register_optimizer(
@@ -154,7 +167,7 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
             params=params,
             lr_or_lr_schedule=lr_spec,
         )
-
+    
     @override(TorchLearner)
     def compute_loss_for_module(
         self,
@@ -165,6 +178,9 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
         fwd_out: Dict[str, TensorType],
     ) -> TensorType:
         module = self.module[module_id].unwrapped()
+        '''
+           Modified to ignore the actor for the first `vf_cold_start` epochs 
+        '''
         if Columns.LOSS_MASK in batch:
             mask = batch[Columns.LOSS_MASK]
             num_valid = torch.sum(mask).clamp(min=1)
@@ -205,7 +221,7 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
             * torch.clamp(logp_ratio, 1 - config.clip_param, 1 + config.clip_param),
         )
 
-        # Compute value function loss (supports both legacy scalar MSE and 4-simplex cross-entropy).
+        # Compute a value function loss (supports both legacy scalar MSE and 4-simplex cross-entropy).
         if config.use_critic:
             critic_mod = (
                 self.module[SHARED_CRITIC_ID].unwrapped()
@@ -241,18 +257,24 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
                 vf_loss_clipped = torch.clamp(vf_loss, 0, config.vf_clip_param)
                 mean_vf_loss = possibly_masked_mean(vf_loss_clipped)
                 mean_vf_unclipped_loss = possibly_masked_mean(vf_loss)
+        # Ignore the value function -> Set all to 0.0.
         else:
             z = torch.tensor(0.0, device=surrogate_loss.device)
             value_fn_out = mean_vf_unclipped_loss = vf_loss_clipped = mean_vf_loss = z
 
         mod_warm = self.module_vf_warmup.get(module_id, 0)
-        if self.vf_cold_start > self.cold_start_counter:
-            total_loss = possibly_masked_mean(config.vf_loss_coeff * vf_loss_clipped)
+        if (self.vf_cold_start > self.cold_start_counter):
+            # Compute loss for the critic only
+            total_loss = possibly_masked_mean(
+                config.vf_loss_coeff * vf_loss_clipped
+            )
             self.cold_start_counter += 1
         elif mod_warm > 0:
-            total_loss = possibly_masked_mean(config.vf_loss_coeff * vf_loss_clipped)
+            total_loss = possibly_masked_mean(
+                config.vf_loss_coeff * vf_loss_clipped
+            )
             self.module_vf_warmup[module_id] = mod_warm - 1
-        else:
+        else: # Compute loss normally
             total_loss = possibly_masked_mean(
                 -surrogate_loss
                 + config.vf_loss_coeff * vf_loss_clipped
@@ -261,9 +283,12 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
                     * curr_entropy
                 )
             )
+            # Add mean_kl_loss (already processed through `possibly_masked_mean`),
+            # if necessary.
             if config.use_kl_loss:
                 total_loss += self.curr_kl_coeffs_per_module[module_id] * mean_kl_loss
 
+        # Log important loss stats.
         self.metrics.log_dict(
             {
                 POLICY_LOSS_KEY: -possibly_masked_mean(surrogate_loss),
@@ -276,10 +301,11 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
                 LEARNER_RESULTS_KL_KEY: mean_kl_loss,
             },
             key=module_id,
-            window=1,
+            window=1,  # <- single items (should not be mean/ema-reduced over time).
         )
+        # Return the total loss.
         return total_loss
-
+        
     @override(Learner)
     def after_gradient_based_update(self, *, timesteps): # Handle observation normalization (update after weight updates)
         super().after_gradient_based_update(timesteps=timesteps)
@@ -287,37 +313,28 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
             for m in self.module[mid].modules():
                 if isinstance(m, ObsNorm):
                     m.commit() if self.should_module_be_updated(mid) else m.pending.clear()
-
-
+          
 def batch_dict(m_in, s, mb_size):
     ''' Take a dictionary, start position, and batch size, and return a batch. '''
     to_return = {}
-    for k, v in m_in.items():
-        if type(v) is dict:
-            to_return[k] = batch_dict(v, s, mb_size)
-        else:
-            to_return[k] = m_in[k][s:s + mb_size]
+    # debug
+    for k,v in m_in.items():
+      if (type(v) is dict):
+        to_return[k] = batch_dict(v, s, mb_size)
+      else:
+        to_return[k] = m_in[k][s:s+mb_size]
     return to_return
 
-
 class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
-    """Learner ConnectorV2 piece computing GAE advantages and value targets (both scalar and
-    4-simplex distributional TD(lambda)) with minibatching to prevent OOM."""
+    """Learner ConnectorV2 piece computing GAE advantages and value targets on episodes.
 
-    def __init__(
-        self,
-        input_observation_space=None,
-        input_action_space=None,
-        *,
-        gamma,
-        lambda_,
-        batch_size,
-        batch_hooks=None,
-        module_reward_shaping=None,
-    ):
+    This subclass uses the minibatch size specified in the learner config to batch the value computations, preventing OOM errors when working with complex modules and large batch sizes.
+    """
+    def __init__(self,input_observation_space=None,input_action_space=None,*,gamma,lambda_, batch_size, batch_hooks=None, module_reward_shaping=None, should_module_be_updated=None):
         super().__init__(input_observation_space, input_action_space, gamma=gamma, lambda_=lambda_)
         self.batch_size = batch_size
         self.module_reward_shaping = dict(module_reward_shaping or {})
+        self.should_module_be_updated = should_module_be_updated
 
     @override(ConnectorV2)
     def __call__(
@@ -328,60 +345,80 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
         batch: Dict[str, Any],
         **kwargs,
     ):
-        with torch.no_grad():
+        with torch.no_grad(): # We're computing advantages (for actor optimization) and targets (goals for vf optimization). I don't think either one needs gradients.
+            # Device to place all GAE result tensors (advantages and value targets) on.
             device = None
+
+            # Extract all single-agent episodes.
             sa_episodes_list = list(
                 self.single_agent_episode_iterator(episodes, agents_that_stepped_only=False)
             )
-
-            def compute_vf_for_module(mid, module):
-                if mid not in batch:
-                    return None
-                critic_mod = rl_module[SHARED_CRITIC_ID] if (SHARED_CRITIC_ID in rl_module) else module
-                if not isinstance(critic_mod, ValueFunctionAPI):
-                    return None
-                use_simplex = getattr(critic_mod, "critic_head", "scalar") == "simplex4"
-                was_training = critic_mod.training
-                critic_mod.eval()
-                m_in = batch[mid]
-                outs = []
-                n_steps = len(m_in[Columns.REWARDS])
-                for s in range(0, n_steps, self.batch_size):
-                    v_mb = batch_dict(m_in, s, self.batch_size)
-                    if use_simplex:
-                        outs.append(critic_mod.compute_simplex_probs(v_mb))
-                    else:
-                        outs.append(critic_mod.compute_values(v_mb))
-                critic_mod.train(was_training)
-                if use_simplex:
-                    return ("simplex4", torch.cat(outs, dim=0))
-                return ("scalar", torch.hstack(outs))
+            # Perform the value nets' forward passes.
+            # TODO (sven): We need to check here in the pipeline already, whether a module
+            #  should even be updated or not (which we usually do after(!) the Learner
+            #  pipeline). This is an open TODO to move this filter into a connector as well.
+            #  For now, we'll just check, whether `mid` is in batch and skip if it isn't.
+            def computeValuesForModule(mid, module):
+              # For now, we implement our own minibatching; I'm not sure there's a clean 1:1 match with anything already there.
+              if mid not in batch:
+                  return None
+              if self.should_module_be_updated is not None and not self.should_module_be_updated(mid):
+                  return None
+              critic_mod = rl_module[SHARED_CRITIC_ID] if (SHARED_CRITIC_ID in rl_module) else module
+              if not isinstance(critic_mod, ValueFunctionAPI):
+                  return None
+              use_simplex = getattr(critic_mod, "critic_head", "scalar") == "simplex4"
+              values = []
+              was_training = critic_mod.training
+              critic_mod.eval() # Run the critic deterministically mode when computing values.
+              m_in = batch[mid]
+              for s in range(0, len(m_in[Columns.REWARDS]), self.batch_size):
+                  v_mb = batch_dict(m_in, s, self.batch_size)
+                  if use_simplex:
+                      values.append(critic_mod.compute_simplex_probs(v_mb))
+                  else:
+                      values.append(critic_mod.compute_values(v_mb))
+              critic_mod.train(was_training)
+              if use_simplex:
+                  return ("simplex4", torch.cat(values, dim=0))
+              return ("scalar", torch.hstack(values))
 
             vf_preds = rl_module.foreach_module(
-                func=lambda mid, module: compute_vf_for_module(mid, module),
+                func=lambda mid, module: computeValuesForModule(mid, module),
                 return_dict=True,
             )
-
             to_convert = {}
+            # Loop through all modules and perform each one's GAE computation.
             for module_id, pred_entry in vf_preds.items():
+                # Skip those outputs of RLModules that are not implementers of
+                # `ValueFunctionAPI`.
                 if pred_entry is None:
                     continue
                 pred_kind, pred_tensor = pred_entry
+
                 module = rl_module[module_id]
                 device = pred_tensor.device
+                # Convert to numpy for the upcoming GAE computations.
                 pred_np = convert_to_numpy(pred_tensor)
+
+                # Collect (single-agent) episode lengths for this particular module.
                 episode_lens = [
                     len(e) for e in sa_episodes_list if e.module_id in [None, module_id]
                 ]
+
                 raw_rewards = unpad_data_if_necessary(
-                    episode_lens, convert_to_numpy(batch[module_id][Columns.REWARDS])
+                    episode_lens,
+                    convert_to_numpy(batch[module_id][Columns.REWARDS]),
                 )
                 terminateds = unpad_data_if_necessary(
-                    episode_lens, convert_to_numpy(batch[module_id][Columns.TERMINATEDS])
+                    episode_lens,
+                    convert_to_numpy(batch[module_id][Columns.TERMINATEDS]),
                 )
                 truncateds = unpad_data_if_necessary(
-                    episode_lens, convert_to_numpy(batch[module_id][Columns.TRUNCATEDS])
+                    episode_lens,
+                    convert_to_numpy(batch[module_id][Columns.TRUNCATEDS]),
                 )
+                r_draw, c_step = self.module_reward_shaping.get(module_id, (0.0, 0.0))
 
                 if pred_kind == "simplex4":
                     probs_np = unpad_data_if_necessary(episode_lens, pred_np) if pred_np.ndim == 3 else pred_np
@@ -393,21 +430,22 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
                         gamma=self.gamma,
                         lambda_=self.lambda_,
                     )
-                    r_draw, c_step = self.module_reward_shaping.get(module_id, (0.0, 0.0))
                     w_np = simplex4_reward_weights(r_draw, c_step, self.gamma).numpy()
                     module_vf_preds = probs_np @ w_np
                     module_value_targets = (ret_probs_np @ w_np).astype(np.float32)
-                    module_advantages = (module_value_targets - module_vf_preds).astype(np.float32)
                 else:
+                    # Remove all zero-padding again, if applicable, for the upcoming
+                    # GAE computations.
                     module_vf_preds = unpad_data_if_necessary(episode_lens, pred_np)
-                    # Optional per-module reward shaping on scalar critic too
-                    r_draw, c_step = self.module_reward_shaping.get(module_id, (0.0, 0.0))
-                    shaped_rewards = raw_rewards.astype(np.float32).copy()
-                    if c_step != 0.0:
-                        shaped_rewards = shaped_rewards - (1.0 - terminateds) * c_step
-                    if r_draw != 0.0:
-                        is_draw = (terminateds > 0.5) & (np.abs(raw_rewards) < 0.5)
-                        shaped_rewards = shaped_rewards + is_draw.astype(np.float32) * r_draw
+                    shaped_rewards = raw_rewards
+                    if c_step != 0.0 or r_draw != 0.0:
+                        shaped_rewards = raw_rewards.astype(np.float32).copy()
+                        if c_step != 0.0:
+                            shaped_rewards = shaped_rewards - (1.0 - terminateds) * c_step
+                        if r_draw != 0.0:
+                            is_draw = (terminateds > 0.5) & (np.abs(raw_rewards) < 0.5)
+                            shaped_rewards = shaped_rewards + is_draw.astype(np.float32) * r_draw
+                    # Compute value targets.
                     module_value_targets = compute_value_targets(
                         values=module_vf_preds,
                         rewards=shaped_rewards,
@@ -416,14 +454,20 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
                         gamma=self.gamma,
                         lambda_=self.lambda_,
                     )
-                    module_advantages = module_value_targets - module_vf_preds
                     ret_probs_np = None
-
                 assert module_value_targets.shape[0] == sum(episode_lens)
+
+                module_advantages = module_value_targets - module_vf_preds
+                # Drop vf-preds, not needed in loss. Note that in the DefaultPPORLModule,
+                # vf-preds are recomputed with each `forward_train` call anyway to compute
+                # the vf loss.
+                # Standardize advantages (used for more stable and better weighted
+                # policy gradient computations).
                 module_advantages = (module_advantages - module_advantages.mean()) / max(
                     1e-4, float(module_advantages.std())
                 )
 
+                # Zero-pad the new computations, if necessary.
                 if module.is_stateful():
                     module_advantages = np.stack(
                         split_and_zero_pad_n_episodes(
@@ -441,6 +485,15 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
                         ),
                         axis=0,
                     )
+                    if ret_probs_np is not None:
+                        ret_probs_np = np.stack(
+                            split_and_zero_pad_n_episodes(
+                                ret_probs_np,
+                                episode_lens=episode_lens,
+                                max_seq_len=module.model_config["max_seq_len"],
+                            ),
+                            axis=0,
+                        )
                 batch[module_id][Postprocessing.ADVANTAGES] = module_advantages
                 batch[module_id][Postprocessing.VALUE_TARGETS] = module_value_targets
                 to_convert[module_id] = {
@@ -451,6 +504,7 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
                     batch[module_id][SIMPLEX_TARGETS] = ret_probs_np
                     to_convert[module_id][SIMPLEX_TARGETS] = ret_probs_np
 
+            # Convert all GAE results to tensors.
             if to_convert:
                 if self._numpy_to_tensor_connector is None:
                     self._numpy_to_tensor_connector = NumpyToTensor(
@@ -461,6 +515,7 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
                     batch=to_convert,
                     episodes=episodes,
                 )
+                # Move converted tensors back to `batch`.
                 for mid, module_batch in tensor_results.items():
                     batch[mid].update(module_batch)
 

@@ -6,7 +6,6 @@ combinations without modifying `SW_1v1_env`'s canonical `MultiDiscrete([2, 3, 2,
 action space, enabling correlated bimodal policies (e.g., "turn-left + shoot OR
 turn-right + thrust", "thrust-dodge OR hyperspace, never both").
 """
-from functools import partial
 import gymnasium as gym
 import numpy as np
 import torch
@@ -65,12 +64,12 @@ class TorchJointMultiDiscrete(TorchDistribution):
         return cls(logits=logits, **kwargs)
 
     @override(TorchDistribution)
-    def sample(self, *, sample_shape=torch.Size()):
-        idx = self._dist.sample(sample_shape)
+    def sample(self, *, sample_shape=None):
+        idx = self._dist.sample(sample_shape if sample_shape is not None else torch.Size())
         return decode_joint_action(idx, self.nvec)
 
     @override(TorchDistribution)
-    def rsample(self, sample_shape=torch.Size()):
+    def rsample(self, *, sample_shape=None):
         return self.sample(sample_shape=sample_shape)
 
     @override(TorchDistribution)

@@ -13,7 +13,7 @@ from ray.rllib.algorithms.ppo.torch.default_ppo_torch_rl_module import DefaultPP
 from ray.rllib.algorithms.ppo.ppo_catalog import PPOCatalog
 from ray.rllib.core.columns import Columns
 from ray.rllib.core.models.torch.base import TorchModel
-from ray.rllib.core.models.base import ActorCriticEncoder, Encoder, ENCODER_OUT
+from ray.rllib.core.models.base import ActorCriticEncoder, CRITIC, Encoder, ENCODER_OUT
 from ray.rllib.core.models.torch.encoder import TorchActorCriticEncoder
 from ray.rllib.core.models.configs import ModelConfig, ActorCriticEncoderConfig
 from ray.rllib.core.rl_module.apis.value_function_api import ValueFunctionAPI
@@ -103,7 +103,10 @@ class DeterministicTorchModule(DefaultPPOTorchRLModule):
 
     def compute_simplex_logits(self, batch, embeddings=None):
         if embeddings is None:
-            embeddings = self.encoder.critic_encoder(batch)[ENCODER_OUT]
+            if hasattr(self.encoder, "critic_encoder"):
+                embeddings = self.encoder.critic_encoder(batch)[ENCODER_OUT]
+            else:
+                embeddings = self.encoder(batch)[ENCODER_OUT][CRITIC]
         return self.vf(embeddings)
 
     def compute_simplex_probs(self, batch, embeddings=None):
@@ -221,21 +224,36 @@ class PreLNTransformerLayer(nn.Module):
     def forward(self, x, src_key_padding_mask, seeds=None, token_ids=None, layer_idx=0):
         B, L, D = x.shape
         H, hd = self.heads, D // self.heads
+        p = self.dropout
+        if seeds is None and self.training and p > 0:
+            seeds = torch.randint(0, 0x7FFFFFFF, (B,), device=x.device)
+        t = token_ids if token_ids is not None else torch.arange(L, device=x.device)
+
         h = self.norm_attn(x)
         qkv = self.qkv(h).view(B, L, 3, H, hd).permute(2, 0, 3, 1, 4)
         q, k, v = qkv[0], qkv[1], qkv[2]
         scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(hd)
-        scores = scores.masked_fill(src_key_padding_mask[:, None, None, :], -1e30)
+        scores = scores.masked_fill(src_key_padding_mask[:, None, None, :], float("-inf"))
         attn = torch.softmax(scores, dim=-1)
+        if p > 0:
+            attn = seeded_dropout(attn, ids=[layer_idx, 0, torch.arange(H, device=x.device).view(H, 1, 1), t.view(L, 1), t], p=p, seeds=seeds)
         out = torch.matmul(attn, v).transpose(1, 2).reshape(B, L, D)
         x = x + self.out_proj(out)
 
         h2 = self.norm_ff(x)
         if self.ff_type == "swiglu":
             g, u = torch.chunk(self.ff_gu(h2), 2, dim=-1)
-            h2 = self.ff_out(F.silu(g) * u)
+            ff_h = F.silu(g) * u
+            if p > 0:
+                ff_h = seeded_dropout(ff_h, ids=[layer_idx, 1, t.view(L, 1), torch.arange(ff_h.shape[-1], device=x.device)], p=p, seeds=seeds)
+            h2 = self.ff_out(ff_h)
         else:
-            h2 = self.l2(F.gelu(self.l1(h2), approximate="none"))
+            ff_h = F.gelu(self.l1(h2), approximate="none")
+            if p > 0:
+                ff_h = seeded_dropout(ff_h, ids=[layer_idx, 1, t.view(L, 1), torch.arange(ff_h.shape[-1], device=x.device)], p=p, seeds=seeds)
+            h2 = self.l2(ff_h)
+        if p > 0:
+            h2 = seeded_dropout(h2, ids=[layer_idx, 2, t.view(L, 1), torch.arange(D, device=x.device)], p=p, seeds=seeds)
         return x + h2
 
 
@@ -363,7 +381,12 @@ class AttentionEncoder(TorchModel, Encoder):
                 self.token_offset[k], n = n, n + getattr(sp, "max_len", 1)
             self.obs_norm = None
             if config.normalize_observations:
-                self.obs_norm = ObsNorm({n: e for n, e in embs.items() if isinstance(e, nn.Linear)})
+                norm_embs = {
+                    n: (e.l1 if isinstance(e, EmbedMLP) else e)
+                    for n, e in embs.items()
+                    if isinstance(e, (nn.Linear, EmbedMLP))
+                }
+                self.obs_norm = ObsNorm(norm_embs)
         except Exception as e:
             print("Exception when building AttentionEncoder:")
             print(e)
@@ -384,6 +407,7 @@ class AttentionEncoder(TorchModel, Encoder):
         embeddings = []
         masks, token_ids = [], []
         key_slices = {}
+        key_emb_idx = {}
         cur_tok = 0
 
         # Canonical token ordering: self, opponent, missiles_friendly, missiles_hostile, then any extras
@@ -425,6 +449,7 @@ class AttentionEncoder(TorchModel, Encoder):
             embedded = self.embs[s](v)
             n_tok = embedded.shape[1]
             key_slices[s] = (cur_tok, cur_tok + n_tok, mask)
+            key_emb_idx[s] = len(embeddings)
             cur_tok += n_tok
             embeddings.append(embedded)
             masks.append(mask)
@@ -433,8 +458,8 @@ class AttentionEncoder(TorchModel, Encoder):
         # Inject privileged critic context into self/opp tokens AND skip-connect to readout
         extra_readout = []
         if self.is_critic_encoder:
-            s_idx = 0 if SELF in key_slices else None
-            o_idx = 1 if "opponent" in key_slices else None
+            s_idx = key_emb_idx.get(SELF)
+            o_idx = key_emb_idx.get("opponent")
 
             if self.use_opp_ego and self.emb_opp_priv is not None and OPPONENT_OBS in obs:
                 opp_s_feat = self._to_batched(obs[OPPONENT_OBS][SELF]).float()
@@ -704,7 +729,7 @@ class AttentionPPOCatalog(PPOCatalog):
                 is_critic=not self._model_config_dict["vf_share_layers"]
             )[0]
             hidden = self.pi_and_vf_head_hiddens[0] if self.pi_and_vf_head_hiddens else 256
-            out_dim = 4 if self.critic_head == "simplex4" else 1
+            out_dim = self.vf_head_config.output_layer_dim
             out_gain = 0.1 if self.critic_head == "simplex4" else 1.0
             return ResidualMLPHead(in_dim, hidden, out_dim, output_gain=out_gain, ortho_init=self.ortho_init)
 

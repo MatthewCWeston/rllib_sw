@@ -26,19 +26,20 @@ class SW_1v1_env(MultiAgentEnv):
         self.size = env_config.get('render_size', DEFAULT_RENDER_SIZE)
         self.egocentric = env_config.get('egocentric', True)
         self.augment_obs = env_config.get('aug_obs', self.egocentric)
-        # Deterministically scaled Keplerian/lead-aim/CPA/hyperspace features (default on when aug_obs=True)
-        self.physics_obs = env_config.get('physics_obs', self.augment_obs)
+        # Opt-in deterministically scaled Keplerian/lead-aim/CPA/hyperspace features (preserves master defaults)
+        self.physics_obs = env_config.get('physics_obs', False)
         self.hs_reentry_fix = env_config.get('hs_reentry_fix', True)
+        self.compact_missile_buffer = env_config.get('compact_missile_buffer', self.physics_obs)
         self.random_orbit_prob = env_config.get('random_orbit_prob', 0.0) # For 'curriculum' training
         self.asymmetric_res_prob = env_config.get('asymmetric_res_prob', 0.0) # Independent per-ship resource sampling
         # Controls zero-ammo early truncation:
-        #   "random_orbit_only" (default): enabled only on random-orbit starts so Classic starts practice 500-tick post-ammo survival
-        #   None: legacy behavior (enabled iff random_orbit_prob > 0)
+        #   None (default): legacy master behavior (enabled iff random_orbit_prob > 0)
+        #   "random_orbit_only": enabled only on random-orbit starts so Classic starts practice post-ammo survival
         #   bool: explicitly force True or False on every episode
-        self.allow_early_ammo_trunc = env_config.get('allow_early_ammo_trunc', 'random_orbit_only')
-        # When True (default), time-limit / zero-ammo draws end as terminated=True (not truncated=True) so RLlib GAE
+        self.allow_early_ammo_trunc = env_config.get('allow_early_ammo_trunc', None)
+        # When True, time-limit / zero-ammo draws end as terminated=True (not truncated=True) so RLlib GAE
         # does not bootstrap V(s_{t+1}) past a finite-horizon game-ending draw.
-        self.terminate_on_draw = env_config.get('terminate_on_draw', True)
+        self.terminate_on_draw = env_config.get('terminate_on_draw', False)
         self._is_random_orbit = False
         self.next_random_orbit_prob = None
         assert (self.egocentric==True or self.augment_obs==False), "Augmentated observations supported for ego. obs. only"
@@ -50,10 +51,13 @@ class SW_1v1_env(MultiAgentEnv):
         # nop/thrust, nop/left/right, npo/shoot
         self.action_spaces = {i: MultiDiscrete([2,3,2,2]) for i in range(2)}
         # Observation spaces; fixed and variable
-        # Tight active-missile buffer derived dynamically from missile lifetime & reload cadence
-        ticks_alive = int(np.ceil(MISSILE_LIFE / self.speed))
-        ticks_between_shots = int(np.ceil(MISSILE_RELOAD_TIME / self.speed)) + 1
-        self.max_active_missiles = min(NUM_MISSILES, int(np.ceil(ticks_alive / ticks_between_shots)))
+        if self.compact_missile_buffer:
+            # Tight active-missile buffer derived dynamically from missile lifetime & reload cadence
+            ticks_alive = int(np.ceil(MISSILE_LIFE / self.speed))
+            ticks_between_shots = int(np.ceil(MISSILE_RELOAD_TIME / self.speed)) + 1
+            self.max_active_missiles = min(NUM_MISSILES, int(np.ceil(ticks_alive / ticks_between_shots)))
+        else:
+            self.max_active_missiles = NUM_MISSILES
         if self.physics_obs:
             s_dim, o_dim, m_dim = physics_feature_dims(use_physics=True, hs_reentry_fix=self.hs_reentry_fix)
             missile_space = Box(-10.0, 10.0, shape=(m_dim,))
@@ -218,6 +222,7 @@ class SW_1v1_env(MultiAgentEnv):
             can_ammo_trunc = self._is_random_orbit
         else:
             can_ammo_trunc = bool(self.allow_early_ammo_trunc)
+        draw_end = False
         for _ in range(self.repeats):
             self.update(actions)
             # Early stop when both participants run out of ammo, only when enabled for this episode

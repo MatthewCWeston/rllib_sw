@@ -58,11 +58,7 @@ MISSILE_SCALE_VALUES = np.array(
 
 _E_SCALE = np.float32(GRAV_CONST / 0.35)
 _L_SCALE = np.float32(math.sqrt(GRAV_CONST * 0.35))
-_GRAV_F32 = np.float32(GRAV_CONST)
-_PSIZE_F32 = np.float32(PLAYER_SIZE)
-_MVEL_F32 = np.float32(MISSILE_VEL)
 _MLIFE_F32 = np.float32(MISSILE_LIFE)
-_INV_PI = np.float32(1.0 / math.pi)
 _INV_HS_CHARGES = np.float32(1.0 / HYPERSPACE_CHARGES)
 _THREAT_INV = np.float32(1.0 / (PLAYER_SIZE * 1.75))
 
@@ -79,7 +75,6 @@ def physics_feature_dims(use_physics: bool = True, hs_reentry_fix: bool = True) 
 
 def orbital_features_np(
     star_dist: np.float32,
-    rad_vel: np.float32,
     tan_vel: np.float32,
     speed: np.float32,
 ) -> np.ndarray:
@@ -109,7 +104,7 @@ def extract_self_features_np(
     if not use_physics:
         return s_base
 
-    s_orb = orbital_features_np(s[14], s[11], s[12], s[13])
+    s_orb = orbital_features_np(s[14], s[12], s[13])
     can_shoot = 1.0 if (s[6] > 0.001 and s[7] <= 0.001) else 0.0
     can_hs = 1.0 if (s[9] > 0.001 and s[10] <= 0.001) else 0.0
     in_hs_self = s[15] > 0.5
@@ -152,7 +147,7 @@ def extract_opp_features_np(
     if not use_physics:
         return o_base
 
-    o_orb = orbital_features_np(o[14], o[11], o[12], o[13])
+    o_orb = orbital_features_np(o[14], o[12], o[13])
     px, py = float(o[0]), float(o[1])
     vrx, vry = float(o[2] - s[2]), float(o[3] - s[3])
 

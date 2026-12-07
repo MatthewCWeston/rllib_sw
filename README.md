@@ -63,7 +63,7 @@ The aim of this repository is to demonstrate the subtleties of practical reinfor
 
 ### Improved Recipe (`--carbon-recipe`)
 
-All validated improvements from `carbon_sw` are integrated directly into the repository: deterministic physics-scale normalization, Keplerian/lead-aim/CPA/hyperspace features (`physics_obs=True`), and the tight active-missile observation buffer (derived automatically from missile lifetime & reload cadence) live cleanly in `SW_1v1_env` (`environments/physics_features.py`), while the 2L Pre-LN SwiGLU Transformer, entity+cross readout, Joint-24 action head, Shared Pi-Equivariant 4-Simplex Critic, fixed PPO recipe (`num_epochs=2`, `lambda=0.80`), and draw-aware PFSP/Nash-PSRO league can be enabled together via `--carbon-recipe` — no single-player curriculum required:
+All validated improvements from `carbon_sw` are integrated as opt-in flags (preserving `master` defaults and checkpoint compatibility) and bundled under `--carbon-recipe`: deterministic physics-scale normalization, Keplerian/lead-aim/CPA/hyperspace features (`physics_obs=True`), and the tight active-missile observation buffer (`compact_missile_buffer=True`, derived from missile lifetime & reload cadence) live cleanly in `SW_1v1_env` (`environments/physics_features.py`), while the 2L Pre-LN SwiGLU Transformer, entity+cross readout, Joint-24 action head, Shared Pi-Equivariant 4-Simplex Critic, fixed PPO recipe (`num_epochs=2`, `lambda=0.80`), and draw-aware PFSP/Nash-PSRO league can be enabled together via `--carbon-recipe` — no single-player curriculum required:
 
 **1. Direct 1v1 Self-Play + Draw-Aware Hybrid PFSP from scratch (recommended for modest compute budgets):**
 ```

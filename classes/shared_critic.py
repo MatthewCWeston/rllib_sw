@@ -166,8 +166,12 @@ class SharedCriticModule(TorchRLModule, ValueFunctionAPI):
 
         if self.model_config.get("vf_symmetry") and OPPONENT_OBS in batch[Columns.OBS]:
             obs = batch[Columns.OBS]
-            obs_self = {k: v for k, v in obs.items() if k != OPPONENT_OBS}
             f = lambda o: self._raw_forward(o).squeeze(-1)
+            if self.model_config.get("use_opp_ego"):
+                obs_0 = obs
+                obs_1 = {**obs[OPPONENT_OBS], OPPONENT_OBS: {k: v for k, v in obs.items() if k != OPPONENT_OBS}}
+                return 0.5 * (f(obs_0) - f(obs_1))
+            obs_self = {k: v for k, v in obs.items() if k != OPPONENT_OBS}
             return 0.5 * (f(obs_self) - f(obs[OPPONENT_OBS]))  # Antisymmetric part of f
         if embeddings is None:
             embeddings = self.encoder.critic_encoder(batch)[ENCODER_OUT]

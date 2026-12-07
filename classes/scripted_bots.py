@@ -66,6 +66,7 @@ def scripted_bot_action(bot_kind: str, obs: Dict[str, torch.Tensor], max_m: int 
     if self_obs.ndim == 1:
         self_obs = self_obs.unsqueeze(0)
         opp_obs = opp_obs.unsqueeze(0)
+    assert self_obs.shape[-1] >= 16, "Scripted anchor bots require aug_obs=True (or physics_obs=True)."
     if max_m is None:
         m_feat_dim = 19 if self_obs.shape[-1] > 16 else 9
         max_m = obs["missiles_hostile"].shape[-1] // (1 + m_feat_dim)
@@ -124,7 +125,7 @@ def scripted_bot_action(bot_kind: str, obs: Dict[str, torch.Tensor], max_m: int 
         thrust = torch.where(star_danger | has_threat, (ang_err < 1.1).long(), torch.zeros_like(turn))
         lead_err = torch.abs(torch.atan2(-p_lead[..., 1], p_lead[..., 0]))
         shoot = ((~star_danger) & (lead_err < 0.16) & (t_hit < MISSILE_LIFE * 0.9) & (dist < 0.52)).long()
-        hspace = ((worst_cpa < PLAYER_SIZE * 1.1) & (worst_t < 6.0) & (self_obs[..., 9] >= 3.0 / HYPERSPACE_CHARGES)).long()
+        hspace = ((worst_val > 0.0) & (worst_cpa < PLAYER_SIZE * 1.1) & (worst_t < 6.0) & (self_obs[..., 9] >= 3.0 / HYPERSPACE_CHARGES)).long()
     else:  # "sniper"
         imminent_hit = torch.any((mh_mask > 0.5) & (cpa_dist < PLAYER_SIZE * 1.4) & (t_cpa < 9.0), dim=-1)
         star_danger = (star_dist < 0.22) & (rad_vel > -0.0005)
@@ -154,36 +155,23 @@ class ScriptedBotRLModule(TorchRLModule):
 
     def setup(self):
         self.bot_kind = self.model_config.get("bot_kind", "sniper")
-        self.joint_actions = bool(self.model_config.get("joint_actions", False))
         # Dummy parameter so RLlib device inspection finds a parameter if needed
         self._dummy = torch.nn.Parameter(torch.zeros(1), requires_grad=False)
-        self._joint_dist_cls = (
-            make_joint_multidiscrete_dist_cls(self.action_space) if self.joint_actions else None
-        )
+        # Always emit Joint-24 logits for this frozen bot (compatible with both joint & factored learners)
+        self._joint_dist_cls = make_joint_multidiscrete_dist_cls(self.action_space)
 
     def get_inference_action_dist_cls(self):
-        return self._joint_dist_cls if self.joint_actions else super().get_inference_action_dist_cls()
+        return self._joint_dist_cls
 
     def get_exploration_action_dist_cls(self):
-        return self._joint_dist_cls if self.joint_actions else super().get_exploration_action_dist_cls()
+        return self._joint_dist_cls
 
     def get_train_action_dist_cls(self):
-        return self._joint_dist_cls if self.joint_actions else super().get_train_action_dist_cls()
+        return self._joint_dist_cls
 
     def _actions_to_logits(self, acts: torch.Tensor) -> torch.Tensor:
-        if self.joint_actions:
-            idx = acts[:, 0] * 12 + acts[:, 1] * 4 + acts[:, 2] * 2 + acts[:, 3]
-            return F.one_hot(idx, 24).float() * 100.0 - 50.0
-        oh = torch.cat(
-            [
-                F.one_hot(acts[:, 0], 2),
-                F.one_hot(acts[:, 1], 3),
-                F.one_hot(acts[:, 2], 2),
-                F.one_hot(acts[:, 3], 2),
-            ],
-            dim=-1,
-        ).float()
-        return oh * 100.0 - 50.0
+        idx = acts[:, 0] * 12 + acts[:, 1] * 4 + acts[:, 2] * 2 + acts[:, 3]
+        return F.one_hot(idx, 24).float() * 100.0 - 50.0
 
     def _forward(self, batch: Dict[str, Any], **kwargs) -> Dict[str, Any]:
         with torch.no_grad():

@@ -29,6 +29,8 @@ from ray.rllib.utils.metrics import (
 from agent_comparison.print_score_table import print_score_table
 from classes.attention_encoder import AttentionPPOCatalog, DeterministicTorchModule, ENTITY_POOL
 from classes.hash_episode import hash_episode
+from classes.scripted_bots import SCRIPTED_BOT_PREFIX
+from classes.shared_critic import SHARED_CRITIC_ID
 from callbacks.checkpoint_restore_callback import LoadOnAlgoInitCallback
 
 from environments.SW_1v1_env import SW_1v1_env
@@ -203,6 +205,14 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
 
+    if args.carbon_recipe:
+        args.env_config.setdefault("speed", 5.0)
+        args.env_config.setdefault("ep_length", 4096)
+        args.env_config.setdefault("aug_obs", True)
+        args.env_config.setdefault("physics_obs", True)
+        args.env_config.setdefault("compact_missile_buffer", True)
+        args.env_config.setdefault("stochastic_hspace", True)
+
     target_env = SW_1v1_env
     register_env("env", lambda cfg: target_env(cfg))
 
@@ -229,7 +239,10 @@ if __name__ == '__main__':
     specs = {}
 
     lrelu_override = args.activation_fn=="leakyrelu"
-    checkpoint_list = [f for f in Path(args.agent_folder).iterdir() if f.is_dir() and f.name != 'wandb']
+    checkpoint_list = [
+        f for f in Path(args.agent_folder).iterdir()
+        if f.is_dir() and f.name not in ('wandb', SHARED_CRITIC_ID) and not f.name.startswith(SCRIPTED_BOT_PREFIX)
+    ]
 
     module_list = [x.name for x in checkpoint_list]
     module_weights = {}
