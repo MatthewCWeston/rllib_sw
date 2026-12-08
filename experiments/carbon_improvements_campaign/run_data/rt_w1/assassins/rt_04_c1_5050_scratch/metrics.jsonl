@@ -1,0 +1,22 @@
+{"iter": 50, "env_steps": 3276800, "env_sps": 71341.0, "entropy": 2.3498, "explained_var": 0.8297, "pg_loss": -0.0036, "train_score": 0.0172, "vf_loss": 0.0006}
+{"iter": 100, "env_steps": 6553600, "env_sps": 101102.0, "entropy": 1.8222, "explained_var": 0.8731, "pg_loss": -0.0014, "train_score": 0.0582, "vf_loss": 0.0005, "exploit_classic": 0.0547, "exploit_rand": 0.1045}
+{"iter": 150, "env_steps": 9830400, "env_sps": 114991.0, "entropy": 1.6541, "explained_var": 0.8687, "pg_loss": -0.0033, "train_score": 0.1521, "vf_loss": 0.0014}
+{"iter": 200, "env_steps": 13107200, "env_sps": 125576.0, "entropy": 1.6541, "explained_var": 0.9166, "pg_loss": -0.0036, "train_score": 0.1944, "vf_loss": 0.0016, "exploit_classic": 0.2607, "exploit_rand": 0.165}
+{"iter": 250, "env_steps": 16384000, "env_sps": 132169.0, "entropy": 1.7871, "explained_var": 0.9044, "pg_loss": -0.0043, "train_score": 0.2328, "vf_loss": 0.002}
+{"iter": 300, "env_steps": 19660800, "env_sps": 137631.0, "entropy": 1.7773, "explained_var": 0.9263, "pg_loss": -0.0035, "train_score": 0.2775, "vf_loss": 0.0016, "exploit_classic": 0.2832, "exploit_rand": 0.208}
+{"iter": 350, "env_steps": 22937600, "env_sps": 141210.0, "entropy": 1.7999, "explained_var": 0.9824, "pg_loss": -0.0027, "train_score": 0.3011, "vf_loss": 0.0003}
+{"iter": 400, "env_steps": 26214400, "env_sps": 144571.0, "entropy": 1.8402, "explained_var": 0.9792, "pg_loss": -0.0008, "train_score": 0.3894, "vf_loss": 0.0003, "exploit_classic": 0.4951, "exploit_rand": 0.2012}
+{"iter": 450, "env_steps": 29491200, "env_sps": 146792.0, "entropy": 1.8462, "explained_var": 0.9864, "pg_loss": -0.0019, "train_score": 0.2938, "vf_loss": 0.0002}
+{"iter": 500, "env_steps": 32768000, "env_sps": 149087.0, "entropy": 1.8227, "explained_var": 0.9912, "pg_loss": -0.0029, "train_score": 0.3462, "vf_loss": 0.0002, "exploit_classic": 0.501, "exploit_rand": 0.1924}
+{"iter": 550, "env_steps": 36044800, "env_sps": 150587.0, "entropy": 1.7976, "explained_var": 0.9899, "pg_loss": -0.0014, "train_score": 0.3535, "vf_loss": 0.0002}
+{"iter": 600, "env_steps": 39321600, "env_sps": 152262.0, "entropy": 1.7771, "explained_var": 0.9864, "pg_loss": -0.0019, "train_score": 0.3278, "vf_loss": 0.0002, "exploit_classic": 0.5, "exploit_rand": 0.2168}
+{"iter": 650, "env_steps": 42598400, "env_sps": 153325.0, "entropy": 1.7655, "explained_var": 0.9871, "pg_loss": -0.0019, "train_score": 0.3725, "vf_loss": 0.0002}
+{"iter": 700, "env_steps": 45875200, "env_sps": 154609.0, "entropy": 1.7101, "explained_var": 0.9878, "pg_loss": -0.0022, "train_score": 0.39, "vf_loss": 0.0001, "exploit_classic": 0.4971, "exploit_rand": 0.2266}
+{"iter": 750, "env_steps": 49152000, "env_sps": 155398.0, "entropy": 1.7091, "explained_var": 0.9885, "pg_loss": -0.002, "train_score": 0.35, "vf_loss": 0.0002}
+{"iter": 800, "env_steps": 52428800, "env_sps": 156417.0, "entropy": 1.7321, "explained_var": 0.9819, "pg_loss": -0.0017, "train_score": 0.3857, "vf_loss": 0.0002, "exploit_classic": 0.4727, "exploit_rand": 0.2432}
+{"iter": 850, "env_steps": 55705600, "env_sps": 157023.0, "entropy": 1.7018, "explained_var": 0.9854, "pg_loss": -0.0026, "train_score": 0.3866, "vf_loss": 0.0002}
+{"iter": 900, "env_steps": 58982400, "env_sps": 157855.0, "entropy": 1.5548, "explained_var": 0.9716, "pg_loss": -0.0022, "train_score": 0.3861, "vf_loss": 0.0004, "exploit_classic": 0.1064, "exploit_rand": 0.2422}
+{"iter": 950, "env_steps": 62259200, "env_sps": 158336.0, "entropy": 1.4252, "explained_var": 0.9829, "pg_loss": -0.0025, "train_score": 0.1845, "vf_loss": 0.0003}
+{"iter": 1000, "env_steps": 65536000, "env_sps": 159030.0, "entropy": 1.6156, "explained_var": 0.987, "pg_loss": -0.0025, "train_score": 0.3354, "vf_loss": 0.0002, "exploit_classic": 0.5, "exploit_rand": 0.2451}
+{"iter": 1050, "env_steps": 68812800, "env_sps": 159410.0, "entropy": 1.5845, "explained_var": 0.9756, "pg_loss": -0.0015, "train_score": 0.4083, "vf_loss": 0.0003}
+{"iter": 1068, "env_steps": 69992448, "env_sps": 159627.0, "entropy": 1.5517, "explained_var": 0.9816, "pg_loss": -0.0017, "train_score": 0.3984, "vf_loss": 0.0002, "exploit_classic": 0.4854, "exploit_rand": 0.2471}
