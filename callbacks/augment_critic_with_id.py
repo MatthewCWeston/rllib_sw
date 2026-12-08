@@ -32,7 +32,7 @@ class AugmentCriticWithOpponentID(MultiAgentObservationPreprocessor):
         vf_symmetry: bool = False,
         pair_opp_obs: bool = False,  # Pair opponent obs for privileged / simplex4 critics
         add_time_frac: bool = False, # Inject [tf, 1-tf, sin(pi*tf)] episode time context for critic
-        env_speed: float = 5.0,
+        env_speed: float = 1.0,
         ep_length: float = 4096.0,
         **kwargs,
     ):

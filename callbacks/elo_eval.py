@@ -120,7 +120,7 @@ def sample_elo(
                         explore=False,
                         shared_data=self._shared_data,
                         metrics=self.metrics,
-                        metrics_prefix_key=(MODULE_TO_ENV_CONNECTOR,),
+                        metrics_key_prefix=(MODULE_TO_ENV_CONNECTOR,),
                     )
             else: # to_module == {}; we want to reset
                   to_env = {}
@@ -248,7 +248,7 @@ def sample_elo(
                     rl_module=self.module,
                     shared_data=self._shared_data,
                     metrics=self.metrics,
-                    metrics_prefix_key=(ENV_TO_MODULE_CONNECTOR,),
+                    metrics_key_prefix=(ENV_TO_MODULE_CONNECTOR,),
                     **kwargs,
                 )
         # Return done episodes
@@ -294,9 +294,9 @@ def update_elo(algorithm: Algorithm, sampled_episodes, main_agent_name):
 def get_weights(algorithm, opponents, main_agent_name):
   if (len(opponents)==0):
     return None
-  diffs = (np.array([
+  diffs = np.abs(np.array([
         get_elo_rating(algorithm, o.name, main_agent_name) for o in opponents
-    ]) - get_elo_rating(algorithm, main_agent_name, main_agent_name)).abs()
+    ]) - get_elo_rating(algorithm, main_agent_name, main_agent_name))
   diffs -= diffs.min()
   diffs /= (diffs.max()+1e-6) # Normalize
   weights = np.exp(-(diffs)**2 / (2*diffs.var()+1e-6))

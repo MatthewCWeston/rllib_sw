@@ -107,17 +107,19 @@ def simplex4_cross_entropy_loss(
     return -torch.sum(target_probs.detach() * log_p, dim=-1)
 
 
-def init_critic_id_row(module: nn.Module, target_id: int, source_id: int) -> None:
+def init_critic_id_row(module: nn.Module, target_id: int, source_id: int) -> bool:
     """Copy critic agent-ID embedding row(s) from `source_id` into `target_id` on clone/reset."""
     critic_enc = getattr(getattr(module, "encoder", None), "critic_encoder", None)
     if critic_enc is None:
-        return
+        return False
+    updated = False
     with torch.no_grad():
         # Unified bounded agent_id table (carbon_sw Wave 3)
         emb_unified = getattr(critic_enc, "emb_agent_id", None)
         if emb_unified is not None:
             if 0 <= target_id < emb_unified.num_embeddings and 0 <= source_id < emb_unified.num_embeddings:
                 emb_unified.weight[target_id].copy_(emb_unified.weight[source_id])
+                updated = True
         # Legacy separate Discrete embedding tables (master)
         embs = getattr(critic_enc, "embs", None)
         if embs is not None:
@@ -126,6 +128,8 @@ def init_critic_id_row(module: nn.Module, target_id: int, source_id: int) -> Non
                     tbl = embs[key]
                     if 0 <= target_id < tbl.num_embeddings and 0 <= source_id < tbl.num_embeddings:
                         tbl.weight[target_id].copy_(tbl.weight[source_id])
+                        updated = True
+    return updated
 
 
 class SharedCriticModule(TorchRLModule, ValueFunctionAPI):

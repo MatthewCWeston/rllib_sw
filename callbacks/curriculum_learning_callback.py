@@ -62,7 +62,7 @@ class CurriculumLearningCallback(RLlibCallback):
         base, increment = self.attribute_dict[k]
         self.env_config[k] = base + next_task*increment
         print(f"Switching {k} task on all EnvRunners up to {self.env_config[k]:.2f}; {self.env_config}")
-        metrics_logger.log_value(f"{k}_current_env_task", adj, window=1)
+        metrics_logger.log_value(f"{k}_current_env_task", adj)
 
     def on_train_result(
         self,
@@ -81,7 +81,7 @@ class CurriculumLearningCallback(RLlibCallback):
             current_task = metrics_logger.peek(f"{k}_current_env_task")
             if ((current_task==self.num_increments) and 
                 (self.env_config.get('probabilistic_difficulty', False)==False)):
-                return # Difficulty at maximum and prob. diff isn't imposing its own cap
+                continue # Difficulty at maximum and prob. diff isn't imposing its own cap
 
             # Note, in the first callback executions there may be no completed episode
             # (and therefore no episode return) reported. In this case we will skip the
@@ -102,7 +102,9 @@ class CurriculumLearningCallback(RLlibCallback):
                     metrics_logger.log_value(p_cycles, 1) # Add one to the counter
                     print(f"{k}: Waiting until {self.promotion_patience} for promotion: {cycles_waited}")
             else:
-                metrics_logger.log_value(p_cycles, 0, window=1) # Reset, it was a fluke.
+                cycles_waited = metrics_logger.peek(p_cycles)
+                if cycles_waited:
+                    metrics_logger.log_value(p_cycles, -cycles_waited) # Reset lifetime_sum counter, it was a fluke.
             # Check demotion, if allowed
             if (self.allow_demotions):
                 if (current_return < pt_val):
@@ -116,7 +118,9 @@ class CurriculumLearningCallback(RLlibCallback):
                             metrics_logger.log_value(d_cycles, 1)
                             print(f"{k}: Waiting until {self.promotion_patience} for demotion: {cycles_waited}")
                 else:
-                    metrics_logger.log_value(d_cycles, 0, window=1) # Reset demotion cycles
+                    cycles_waited = metrics_logger.peek(d_cycles)
+                    if cycles_waited:
+                        metrics_logger.log_value(d_cycles, -cycles_waited) # Reset demotion cycles
         if (promoted):
             # Send updated config to envrunners
             algorithm.env_runner_group.foreach_env_runner(

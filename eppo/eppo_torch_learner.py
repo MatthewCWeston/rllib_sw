@@ -43,7 +43,7 @@ class EPPOTorchLearner(BatchedCriticPPOLearner):
         '''
         if Columns.LOSS_MASK in batch:
             mask = batch[Columns.LOSS_MASK]
-            num_valid = torch.sum(mask)
+            num_valid = torch.sum(mask).clamp(min=1)
 
             def possibly_masked_mean(data_):
                 return torch.sum(data_[mask]) / num_valid

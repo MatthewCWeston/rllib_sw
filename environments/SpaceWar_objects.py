@@ -73,10 +73,10 @@ class Missile():
             obs = np.concatenate([p, v, [self.life/self.maxLife]])
             if (aug): # Distance to observer, closing speed to observer
                 dist = np.linalg.norm(p)
-                closing_speed = np.dot(p / dist, (v - rotate_pt(ego.vel, -ego.ang))) / 2 # / 2 to normalize magnitude
+                closing_speed = np.dot(p / max(dist, 1e-12), (v - rotate_pt(ego.vel, -ego.ang))) / 2 # / 2 to normalize magnitude
                 # Observer's bearing, from the perspective of the missile.
                 ang_to_observer =  np.arctan2(p[0],p[1]) * 180/np.pi
-                bearing_wrt_missile = rotate_pt(v / np.linalg.norm(v), -ang_to_observer) # angular UV of missile direction
+                bearing_wrt_missile = rotate_pt(v / max(np.linalg.norm(v), 1e-12), -ang_to_observer) # angular UV of missile direction
                 obs = np.concatenate([obs, bearing_wrt_missile, [dist, closing_speed]])
             return obs
     def render(self, draw, hdim, msz, envspeed, ego=None, c="yellow"):
@@ -166,7 +166,7 @@ class Ship():
         self.vel = np.clip(self.vel, -1.0, 1.0)
         wrap(self.pos)
         # Apply force of gravity. GMm can be treated as a single constant.
-        self.vel -= (self.pos * GRAV_CONST / (self.pos[0]**2 + self.pos[1]**2)** 1.5) * speed * grav_multiplier
+        self.vel -= (self.pos * GRAV_CONST / max(self.pos[0]**2 + self.pos[1]**2, 1e-18)** 1.5) * speed * grav_multiplier
     def get_obs(self, 
             ego=None, # The Ship associated with the observing agent
             aug=False,# Should we augment the observations with some engineered features?

@@ -317,7 +317,13 @@ modules = list(learning_modules)
 # Load initial opponents from a folder
 opponents = []
 if (args.opponents_path is not None):
-    opponents = [f for f in os.listdir(args.opponents_path) if os.path.isdir(os.path.join(args.opponents_path, f))]
+    from classes.scripted_bots import SCRIPTED_BOT_PREFIX
+    opponents = sorted(
+        f for f in os.listdir(args.opponents_path)
+        if os.path.isdir(os.path.join(args.opponents_path, f))
+        and f not in ("wandb", SHARED_CRITIC_ID)
+        and not f.startswith(SCRIPTED_BOT_PREFIX)
+    )
     print(f"Loading opponents: {args.opponents_path}; {opponents}")
     for o in opponents:
         callbacks.append(partial(
@@ -440,8 +446,8 @@ if (args.identity_aug or args.shared_critic or args.simplex_critic): # Add a uni
         vf_symmetry=args.vf_symmetry,
         pair_opp_obs=(args.vf_symmetry or args.simplex_critic),
         add_time_frac=args.critic_time_frac,
-        env_speed=float(args.env_config.get("speed", 5.0)),
-        ep_length=float(args.env_config.get("ep_length", 4096.0)),
+        env_speed=float(env.repeats * env.speed),
+        ep_length=float(env.maxTime),
     )
     config.env_runners(env_to_module_connector=lambda env, spaces, device: [aug],)
     if (args.shared_critic): # RLlib wants us to explicitly specify learner-only modules' obs spaces
@@ -484,7 +490,7 @@ elif use_league_callback:
         learning_modules=learning_modules,
         pfsp_mode=args.pfsp_mode,
     )
-    if (args.apfsp or args.league):
+    if use_league_callback:
         from callbacks.strip_teacher_episodes import FilterTeacherCallback
         callbacks.append(partial(FilterTeacherCallback,
             policies_to_train=learning_modules,

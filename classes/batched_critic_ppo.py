@@ -146,6 +146,8 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
 
     @override(TorchLearner)
     def configure_optimizers_for_module(self, module_id: ModuleID, config=None) -> None:
+        if not self.should_module_be_updated(module_id):
+            return
         module = self._module[module_id]
         params = self.get_parameters(module)
         if not params:
@@ -295,7 +297,8 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
                 VF_LOSS_KEY: mean_vf_loss,
                 LEARNER_RESULTS_VF_LOSS_UNCLIPPED_KEY: mean_vf_unclipped_loss,
                 LEARNER_RESULTS_VF_EXPLAINED_VAR_KEY: explained_variance(
-                    batch[Postprocessing.VALUE_TARGETS], value_fn_out
+                    batch[Postprocessing.VALUE_TARGETS][mask] if Columns.LOSS_MASK in batch else batch[Postprocessing.VALUE_TARGETS],
+                    value_fn_out[mask] if Columns.LOSS_MASK in batch else value_fn_out,
                 ),
                 ENTROPY_KEY: mean_entropy,
                 LEARNER_RESULTS_KL_KEY: mean_kl_loss,
@@ -307,8 +310,32 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
         return total_loss
         
     @override(Learner)
-    def after_gradient_based_update(self, *, timesteps): # Handle observation normalization (update after weight updates)
-        super().after_gradient_based_update(timesteps=timesteps)
+    def after_gradient_based_update(self, *, timesteps): # Handle observation normalization & active-module PPO schedules
+        TorchLearner.after_gradient_based_update(self, timesteps=timesteps)
+        for module_id in self.module._rl_modules.keys():
+            if not self.should_module_be_updated(module_id) or module_id == SHARED_CRITIC_ID:
+                continue
+            config = self.config.get_config_for_module(module_id)
+            new_entropy_coeff = self.entropy_coeff_schedulers_per_module[
+                module_id
+            ].update(timestep=timesteps.get(NUM_ENV_STEPS_SAMPLED_LIFETIME, 0))
+            self.metrics.log_value(
+                (module_id, LEARNER_RESULTS_CURR_ENTROPY_COEFF_KEY),
+                new_entropy_coeff,
+                window=1,
+            )
+            if (
+                config.use_kl_loss
+                and (module_id, LEARNER_RESULTS_KL_KEY) in self.metrics
+            ):
+                kl_loss = convert_to_numpy(
+                    self.metrics.peek((module_id, LEARNER_RESULTS_KL_KEY))
+                )
+                self._update_module_kl_coeff(
+                    module_id=module_id,
+                    config=config,
+                    kl_loss=kl_loss,
+                )
         for mid in self.module.keys():
             for m in self.module[mid].modules():
                 if isinstance(m, ObsNorm):
@@ -458,14 +485,22 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
                 assert module_value_targets.shape[0] == sum(episode_lens)
 
                 module_advantages = module_value_targets - module_vf_preds
-                # Drop vf-preds, not needed in loss. Note that in the DefaultPPORLModule,
-                # vf-preds are recomputed with each `forward_train` call anyway to compute
-                # the vf loss.
-                # Standardize advantages (used for more stable and better weighted
-                # policy gradient computations).
-                module_advantages = (module_advantages - module_advantages.mean()) / max(
-                    1e-4, float(module_advantages.std())
-                )
+                # Standardize advantages over valid (non-phantom) timesteps only so
+                # AddOneTsToEpisodesAndTruncate bootstrap slots don't inflate std or bias mean.
+                if Columns.LOSS_MASK in batch[module_id]:
+                    adv_mask = unpad_data_if_necessary(
+                        episode_lens,
+                        convert_to_numpy(batch[module_id][Columns.LOSS_MASK]),
+                    ).astype(bool)
+                else:
+                    adv_mask = None
+                if adv_mask is not None and adv_mask.any():
+                    adv_mean = float(module_advantages[adv_mask].mean())
+                    adv_std = max(1e-4, float(module_advantages[adv_mask].std()))
+                else:
+                    adv_mean = float(module_advantages.mean())
+                    adv_std = max(1e-4, float(module_advantages.std()))
+                module_advantages = (module_advantages - adv_mean) / adv_std
 
                 # Zero-pad the new computations, if necessary.
                 if module.is_stateful():

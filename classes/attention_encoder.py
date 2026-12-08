@@ -84,7 +84,8 @@ class DeterministicTorchModule(DefaultPPOTorchRLModule):
         self.critic_head = self.model_config.get("critic_head", "scalar")
 
     def _forward(self, batch, **kwargs): # Run rollouts without the critic encoder (for efficiency)
-        return {Columns.ACTION_DIST_INPUTS: self.pi(self.encoder.actor_encoder(batch)[ENCODER_OUT])}
+        enc = getattr(self.encoder, "actor_encoder", None) or self.encoder.encoder
+        return {Columns.ACTION_DIST_INPUTS: self.pi(enc(batch)[ENCODER_OUT])}
 
     def _forward_train(self, batch, **kwargs):
         if self.model_config.get("shared_critic"):
@@ -531,11 +532,11 @@ class AttentionEncoder(TorchModel, Encoder):
             out = torch.cat(parts, dim=-1)
         elif self.pool_operation in [MEAN_POOL, MAX_POOL]:
             mask3 = mask.unsqueeze(dim=2)
-            x_m = x * mask3
             if self.pool_operation == MEAN_POOL:
+                x_m = x * mask3
                 pooled = x_m.mean(dim=1) * mask3.shape[1] / mask3.sum(dim=1)
             else:
-                pooled = x_m.max(dim=1).values
+                pooled = x.masked_fill(mask3 < 0.5, float("-inf")).max(dim=1).values
             out = torch.cat([pooled, *extra_readout], dim=-1) if extra_readout else pooled
         elif self.pool_operation == CLS_TOKEN:
             s_a, _, _ = key_slices[SELF]

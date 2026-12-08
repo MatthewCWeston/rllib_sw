@@ -11,7 +11,6 @@ from ray.rllib.utils.metrics import ENV_RUNNER_RESULTS
 from ray.rllib.core import (
     COMPONENT_RL_MODULE,
     COMPONENT_LEARNER,
-    COMPONENT_LEARNER_GROUP,
 )
 
 from agent_comparison.BradleyTerry_rllib import compute_nash_meta, get_BT_skill
@@ -146,8 +145,11 @@ def create_atm_fn(
     roles_copy = dict(slot_roles) if slot_roles else {}
     historical_exps = [
         s for s in historical_all
-        if (roles_copy.get(s) == "exp" if s in roles_copy else is_exploiter_name(s))
+        if (roles_copy.get(s, "").startswith("exp") if s in roles_copy else is_exploiter_name(s))
     ]
+    classic_modules = frozenset(
+        {EXP_CLASSIC} | {s for s, r in roles_copy.items() if r == EXP_CLASSIC}
+    )
     latest_snap = historical_all[-1] if historical_all else None
     nash_copy = dict(nash_weights) if nash_weights else None
     use_legacy_mix = (
@@ -241,6 +243,7 @@ def create_atm_fn(
 
         raise Exception(f"Unexpected student policy: `{student_policy}`")
 
+    atm_fn.classic_modules = classic_modules
     return atm_fn
 
 
@@ -294,19 +297,24 @@ class PFSPCallback(RLlibCallback):
         self.just_added = []
         self.nash_weights: Dict[str, float] = {}
         self.snap_added_iter: Dict[str, int] = {m: 0 for m in self.league}
-        self.slot_roles: Dict[str, str] = {m: ("exp" if is_exploiter_name(m) else "main") for m in self.league}
+        self.slot_roles: Dict[str, str] = {
+            m: (EXP_CLASSIC if m == EXP_CLASSIC else ("exp" if is_exploiter_name(m) else "main"))
+            for m in self.league
+        }
         self.protected_modules = set(self.league)
         self.exp_iters_since_reset: Dict[str, int] = defaultdict(int)
         self._exp_reset_toggle = 0
 
     def on_episode_created(self, *, episode, env=None, env_index=None, **kwargs) -> None:
-        # Force pure Classic starts (ro=0.0, allow_early_ammo_trunc=False) on episodes involving EXP_CLASSIC
+        # Force pure Classic starts (ro=0.0, allow_early_ammo_trunc=False) on episodes involving
+        # live EXP_CLASSIC or harvested EXP_CLASSIC snapshots (propagated via atm_fn.classic_modules).
         if EXP_CLASSIC in self.learning_modules and env is not None and env_index is not None:
             sub_envs = getattr(env, "envs", None)
             if sub_envs is not None and 0 <= env_index < len(sub_envs):
                 m0 = episode.module_for(0)
                 m1 = episode.module_for(1)
-                if EXP_CLASSIC in (m0, m1):
+                classic_mods = getattr(episode.agent_to_module_mapping_fn, "classic_modules", (EXP_CLASSIC,))
+                if m0 in classic_mods or m1 in classic_mods:
                     sub_envs[env_index].unwrapped.next_random_orbit_prob = 0.0
 
     def on_sample_end(self, *, env_runner, metrics_logger, samples, **kwargs) -> None:
@@ -370,6 +378,18 @@ class PFSPCallback(RLlibCallback):
                 best_sc, victim = sc, m
         return victim
 
+    @staticmethod
+    def _sync_module_to_env_runners(algorithm, module_id: str) -> None:
+        """Force-sync one inference-only module to all EnvRunners (omits WEIGHTS_SEQ_NO)."""
+        actor = algorithm.learner_group.get_state(
+            components=f"{COMPONENT_LEARNER}/{COMPONENT_RL_MODULE}/{module_id}",
+            inference_only=True,
+        )[COMPONENT_LEARNER][COMPONENT_RL_MODULE]
+        payload = {COMPONENT_RL_MODULE: actor}
+        algorithm.env_runner_group.foreach_env_runner(lambda er: er.set_state(payload))
+        if algorithm.eval_env_runner_group is not None:
+            algorithm.eval_env_runner_group.foreach_env_runner(lambda er: er.set_state(payload))
+
     def clone_agent(self, algorithm, to_clone: str, current_iter: int = 0):
         # Pull directly from the LEARNER (fixes master's stale EnvRunner copy bug!)
         learner = algorithm.learner_group._learner
@@ -383,7 +403,6 @@ class PFSPCallback(RLlibCallback):
                 new_module_name = f"{to_clone}_v{current_version + 1:03d}_s{slot_id:03d}"
             else:
                 new_module_name = f"{to_clone}_v{current_version + 1:03d}"
-            self.just_added.append(new_module_name)
             self.league.append(new_module_name)
             print(f"adding new opponent to the mix ({new_module_name}).")
             algorithm.add_module(
@@ -397,6 +416,9 @@ class PFSPCallback(RLlibCallback):
                 return
             new_module_name = victim
             print(f"recycling weakest pool slot ({victim}) with snapshot of {to_clone}.")
+            # Keep self.league ordered by recency so historical_all[-1] tracks latest_snap
+            self.league.remove(victim)
+            self.league.append(victim)
             module_updates = {new_module_name: src_state}
             # Reset statistics for recycled slot
             for m in self.league:
@@ -408,7 +430,9 @@ class PFSPCallback(RLlibCallback):
                 self.draw_counts[new_module_name][m] = 0.0
             self.nash_weights[new_module_name] = 0.0
 
-        self.slot_roles[new_module_name] = "exp" if is_exploiter_name(to_clone) else "main"
+        self.slot_roles[new_module_name] = (
+            EXP_CLASSIC if to_clone == EXP_CLASSIC else ("exp" if is_exploiter_name(to_clone) else "main")
+        )
         self.snap_added_iter[new_module_name] = current_iter
 
         if self.id_aug and self.module_name_to_id is not None:
@@ -418,16 +442,18 @@ class PFSPCallback(RLlibCallback):
                 mm = learner._module.get(mod_name)
                 if mm is None:
                     continue
-                init_critic_id_row(mm.unwrapped(), target_id=dst_id, source_id=src_id)
-                module_updates[mod_name] = mm.get_state()
+                if init_critic_id_row(mm.unwrapped(), target_id=dst_id, source_id=src_id):
+                    module_updates[mod_name] = mm.get_state()
 
-        algorithm.set_state({
-            COMPONENT_LEARNER_GROUP: {
-                COMPONENT_LEARNER: {
-                    COMPONENT_RL_MODULE: module_updates
-                }
+        # Update learner directly and force-sync only the cloned snapshot to all EnvRunners.
+        # Calling algorithm.set_state(...) here is skipped by EnvRunners whenever
+        # env_runner._weights_seq_no == learner._weights_seq_no (and broadcasts all modules).
+        algorithm.learner_group.set_state({
+            COMPONENT_LEARNER: {
+                COMPONENT_RL_MODULE: module_updates,
             },
         })
+        self._sync_module_to_env_runners(algorithm, new_module_name)
 
     def reset_agent(self, algorithm, src: str, dst: str):
         """Reset an exploiter's actor weights & optimizer cleanly; zero warmup if shared simplex4 critic."""
@@ -437,27 +463,31 @@ class PFSPCallback(RLlibCallback):
             # Fresh optimizer state for reset exploiter (avoids stale momentum from previous exploit)
             for _, o_dst in learner.get_optimizers_for_module(dst):
                 o_dst.state.clear()
-            if SHARED_CRITIC_ID in learner.module:
-                if self.id_aug and self.module_name_to_id is not None:
-                    init_critic_id_row(
-                        learner.module[SHARED_CRITIC_ID].unwrapped(),
-                        target_id=self.module_name_to_id(dst),
-                        source_id=self.module_name_to_id(src),
-                    )
-            elif self.vf_warmup_on_reset > 0 and hasattr(learner, "module_vf_warmup"):
+            if self.id_aug and self.module_name_to_id is not None:
+                src_id = self.module_name_to_id(src)
+                dst_id = self.module_name_to_id(dst)
+                for mod_name in set(self.learning_modules + [SHARED_CRITIC_ID]):
+                    mm = learner.module.get(mod_name)
+                    if mm is not None:
+                        init_critic_id_row(mm.unwrapped(), target_id=dst_id, source_id=src_id)
+            if SHARED_CRITIC_ID not in learner.module and self.vf_warmup_on_reset > 0 and hasattr(learner, "module_vf_warmup"):
                 learner.module_vf_warmup[dst] = self.vf_warmup_on_reset
 
         algorithm.learner_group.foreach_learner(overwrite_dst)
-        actor = algorithm.learner_group.get_state(
-            components=f"{COMPONENT_LEARNER}/{COMPONENT_RL_MODULE}/{dst}", inference_only=True,
-        )[COMPONENT_LEARNER][COMPONENT_RL_MODULE]
-        algorithm.env_runner_group.foreach_env_runner(lambda er: er.set_state({COMPONENT_RL_MODULE: actor}))
+        self._sync_module_to_env_runners(algorithm, dst)
         for m in self.league:
             k = get_mc_string(m, dst)
             self.match_counts[k] = 0.0
             self.win_counts[dst][m] = self.win_counts[m][dst] = 0.0
             self.draw_counts[dst][m] = self.draw_counts[m][dst] = 0.0
         self.exp_iters_since_reset[dst] = 0
+
+    def _pack_stats(self):
+        return {
+            "w": {a: dict(self.win_counts[a]) for a in self.league},
+            "d": {a: dict(self.draw_counts[a]) for a in self.league},
+            "l": {a: {b: self.win_counts[b][a] for b in self.league} for a in self.league},
+        }
 
     def build_stats_from_results(self, result):
         league_size = len(self.league)
@@ -493,12 +523,7 @@ class PFSPCallback(RLlibCallback):
                         self.draw_counts[b][a] = self.draw_counts[a][b]
                         self.draw_counts_t[b][a] = dc_total
 
-        stats_pack = {
-            "w": {a: dict(self.win_counts[a]) for a in self.league},
-            "d": {a: dict(self.draw_counts[a]) for a in self.league},
-            "l": {a: {b: self.win_counts[b][a] for b in self.league} for a in self.league},
-        }
-        return stats_pack, new_matches
+        return self._pack_stats(), new_matches
 
     def _learner_in_cold_start(self, algorithm) -> bool:
         try:
@@ -550,7 +575,10 @@ class PFSPCallback(RLlibCallback):
         obs_payoff = (score_mat - score_mat.T) / (totals + 2.0)
         payoff = np.where(totals > 0.0, obs_payoff, bt_payoff)
         np.fill_diagonal(payoff, 0.0)
-        hist_idx = [i for i, m in enumerate(self.league) if m not in self.learning_modules]
+        hist_idx = [
+            i for i, m in enumerate(self.league)
+            if m not in self.learning_modules and not m.startswith(SCRIPTED_BOT_PREFIX)
+        ]
         self.nash_weights = {}
         if len(hist_idx) >= 2:
             sub_payoff = payoff[np.ix_(hist_idx, hist_idx)]
@@ -613,12 +641,14 @@ class PFSPCallback(RLlibCallback):
                     self.exp_iters_since_reset[EXP_LEAGUE] >= self.exp_max_iters + self.clone_every
                 ):
                     to_clone.append(EXP_LEAGUE)
-                    src = self.seed_modules[it % len(self.seed_modules)] if self.seed_modules else self.live_mains[0]
+                    src = self.seed_modules[it % len(self.seed_modules)] if self.seed_modules else self.live_mains[it % len(self.live_mains)]
                     to_reset.append((src, EXP_LEAGUE))
 
             for m in to_clone:
                 self.clone_agent(algorithm, m, current_iter=it)
             for src, dst in to_reset:
                 self.reset_agent(algorithm, src, dst)
+            if to_clone or to_reset:
+                stats_pack = self._pack_stats()
 
         self.update_atm_fn(algorithm, stats_pack)
