@@ -14,9 +14,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-BRAIN_DIR = Path("/root/.gemini/antigravity-cli/brain/55b89ad2-b87c-4fa2-b3aa-0896479ad671")
-RES_JSON = BRAIN_DIR / "scratch" / "ci_runs" / "ablation_study" / "ablation_results.json"
-FIG_DIR = BRAIN_DIR / "ablation_figures"
+from ci_tpu import CAMPAIGN_DIR, REPO_ROOT, WORK_DIR
+
+RES_JSON = Path(os.environ.get("CI_TPU_ABLATION_JSON", str(CAMPAIGN_DIR / "run_data" / "ablation_study" / "ablation_results.json")))
+if not RES_JSON.exists():
+    RES_JSON = WORK_DIR / "ci_runs" / "ablation_study" / "ablation_results.json"
+FIG_DIR = REPO_ROOT / "docs" / "ablation_figures"
 
 
 def main():

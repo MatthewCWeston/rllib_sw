@@ -18,7 +18,9 @@ from pathlib import Path
 
 os.environ["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
 
-SCRATCH = Path("/root/.gemini/antigravity-cli/brain/55b89ad2-b87c-4fa2-b3aa-0896479ad671/scratch")
+from ci_tpu import WORK_DIR, module_name, subprocess_env
+
+SCRATCH = WORK_DIR
 OUT_DIR = SCRATCH / "ci_runs" / "full_campaign" / "phase1"
 
 
@@ -40,11 +42,7 @@ def main():
         ]),
     ]
 
-    env = dict(os.environ)
-    env["PYTHONPATH"] = str(SCRATCH)
-    env["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
-    env["JAX_COMPILATION_CACHE_DIR"] = str(SCRATCH / "jax_cache")
-    (SCRATCH / "jax_cache").mkdir(parents=True, exist_ok=True)
+    env = subprocess_env(include_repo=True, jax_cache=True)
 
     t0 = time.time()
     for run_id, ro, seed, extra in runs:
@@ -53,7 +51,7 @@ def main():
             print(f"[PHASE1] Skipping completed {run_id}: {final_pkl}", flush=True)
             continue
         cmd = [
-            sys.executable, "-m", "ci_tpu.train_ppo",
+            sys.executable, "-m", module_name("train_ppo"),
             "--run-id", run_id,
             "--out-dir", str(OUT_DIR),
             "--total-env-steps", "100000000",

@@ -4,7 +4,9 @@ import json
 import sys
 from pathlib import Path
 
-SCRATCH = Path("/root/.gemini/antigravity-cli/brain/55b89ad2-b87c-4fa2-b3aa-0896479ad671/scratch")
+from ci_tpu import WORK_DIR
+
+SCRATCH = WORK_DIR
 RUNS = SCRATCH / "ci_runs"
 
 

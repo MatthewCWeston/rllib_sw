@@ -3,8 +3,9 @@ Lossless Exporter from `ci_tpu` JAX `.pkl` checkpoints -> Native `carbon_improve
 (`DeterministicTorchModule` + optional `SharedCriticModule` simplex4_sym).
 
 Run under the RLlib Python 3.12 venv (CPU PyTorch, zero TPU contention):
-  TORCH_DEVICE_BACKEND_AUTOLOAD=0 PYTHONPATH=/content/rllib_sw:<scratch> \
-    <venv>/bin/python -m ci_tpu.rllib_export --pkl <ckpt.pkl> --out-dir <rllib_ckpt_dir>
+  TORCH_DEVICE_BACKEND_AUTOLOAD=0 \
+    <cpu_venv>/bin/python -m experiments.carbon_improvements_campaign.tpu_harness.rllib_export \
+    --pkl <ckpt.pkl> --out-dir <rllib_ckpt_dir>
 """
 import argparse
 import json

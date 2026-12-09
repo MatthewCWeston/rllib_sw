@@ -13,6 +13,7 @@ Key upgrades & clean ablation switches over `unified_sw`:
 """
 from dataclasses import dataclass
 import math
+import os
 from typing import Any, NamedTuple, Optional, Tuple, Union
 
 import jax
@@ -68,7 +69,7 @@ class ArchConfig:
     arch_variant: str = "carbon"       # "carbon" (Pre-LN + EmbedMLP + EntityPool + ResidualHead) or "master" (Post-LN + Linear + MeanPool + PlainHead)
     dropout_rate: float = 0.0
     compute_bf16: bool = True
-    attn_impl: str = "vpu"
+    attn_impl: str = "auto"            # "auto" (sdpa on GPU, vpu on TPU/CPU), "sdpa", or "vpu"
 
 
 _SELF_SCALE = jnp.array(
@@ -287,6 +288,18 @@ def _ortho(scale: float):
 
 
 def _attn(q: jnp.ndarray, k: jnp.ndarray, v: jnp.ndarray, mask: jnp.ndarray, scale: float, impl: str) -> jnp.ndarray:
+    eff = os.environ.get("CI_TPU_ATTN_IMPL", impl)
+    if eff == "sdpa" or (eff == "auto" and jax.default_backend() == "gpu"):
+        m = (mask > 0.5)[:, None, None, :]
+        out = jax.nn.dot_product_attention(
+            jnp.swapaxes(q, 1, 2),
+            jnp.swapaxes(k, 1, 2),
+            jnp.swapaxes(v, 1, 2),
+            mask=m,
+            scale=scale,
+            implementation="xla",
+        )
+        return jnp.swapaxes(out, 1, 2)
     qf, kf, vf = q.astype(jnp.float32), k.astype(jnp.float32), v.astype(jnp.float32)
     scores = jnp.sum(qf[:, :, :, None, :] * kf[:, :, None, :, :], axis=-1) * scale
     scores = jnp.where((mask < 0.5)[:, None, None, :], -1e30, scores)

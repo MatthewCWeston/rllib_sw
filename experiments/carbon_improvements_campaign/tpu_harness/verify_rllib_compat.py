@@ -13,7 +13,9 @@ import tempfile
 from pathlib import Path
 
 os.environ["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
-sys.path.insert(0, "/content/rllib_sw")
+from ci_tpu import REPO_ROOT
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 import numpy as np
 from environments.SW_1v1_env import SW_1v1_env
@@ -46,7 +48,7 @@ def main():
     # 2. Verify run_training_MA.py --carbon-recipe --restore-checkpoint loads BOTH my_policy & shared_critic!
     with tempfile.TemporaryDirectory() as td:
         cmd = [
-            sys.executable, "/content/rllib_sw/run_training_MA.py",
+            sys.executable, str(REPO_ROOT / "run_training_MA.py"),
             "--carbon-recipe",
             "--restore-checkpoint", ckpt,
             "--no-vf-reset",
@@ -63,7 +65,7 @@ def main():
             "--checkpoint-freq", "0",
         ]
         env_d = dict(os.environ)
-        env_d["PYTHONPATH"] = "/content/rllib_sw"
+        env_d["PYTHONPATH"] = str(REPO_ROOT)
         env_d["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
         subprocess.run(cmd, env=env_d, check=True)
     print("[VERIFY-RLLIB] 2/2 run_training_MA.py --carbon-recipe --restore-checkpoint: PASSED!")

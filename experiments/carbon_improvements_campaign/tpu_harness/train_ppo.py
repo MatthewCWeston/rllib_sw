@@ -176,7 +176,7 @@ def main():
         arch_variant=args.arch_variant,
         dropout_rate=args.dropout,
         compute_bf16=True,
-        attn_impl="vpu",
+        attn_impl="auto",
     )
 
     run_dir = Path(args.out_dir) / args.run_id
@@ -285,25 +285,32 @@ def main():
             main_obs = jax.tree.map(pick_op, op_o0, op_o1)
             opp_obs = jax.tree.map(pick_op, op_o1, op_o0)
 
+            sp_in0 = extract_obs_features(sp_o0, cfg)
+            sp_in1 = extract_obs_features(sp_o1, cfg)
+            main_in = extract_obs_features(main_obs, cfg)
+            opp_in = extract_obs_features(opp_obs, cfg)
+
             if N_anc > 0:
                 an_o0 = jax.tree.map(lambda x: x[N_sp + N_opp:], obs0)
                 an_o1 = jax.tree.map(lambda x: x[N_sp + N_opp:], obs1)
                 pick_an = lambda a, b: jnp.where(main_is_p0_anc.reshape((N_anc,) + (1,) * (a.ndim - 1)), a, b)
                 anc_m_obs = jax.tree.map(pick_an, an_o0, an_o1)
                 anc_b_obs = jax.tree.map(pick_an, an_o1, an_o0)
-                l_raw = jax.tree.map(lambda a, b, c, d: jnp.concatenate([a, b, c, d], axis=0), sp_o0, sp_o1, main_obs, anc_m_obs)
-                l_opp_raw = jax.tree.map(lambda a, b, c, d: jnp.concatenate([a, b, c, d], axis=0), sp_o1, sp_o0, opp_obs, anc_b_obs) if need_opp_obs else None
+                anc_m_in = extract_obs_features(anc_m_obs, cfg)
+                l_in = jax.tree.map(lambda a, b, c, d: jnp.concatenate([a, b, c, d], axis=0), sp_in0, sp_in1, main_in, anc_m_in)
+                if need_opp_obs:
+                    anc_b_in = extract_obs_features(anc_b_obs, cfg)
+                    l_opp_full = jax.tree.map(lambda a, b, c, d: jnp.concatenate([a, b, c, d], axis=0), sp_in1, sp_in0, opp_in, anc_b_in)
+                    l_opp_in = l_opp_full if need_full_opp else l_opp_full.s_feat
+                else:
+                    l_opp_in = None
             else:
-                l_raw = jax.tree.map(lambda a, b, c: jnp.concatenate([a, b, c], axis=0), sp_o0, sp_o1, main_obs)
-                l_opp_raw = jax.tree.map(lambda a, b, c: jnp.concatenate([a, b, c], axis=0), sp_o1, sp_o0, opp_obs) if need_opp_obs else None
-
-            l_in = extract_obs_features(l_raw, cfg)
-            if need_full_opp:
-                l_opp_in = extract_obs_features(l_opp_raw, cfg)
-            elif use_dual_concat:
-                l_opp_in = extract_obs_features(l_opp_raw, cfg).s_feat
-            else:
-                l_opp_in = None
+                l_in = jax.tree.map(lambda a, b, c: jnp.concatenate([a, b, c], axis=0), sp_in0, sp_in1, main_in)
+                if need_opp_obs:
+                    l_opp_full = jax.tree.map(lambda a, b, c: jnp.concatenate([a, b, c], axis=0), sp_in1, sp_in0, opp_in)
+                    l_opp_in = l_opp_full if need_full_opp else l_opp_full.s_feat
+                else:
+                    l_opp_in = None
 
             d_seed = jax.random.randint(kd, (learner_envs,), 0, 0x7FFFFFFF, dtype=jnp.int32) if cfg.dropout_rate > 0.0 else jnp.zeros((learner_envs,), jnp.int32)
             l_amd, l_raw_act, l_lp = sample_action_and_logp(
@@ -312,7 +319,6 @@ def main():
             )
             a_sp0, a_sp1, a_m = l_amd[:N_sp], l_amd[N_sp:2 * N_sp], l_amd[2 * N_sp:2 * N_sp + N_opp]
 
-            opp_in = extract_obs_features(opp_obs, cfg)
             opp_in_g = jax.tree.map(lambda x: x.reshape((G, N_g) + x.shape[1:]), opp_in)
             a_opp_net = jax.vmap(lambda ps, os_, ks_: sample_action_and_logp(actor.apply(ps, os_), ks_, cfg.action_mode)[0])(
                 opp_slot_params, opp_in_g, jax.random.split(k_o, G)

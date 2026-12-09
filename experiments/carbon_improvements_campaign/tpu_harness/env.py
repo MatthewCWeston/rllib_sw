@@ -325,17 +325,17 @@ def _subtick_1v1(
     vel_next = jnp.where(live, jnp.where(acting[:, None], vel_grav, vel_h), vel)
     ang_next = jnp.where(live, ang_t, ang)
 
-    elim_star = live & (jnp.linalg.norm(pos_next, axis=-1) < PLAYER_SIZE)
+    elim_star = live & (jnp.sum(pos_next ** 2, axis=-1) < PLAYER_SIZE ** 2)
 
     mlive = m_active & live
     mp_moved = jnp.where(mlive[:, :, None], m_pos + m_vel, m_pos)
     in_h = h_rl_next > HSPACE_ACTIVE_THRESH
 
-    d0 = jnp.linalg.norm(mp_moved - pos_next[0][None, None, :], axis=-1)
-    d1 = jnp.linalg.norm(mp_moved - pos_next[1][None, None, :], axis=-1)
-    hit0 = mlive & (~in_h[0]) & (d0 < PLAYER_SIZE)
-    hit1 = mlive & (~hit0) & (~in_h[1]) & (d1 < PLAYER_SIZE)
-    hit_star = mlive & (~hit0) & (~hit1) & (jnp.linalg.norm(mp_moved, axis=-1) < STAR_SIZE)
+    d0_sq = jnp.sum((mp_moved - pos_next[0][None, None, :]) ** 2, axis=-1)
+    d1_sq = jnp.sum((mp_moved - pos_next[1][None, None, :]) ** 2, axis=-1)
+    hit0 = mlive & (~in_h[0]) & (d0_sq < PLAYER_SIZE ** 2)
+    hit1 = mlive & (~hit0) & (~in_h[1]) & (d1_sq < PLAYER_SIZE ** 2)
+    hit_star = mlive & (~hit0) & (~hit1) & (jnp.sum(mp_moved ** 2, axis=-1) < STAR_SIZE ** 2)
 
     m_life_dec = m_life - 1.0
     removed = hit0 | hit1 | hit_star | (m_life_dec <= 0.0)

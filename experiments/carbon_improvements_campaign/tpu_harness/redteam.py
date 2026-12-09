@@ -17,12 +17,11 @@ import time
 from pathlib import Path
 
 os.environ["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
-sys.path.insert(0, "/content/rllib_sw")
-
 import jax
 import jax.numpy as jnp
 import optax
 
+from ci_tpu import REPO_ROOT, WORK_DIR
 from ci_tpu.env import DEFAULT_MAX_TIME, auto_reset_step_1v1, get_both_obs, reset_1v1
 from ci_tpu.eval_tpu import eval_head_to_head, make_carbon_agent, make_pkl_agent, make_rllib_agent
 from ci_tpu.model import (
@@ -46,7 +45,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--phase", default="P3_redteam")
-    ap.add_argument("--out-dir", default="/content/rllib_sw/carbon_sw/runs/redteam")
+    ap.add_argument("--out-dir", default=str(WORK_DIR / "redteam"))
     ap.add_argument("--target", required=True)
     ap.add_argument("--target-kind", choices=["pkl", "rllib"], default="pkl")
     ap.add_argument("--init-ckpt", type=str, default=None, help="Optional warm-start .pkl (must match arch or supply arch flags)")
@@ -109,7 +108,7 @@ def main():
             critic_mode="single_pass",
             use_opp_id=False,
             compute_bf16=True,
-            attn_impl="vpu",
+            attn_impl="auto",
         )
     else:
         exp_cfg = ArchConfig(
@@ -121,7 +120,7 @@ def main():
             ff_dim=args.ff_dim, ff_type=args.ff_type, cross_readout=args.cross_readout,
             head_hidden=args.head_hidden,
             critic_layers=args.critic_layers, critic_ff_dim=args.critic_ff_dim,
-            critic_mode="single_pass", use_opp_id=False, compute_bf16=True, attn_impl="vpu",
+            critic_mode="single_pass", use_opp_id=False, compute_bf16=True, attn_impl="auto",
         )
 
     actor = SpaceWarActor(exp_cfg)
@@ -160,7 +159,7 @@ def main():
     pick = lambda x0, x1: jnp.where(exp_is_p0.reshape((N,) + (1,) * (x0.ndim - 1)), x0, x1)
 
     @jax.jit
-    def update_step(ap, cp, oa, oc, states, rng, ent_coef, actor_scale):
+    def update_step(ap, cp, oa, oc, states, tgt_params, rng, ent_coef, actor_scale):
         def step_fn(carry, _):
             st, key = carry
             ke_, kt_, ks, key = jax.random.split(key, 4)
@@ -171,7 +170,7 @@ def main():
 
             e_in = extract_obs_features(e_obs, exp_cfg)
             a_e, raw_e, lp_e = sample_action_and_logp(actor.apply(ap, e_in), ke_, exp_cfg.action_mode)
-            a_t = target_act_fn(target_params, t_obs, kt_)
+            a_t = target_act_fn(tgt_params, t_obs, kt_)
 
             a0 = jnp.where(exp_is_p0[:, None], a_e, a_t)
             a1 = jnp.where(exp_is_p0[:, None], a_t, a_e)
@@ -237,11 +236,12 @@ def main():
                     return l, l
                 (_, (pgl, entm)), ga = jax.value_and_grad(al, has_aux=True)(ap3)
                 (_, vfl), gc = jax.value_and_grad(cl, has_aux=True)(cp3)
-                ga = jax.tree.map(lambda g: g * actor_scale, ga)
-                ua, oa3 = tx_a.update(ga, oa3, ap3)
                 uc, oc3 = tx_c.update(gc, oc3, cp3)
-                ap_out = jax.tree.map(lambda p, u_: p + actor_scale * u_, ap3, ua)
-                return (ap_out, optax.apply_updates(cp3, uc), oa3, oc3), (pgl, vfl, entm)
+                def _apply_actor(_):
+                    ua, oa_next = tx_a.update(ga, oa3, ap3)
+                    return optax.apply_updates(ap3, ua), oa_next
+                ap_out, oa_out = jax.lax.cond(actor_scale > 0.0, _apply_actor, lambda _: (ap3, oa3), None)
+                return (ap_out, optax.apply_updates(cp3, uc), oa_out, oc3), (pgl, vfl, entm)
             (ap2, cp2, oa2, oc2), st_ = jax.lax.scan(mb_step, (ap2, cp2, oa2, oc2), mbs)
             return (ap2, cp2, oa2, oc2), jax.tree.map(jnp.mean, st_)
 
@@ -268,7 +268,7 @@ def main():
         ent_c = jnp.asarray(ent_start * (1.0 - frac) + ent_end * frac, dtype=jnp.float32)
         a_scale = jnp.asarray(0.0 if u <= vf_warm else 1.0, dtype=jnp.float32)
         actor_params, critic_params, opt_a, opt_c, states, m = update_step(
-            actor_params, critic_params, opt_a, opt_c, states, ku, ent_c, a_scale
+            actor_params, critic_params, opt_a, opt_c, states, target_params, ku, ent_c, a_scale
         )
         if u % 50 == 0 or u == num_updates:
             steps = u * batch_size

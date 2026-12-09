@@ -33,7 +33,7 @@ Mid-campaign checkpoint, telemetry archive, and reproducible TPU training/evalua
   - `ci_league_w1/`: `config.json` + full 320-round `metrics.jsonl`.
   - `rt_w1/`: `selection.json`, `harvested.json`, and all 8 assassin logs (`rt_01..rt_08`).
   - `ci_league_w2/`: `config.json` + `metrics.jsonl` through `r=189`.
-- **`tpu_harness/`** — Complete reproducible JAX/TPU training, tournament, Red-Team, RLlib/ONNX export, and official Python evaluation scripts (importable as module `ci_tpu` by symlinking `ci_tpu -> tpu_harness` on `PYTHONPATH`).
+- **`tpu_harness/`** — Complete reproducible JAX (TPU/GPU) training, tournament, Red-Team, RLlib/ONNX export, and official Python evaluation scripts. Run from the repo root as `python -m experiments.carbon_improvements_campaign.tpu_harness.<script>` (the package self-aliases as `ci_tpu`; no symlink needed). Outputs, held-out benchmarks, and the JAX compile cache default to the git-ignored `local_runs/` (override via `CI_TPU_WORK_DIR`, `CI_TPU_HELDOUT_DIR`, `CI_TPU_CPU_PYTHON`).
 
 ---
 

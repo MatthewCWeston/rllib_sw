@@ -19,6 +19,7 @@ import jax.numpy as jnp
 import numpy as np
 from tabulate import tabulate
 
+from ci_tpu import HELDOUT_DIR, REPO_ROOT
 from ci_tpu.env import (
     EnvObs,
     PLAYER_SIZE,
@@ -35,7 +36,7 @@ from ci_tpu.model import (
     sample_action_and_logp,
 )
 
-HELDOUT_SCRATCH_DIR = Path("/root/.gemini/antigravity-cli/brain/55b89ad2-b87c-4fa2-b3aa-0896479ad671/scratch/heldout_benchmarks")
+HELDOUT_SCRATCH_DIR = HELDOUT_DIR
 
 
 def load_rllib_actor_params(ckpt_dir: str) -> Dict[str, Any]:
@@ -169,7 +170,7 @@ def make_pkl_agent(name: str, pkl_path: str, greedy: bool = False) -> PolicyAgen
         arch_variant=ac.get("arch_variant", "carbon"),
         dropout_rate=0.0,
         compute_bf16=bool(ac.get("compute_bf16", True)),
-        attn_impl="vpu",
+        attn_impl="auto",
     )
     return make_carbon_agent(name, ck["actor_params"], cfg, greedy=greedy)
 
@@ -180,7 +181,7 @@ def make_scripted_agent(name: str, bot_fn: Callable) -> PolicyAgent:
 
 def load_all_heldout_benchmarks() -> Dict[str, PolicyAgent]:
     """Strictly held-out benchmarks spanning master, claude_branch, neon_branch, and unified_sw."""
-    rel = Path("/content/rllib_sw/checkpoints_release")
+    rel = REPO_ROOT / "checkpoints_release"
     b: Dict[str, PolicyAgent] = {
         "pfsp": make_rllib_agent("pfsp", str(rel / "pfsp")),
         "1111": make_rllib_agent("1111", str(rel / "1111")),
@@ -227,8 +228,12 @@ def _get_compiled_side(agent_p0: PolicyAgent, agent_p1: PolicyAgent, half: int, 
         init_h0 = init_states.h_charges[:, 0]
         init_h1 = init_states.h_charges[:, 1]
 
-        def step_fn(carry, _):
-            states, active, final_r0, ep_steps, key = carry
+        def cond_fn(carry):
+            _, active, _, _, step_i, _ = carry
+            return (step_i < max_steps) & jnp.any(active)
+
+        def body_fn(carry):
+            states, active, final_r0, ep_steps, step_i, key = carry
             k0, k1, ks, key = jax.random.split(key, 4)
             obs0, obs1 = jax.vmap(get_both_obs)(states)
             a0 = f0(p0, obs0, k0)
@@ -242,10 +247,10 @@ def _get_compiled_side(agent_p0: PolicyAgent, agent_p1: PolicyAgent, half: int, 
             final_r0 = jnp.where(just_done, rews[:, 0], final_r0)
             ep_steps = ep_steps + active.astype(jnp.int32)
             active = active & (~done)
-            return (next_st, active, final_r0, ep_steps, key), None
+            return (next_st, active, final_r0, ep_steps, step_i + 1, key)
 
-        init_carry = (init_states, jnp.ones((half,), jnp.bool_), jnp.zeros((half,), jnp.float32), jnp.zeros((half,), jnp.int32), k_loop)
-        (fs, _, final_r0, ep_steps, _), _ = jax.lax.scan(step_fn, init_carry, None, length=max_steps)
+        init_carry = (init_states, jnp.ones((half,), jnp.bool_), jnp.zeros((half,), jnp.float32), jnp.zeros((half,), jnp.int32), jnp.int32(0), k_loop)
+        fs, _, final_r0, ep_steps, _, _ = jax.lax.while_loop(cond_fn, body_fn, init_carry)
 
         def death_causes(side_i, lost_or_both):
             pos_i = fs.pos[:, side_i]

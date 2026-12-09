@@ -21,15 +21,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 os.environ["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
-sys.path.insert(0, "/content/rllib_sw")
 
 import numpy as np
 import torch
 import torch.nn.functional as F
 
+from ci_tpu import HELDOUT_DIR, REPO_ROOT
 from ci_tpu.export_onnx import CarbonNashOnnxPlayer, CarbonOnnxPlayer
 
-HELDOUT_SCRATCH_DIR = Path("/root/.gemini/antigravity-cli/brain/55b89ad2-b87c-4fa2-b3aa-0896479ad671/scratch/heldout_benchmarks")
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+HELDOUT_SCRATCH_DIR = HELDOUT_DIR
 
 
 def _install_ray_stubs():
@@ -67,7 +70,7 @@ def _install_ray_stubs():
     ae_mod.CRITIC_ONLY = "CRITIC_ONLY"
     sys.modules["classes"] = cls_mod
     sys.modules["classes.attention_encoder"] = ae_mod
-    spec = importlib.util.spec_from_file_location("classes.repeated_space", "/content/rllib_sw/classes/repeated_space.py")
+    spec = importlib.util.spec_from_file_location("classes.repeated_space", str(REPO_ROOT / "classes" / "repeated_space.py"))
     rep_mod = importlib.util.module_from_spec(spec)
     sys.modules["classes.repeated_space"] = rep_mod
     spec.loader.exec_module(rep_mod)
@@ -178,7 +181,8 @@ def _worker(args):
     spec_a, spec_b, ro, seeds = args
     torch.set_num_threads(1)
     _install_ray_stubs()
-    sys.path.insert(0, "/content/rllib_sw")
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
     from environments.SW_1v1_env import SW_1v1_env
     env = SW_1v1_env({"speed": 5.0, "ep_length": 4096, "aug_obs": True, "stochastic_hspace": True, "random_orbit_prob": ro})
     pa, pb = _make_player(spec_a), _make_player(spec_b)
@@ -285,7 +289,7 @@ def main():
     ap.add_argument("--greedy", action="store_true", default=False)
     ap.add_argument("--name", default="carbon_champ")
     ap.add_argument("--n-games", type=int, default=1000)
-    ap.add_argument("--workers", type=int, default=20)
+    ap.add_argument("--workers", type=int, default=min(20, os.cpu_count() or 8))
     ap.add_argument("--out-json", type=str, default=None)
     args = ap.parse_args()
 
@@ -295,7 +299,7 @@ def main():
     else:
         cand = ("onnx", args.onnx, 0.0, args.greedy)
 
-    rel = Path("/content/rllib_sw/checkpoints_release")
+    rel = REPO_ROOT / "checkpoints_release"
     opponents = [
         ("master_pfsp(d=0.1)", ("rllib", str(rel / "pfsp"), 0.1, False), [0.0, 1.0]),
         ("master_1111(d=0.1)", ("rllib", str(rel / "1111"), 0.1, False), [0.0, 1.0]),

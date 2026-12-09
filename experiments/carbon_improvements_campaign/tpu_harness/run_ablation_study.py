@@ -36,7 +36,9 @@ os.environ["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
 import numpy as np
 from tabulate import tabulate
 
-SCRATCH = Path("/root/.gemini/antigravity-cli/brain/55b89ad2-b87c-4fa2-b3aa-0896479ad671/scratch")
+from ci_tpu import WORK_DIR, module_name, subprocess_env
+
+SCRATCH = WORK_DIR
 OUT_DIR = SCRATCH / "ci_runs" / "ablation_study"
 
 
@@ -134,13 +136,7 @@ def main():
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    cache_dir = SCRATCH / "jax_cache"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-
-    env = dict(os.environ)
-    env["PYTHONPATH"] = str(SCRATCH)
-    env["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
-    env["JAX_COMPILATION_CACHE_DIR"] = str(cache_dir)
+    env = subprocess_env(include_repo=True, jax_cache=True)
 
     t_all = time.time()
     if not args.eval_only:
@@ -154,7 +150,7 @@ def main():
             log_ev = "25" if is_t64 else "50"
             eval_ev = "150" if is_t64 else "300"
             cmd = [
-                sys.executable, "-m", "ci_tpu.train_ppo",
+                sys.executable, "-m", module_name("train_ppo"),
                 "--run-id", run_id,
                 "--out-dir", str(OUT_DIR),
                 "--total-env-steps", str(args.steps),

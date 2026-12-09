@@ -15,8 +15,10 @@ from pathlib import Path
 
 os.environ["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
 
-SCRATCH = Path("/root/.gemini/antigravity-cli/brain/55b89ad2-b87c-4fa2-b3aa-0896479ad671/scratch")
-VENV_PY = str(SCRATCH / "venv" / "bin" / "python")
+from ci_tpu import CPU_VENV_PYTHON, WORK_DIR, module_name, subprocess_env
+
+SCRATCH = WORK_DIR
+VENV_PY = CPU_VENV_PYTHON
 
 
 def main():
@@ -28,6 +30,7 @@ def main():
     ap.add_argument("--extra", nargs="*", default=[], help="Optional extra name=path checkpoints for tournament")
     ap.add_argument("--tourn-games", type=int, default=1024)
     ap.add_argument("--py-games", type=int, default=1000)
+    ap.add_argument("--workers", type=int, default=min(20, os.cpu_count() or 8))
     ap.add_argument("--mode", choices=["tourn", "audit", "export_and_py"], required=True)
     args = ap.parse_args()
 
@@ -91,11 +94,7 @@ def main():
 
     # 2. Matched 70M-Step Adversarial Red-Team Audit (seed=9901, exact match to carbon_sw Table 5.2!)
     if args.mode == "audit":
-        env_tpu = dict(os.environ)
-        env_tpu["PYTHONPATH"] = str(SCRATCH)
-        env_tpu["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
-        env_tpu["JAX_COMPILATION_CACHE_DIR"] = str(SCRATCH / "jax_cache")
-        (SCRATCH / "jax_cache").mkdir(parents=True, exist_ok=True)
+        env_tpu = subprocess_env(include_repo=True, jax_cache=True)
         audit_dir = out / "redteam_70m_audit"
         audit_targets = [("ci_champ0", args.champ0), ("ci_champ1", args.champ1)]
         if os.path.abspath(args.apex) not in (os.path.abspath(args.champ0), os.path.abspath(args.champ1)):
@@ -106,7 +105,7 @@ def main():
                 continue
             print(f"\n=== Launching Matched 70M Red-Team Exploitability Audit vs {nm} (seed=9901) ===", flush=True)
             subprocess.run([
-                sys.executable, "-m", "ci_tpu.redteam",
+                sys.executable, "-m", module_name("redteam"),
                 "--run-id", f"audit_70m_{nm}", "--out-dir", str(audit_dir),
                 "--target", pth, "--target-kind", "pkl",
                 "--total-env-steps", "70000000",
@@ -118,18 +117,18 @@ def main():
 
     # 3. Export Native `carbon_improvements` RLlib checkpoints + ONNX + PT (CPU venv, zero TPU!)
     if args.mode == "export_and_py":
-        env_cpu = dict(os.environ)
-        env_cpu["PYTHONPATH"] = f"/content/rllib_sw:{SCRATCH}"
-        env_cpu["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
+        env_cpu = subprocess_env(include_repo=True, jax_cache=False)
         exp_root = out / "exported"
-        to_export = [("final_agent", args.champ0), ("final_agent_partner", args.champ1), ("final_agent_apex", args.apex)]
+        to_export = [("final_agent", args.champ0), ("final_agent_partner", args.champ1)]
+        if os.path.abspath(args.apex) not in (os.path.abspath(args.champ0), os.path.abspath(args.champ1)):
+            to_export.append(("final_agent_apex", args.apex))
         for ename, pth in to_export:
             edir = exp_root / ename
             edir.mkdir(parents=True, exist_ok=True)
-            subprocess.run([VENV_PY, "-m", "ci_tpu.rllib_export", "--pkl", pth, "--out-dir", str(edir / "rllib_ckpt")], env=env_cpu, check=True)
+            subprocess.run([VENV_PY, "-m", module_name("rllib_export"), "--pkl", pth, "--out-dir", str(edir / "rllib_ckpt")], env=env_cpu, check=True)
             subprocess.run([VENV_PY, "-c", f"""
 import pickle, torch
-from ci_tpu.export_onnx import jax_actor_to_torch
+from {module_name("export_onnx")} import jax_actor_to_torch
 with open({pth!r}, 'rb') as f: ck = pickle.load(f)
 pt = jax_actor_to_torch(ck['actor_params'], dict(ck['arch_cfg']))
 pt.eval()
@@ -147,10 +146,10 @@ print('Exported ONNX:', {str(edir / 'actor.onnx')!r})
             out_json = out / f"official_python_{ename}.json"
             print(f"\n=== Running 100%-JAX-Free Official Python SW_1v1_env.py Eval for {ename} ({args.py_games} g/cell) ===", flush=True)
             subprocess.run([
-                VENV_PY, "-m", "ci_tpu.eval_python_official",
+                VENV_PY, "-m", module_name("eval_python_official"),
                 "--onnx", str(onnx_p),
                 "--n-games", str(args.py_games),
-                "--workers", "20",
+                "--workers", str(args.workers),
                 "--out-json", str(out_json),
             ], env=env_cpu, check=True)
 

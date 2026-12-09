@@ -20,7 +20,9 @@ os.environ["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
 import numpy as np
 from tabulate import tabulate
 
-SCRATCH = Path("/root/.gemini/antigravity-cli/brain/55b89ad2-b87c-4fa2-b3aa-0896479ad671/scratch")
+from ci_tpu import WORK_DIR, module_name, subprocess_env
+
+SCRATCH = WORK_DIR
 
 
 def actor_sha1(actor_params) -> str:
@@ -43,7 +45,7 @@ def discover_internal_candidates(cand_dirs: List[str]):
         if not p.exists():
             continue
         for f in sorted(p.rglob("*.pkl")):
-            if f.name in ("league_pool.pkl",):
+            if f.name in ("league_pool.pkl", "resume_state.pkl"):
                 continue
             try:
                 with f.open("rb") as fh:
@@ -58,6 +60,7 @@ def discover_internal_candidates(cand_dirs: List[str]):
             seen_sha.add(sha)
             if arch_cfg is None:
                 ac = dict(ck["arch_cfg"])
+                ac["attn_impl"] = "auto"
                 arch_cfg = ArchConfig(**ac)
             role = "other"
             nm = f.stem
@@ -186,12 +189,8 @@ def main():
         print("[GAUNTLET] Re-run with --redteam-only in a fresh process to launch TPU red-team subprocesses cleanly.", flush=True)
         return
 
-    # 6-Specialist Red-Team Gauntlet attacking champ0 & champ1!
-    env = dict(os.environ)
-    env["PYTHONPATH"] = str(SCRATCH)
-    env["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
-    env["JAX_COMPILATION_CACHE_DIR"] = str(SCRATCH / "jax_cache")
-    (SCRATCH / "jax_cache").mkdir(parents=True, exist_ok=True)
+    # 8-Specialist Red-Team Gauntlet attacking champ0, champ1 & top_expp!
+    env = subprocess_env(include_repo=True, jax_cache=True)
     rt_dir = out / "assassins"
     rt_specs = [
         # (id, target, init_ckpt, ro, dr, sc, seed, is_classic_only)
@@ -209,7 +208,7 @@ def main():
         rdir = rt_dir / rid
         if not (rdir / "summary.json").exists():
             cmd = [
-                sys.executable, "-m", "ci_tpu.redteam",
+                sys.executable, "-m", module_name("redteam"),
                 "--run-id", rid, "--out-dir", str(rt_dir),
                 "--target", str(tgt), "--target-kind", "pkl",
                 "--total-env-steps", str(args.rt_steps),
@@ -223,10 +222,12 @@ def main():
                 cmd += ["--init-ckpt", str(init_ck), "--vf-warmup-updates", "12"]
             print(f"\n=== Launching Red-Team Assassin {rid} (ro={ro}, dr={dr}, warm={init_ck is not None}) ===", flush=True)
             subprocess.run(cmd, env=env, check=True)
-        if (rdir / "best_exploiter.pkl").exists():
-            (harvested_cl if is_cl else harvested_gen).append(str(rdir / "best_exploiter.pkl"))
+        if not is_cl and (rdir / "best_exploiter.pkl").exists():
+            harvested_gen.append(str(rdir / "best_exploiter.pkl"))
         if (rdir / "best_classic_exploiter.pkl").exists():
             harvested_cl.append(str(rdir / "best_classic_exploiter.pkl"))
+        elif is_cl and (rdir / "best_exploiter.pkl").exists():
+            harvested_cl.append(str(rdir / "best_exploiter.pkl"))
 
     (out / "harvested.json").write_text(json.dumps({
         "general_exploiters": harvested_gen,
