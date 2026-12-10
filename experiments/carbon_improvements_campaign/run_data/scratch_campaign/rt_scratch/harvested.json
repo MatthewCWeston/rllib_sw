@@ -1,0 +1,18 @@
+{
+  "general_exploiters": [
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_01_c0_5050_scratch/best_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_04_c1_5050_scratch/best_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_06_c1_brawler_warm/best_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_07_ep_5050_scratch/best_exploiter.pkl"
+  ],
+  "classic_exploiters": [
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_01_c0_5050_scratch/best_classic_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_02_c0_classic_dr/best_classic_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_03_c0_classic_warm/best_classic_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_04_c1_5050_scratch/best_classic_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_05_c1_classic_warm/best_classic_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_06_c1_brawler_warm/best_classic_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_07_ep_5050_scratch/best_classic_exploiter.pkl",
+    "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/gauntlets/rt_scratch/assassins/rt_08_ep_classic_warm/best_classic_exploiter.pkl"
+  ]
+}

@@ -1,0 +1,22 @@
+{"upd": 1, "env_steps": 49152, "elapsed_sec": 44.9, "env_sps": 1094.0, "vf_loss": 1.3727, "entropy": 3.171, "approx_kl": 0.00694, "ev": 0.003, "sp_dr": 0.148, "pool": 1}
+{"upd": 100, "env_steps": 4915200, "elapsed_sec": 155.1, "env_sps": 31681.0, "vf_loss": 0.9517, "entropy": 1.4, "approx_kl": 0.0165, "ev": 0.954, "sp_dr": 0.328, "pool": 1}
+{"upd": 200, "env_steps": 9830400, "elapsed_sec": 214.6, "env_sps": 45804.0, "vf_loss": 0.831, "entropy": 1.167, "approx_kl": 0.01743, "ev": 0.966, "sp_dr": 0.303, "pool": 1}
+{"upd": 300, "env_steps": 14745600, "elapsed_sec": 274.6, "env_sps": 53705.0, "vf_loss": 0.997, "entropy": 1.302, "approx_kl": 0.01975, "ev": 0.908, "sp_dr": 0.113, "pool": 6}
+{"upd": 400, "env_steps": 19660800, "elapsed_sec": 329.3, "env_sps": 59710.0, "vf_loss": 0.9635, "entropy": 1.174, "approx_kl": 0.02111, "ev": 0.916, "sp_dr": 0.075, "pool": 11}
+{"upd": 500, "env_steps": 24576000, "elapsed_sec": 384.0, "env_sps": 63992.0, "vf_loss": 0.9323, "entropy": 1.238, "approx_kl": 0.02193, "ev": 0.924, "sp_dr": 0.164, "pool": 16, "pfsp_c": 0.9219, "pfsp_r": 0.6895, "unified_main1_c": 0.4531, "unified_main1_r": 0.4961}
+{"upd": 600, "env_steps": 29491200, "elapsed_sec": 446.0, "env_sps": 66123.0, "vf_loss": 0.8503, "entropy": 1.166, "approx_kl": 0.02045, "ev": 0.939, "sp_dr": 0.4, "pool": 21}
+{"upd": 700, "env_steps": 34406400, "elapsed_sec": 500.7, "env_sps": 68717.0, "vf_loss": 0.9315, "entropy": 1.108, "approx_kl": 0.0175, "ev": 0.924, "sp_dr": 0.064, "pool": 26}
+{"upd": 800, "env_steps": 39321600, "elapsed_sec": 555.4, "env_sps": 70799.0, "vf_loss": 1.0272, "entropy": 1.218, "approx_kl": 0.01577, "ev": 0.909, "sp_dr": 0.312, "pool": 31}
+{"upd": 900, "env_steps": 44236800, "elapsed_sec": 610.1, "env_sps": 72505.0, "vf_loss": 0.9594, "entropy": 1.115, "approx_kl": 0.01525, "ev": 0.919, "sp_dr": 0.13, "pool": 36}
+{"upd": 1000, "env_steps": 49152000, "elapsed_sec": 664.8, "env_sps": 73933.0, "vf_loss": 0.9822, "entropy": 0.991, "approx_kl": 0.01412, "ev": 0.915, "sp_dr": 0.192, "pool": 41, "pfsp_c": 0.668, "pfsp_r": 0.7012, "unified_main1_c": 0.5508, "unified_main1_r": 0.4785}
+{"upd": 1100, "env_steps": 54067200, "elapsed_sec": 721.9, "env_sps": 74892.0, "vf_loss": 0.959, "entropy": 0.982, "approx_kl": 0.01233, "ev": 0.94, "sp_dr": 0.267, "pool": 46}
+{"upd": 1200, "env_steps": 58982400, "elapsed_sec": 776.6, "env_sps": 75948.0, "vf_loss": 0.8386, "entropy": 1.005, "approx_kl": 0.01145, "ev": 0.956, "sp_dr": 0.733, "pool": 51}
+{"upd": 1300, "env_steps": 63897600, "elapsed_sec": 831.3, "env_sps": 76865.0, "vf_loss": 1.0114, "entropy": 0.955, "approx_kl": 0.01091, "ev": 0.934, "sp_dr": 0.268, "pool": 56}
+{"upd": 1400, "env_steps": 68812800, "elapsed_sec": 886.0, "env_sps": 77667.0, "vf_loss": 1.0212, "entropy": 0.929, "approx_kl": 0.0096, "ev": 0.935, "sp_dr": 0.207, "pool": 61}
+{"upd": 1500, "env_steps": 73728000, "elapsed_sec": 940.7, "env_sps": 78378.0, "vf_loss": 0.9498, "entropy": 0.859, "approx_kl": 0.00993, "ev": 0.935, "sp_dr": 0.452, "pool": 64, "pfsp_c": 0.6387, "pfsp_r": 0.7539, "unified_main1_c": 0.5762, "unified_main1_r": 0.5273}
+{"upd": 1600, "env_steps": 78643200, "elapsed_sec": 997.9, "env_sps": 78811.0, "vf_loss": 0.9099, "entropy": 0.797, "approx_kl": 0.00851, "ev": 0.944, "sp_dr": 0.577, "pool": 64}
+{"upd": 1700, "env_steps": 83558400, "elapsed_sec": 1052.6, "env_sps": 79385.0, "vf_loss": 0.982, "entropy": 0.778, "approx_kl": 0.00729, "ev": 0.947, "sp_dr": 0.556, "pool": 64}
+{"upd": 1800, "env_steps": 88473600, "elapsed_sec": 1107.2, "env_sps": 79904.0, "vf_loss": 0.9826, "entropy": 0.695, "approx_kl": 0.00784, "ev": 0.923, "sp_dr": 0.069, "pool": 64}
+{"upd": 1900, "env_steps": 93388800, "elapsed_sec": 1161.9, "env_sps": 80374.0, "vf_loss": 0.8744, "entropy": 0.699, "approx_kl": 0.00533, "ev": 0.938, "sp_dr": 0.72, "pool": 64}
+{"upd": 2000, "env_steps": 98304000, "elapsed_sec": 1216.6, "env_sps": 80802.0, "vf_loss": 1.0469, "entropy": 0.642, "approx_kl": 0.00464, "ev": 0.912, "sp_dr": 0.106, "pool": 64, "pfsp_c": 0.668, "pfsp_r": 0.7852, "unified_main1_c": 0.6172, "unified_main1_r": 0.582}
+{"upd": 2034, "env_steps": 99975168, "elapsed_sec": 1237.5, "env_sps": 80790.0, "vf_loss": 0.9991, "entropy": 0.674, "approx_kl": 0.0051, "ev": 0.901, "sp_dr": 0.13, "pool": 64, "pfsp_c": 0.6875, "pfsp_r": 0.7363, "unified_main1_c": 0.709, "unified_main1_r": 0.5918}

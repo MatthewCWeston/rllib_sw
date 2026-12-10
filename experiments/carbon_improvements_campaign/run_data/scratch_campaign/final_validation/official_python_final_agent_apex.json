@@ -1,0 +1,616 @@
+{
+  "name": "carbon_champ",
+  "onnx": "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/final_validation/exported/final_agent_apex/actor.onnx",
+  "latency_ms": 1.0015,
+  "matchups": [
+    {
+      "label": "carbon_champ vs master_pfsp(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.8925,
+      "ci95": [
+        0.8718,
+        0.9102
+      ],
+      "wins": 891,
+      "draws": 3,
+      "losses": 106,
+      "mean_len": 171.0,
+      "a_deaths": [
+        69,
+        19,
+        21
+      ],
+      "b_deaths": [
+        429,
+        106,
+        359
+      ],
+      "a_shots": 6.46,
+      "b_shots": 15.77,
+      "a_jumps": 0.614,
+      "b_jumps": 1.892,
+      "elapsed_sec": 159.8
+    },
+    {
+      "label": "carbon_champ vs master_pfsp(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.8965,
+      "ci95": [
+        0.8761,
+        0.9139
+      ],
+      "wins": 865,
+      "draws": 63,
+      "losses": 72,
+      "mean_len": 118.8,
+      "a_deaths": [
+        64,
+        5,
+        7
+      ],
+      "b_deaths": [
+        621,
+        39,
+        209
+      ],
+      "a_shots": 3.87,
+      "b_shots": 7.22,
+      "a_jumps": 0.362,
+      "b_jumps": 1.227,
+      "elapsed_sec": 105.3
+    },
+    {
+      "label": "carbon_champ vs master_1111(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.9955,
+      "ci95": [
+        0.989,
+        0.9982
+      ],
+      "wins": 995,
+      "draws": 1,
+      "losses": 4,
+      "mean_len": 82.4,
+      "a_deaths": [
+        4,
+        0,
+        1
+      ],
+      "b_deaths": [
+        1,
+        1,
+        994
+      ],
+      "a_shots": 6.05,
+      "b_shots": 1.32,
+      "a_jumps": 0.03,
+      "b_jumps": 0.001,
+      "elapsed_sec": 72.0
+    },
+    {
+      "label": "carbon_champ vs master_1111(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.99,
+      "ci95": [
+        0.9817,
+        0.9946
+      ],
+      "wins": 985,
+      "draws": 10,
+      "losses": 5,
+      "mean_len": 61.6,
+      "a_deaths": [
+        0,
+        1,
+        4
+      ],
+      "b_deaths": [
+        1,
+        47,
+        937
+      ],
+      "a_shots": 3.92,
+      "b_shots": 0.9,
+      "a_jumps": 0.006,
+      "b_jumps": 0.001,
+      "elapsed_sec": 52.8
+    },
+    {
+      "label": "carbon_champ vs master_1110(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 1.0,
+      "ci95": [
+        0.9962,
+        1.0
+      ],
+      "wins": 1000,
+      "draws": 0,
+      "losses": 0,
+      "mean_len": 58.0,
+      "a_deaths": [
+        0,
+        0,
+        0
+      ],
+      "b_deaths": [
+        0,
+        0,
+        1000
+      ],
+      "a_shots": 5.02,
+      "b_shots": 0.0,
+      "a_jumps": 0.001,
+      "b_jumps": 0.0,
+      "elapsed_sec": 50.8
+    },
+    {
+      "label": "carbon_champ vs claude_final(d=0.1) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.818,
+      "ci95": [
+        0.7929,
+        0.8407
+      ],
+      "wins": 817,
+      "draws": 2,
+      "losses": 181,
+      "mean_len": 177.5,
+      "a_deaths": [
+        106,
+        28,
+        49
+      ],
+      "b_deaths": [
+        390,
+        94,
+        335
+      ],
+      "a_shots": 6.78,
+      "b_shots": 19.34,
+      "a_jumps": 0.919,
+      "b_jumps": 1.805,
+      "elapsed_sec": 166.0
+    },
+    {
+      "label": "carbon_champ vs claude_final(d=0.1) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.8575,
+      "ci95": [
+        0.8345,
+        0.8778
+      ],
+      "wins": 820,
+      "draws": 75,
+      "losses": 105,
+      "mean_len": 122.1,
+      "a_deaths": [
+        109,
+        10,
+        17
+      ],
+      "b_deaths": [
+        603,
+        35,
+        213
+      ],
+      "a_shots": 4.2,
+      "b_shots": 8.53,
+      "a_jumps": 0.418,
+      "b_jumps": 1.197,
+      "elapsed_sec": 108.9
+    },
+    {
+      "label": "carbon_champ vs neon_apex0(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.6745,
+      "ci95": [
+        0.6448,
+        0.7028
+      ],
+      "wins": 668,
+      "draws": 13,
+      "losses": 319,
+      "mean_len": 242.6,
+      "a_deaths": [
+        209,
+        42,
+        79
+      ],
+      "b_deaths": [
+        374,
+        84,
+        221
+      ],
+      "a_shots": 6.58,
+      "b_shots": 12.29,
+      "a_jumps": 1.316,
+      "b_jumps": 1.859,
+      "elapsed_sec": 206.8
+    },
+    {
+      "label": "carbon_champ vs neon_apex0(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.721,
+      "ci95": [
+        0.6924,
+        0.7479
+      ],
+      "wins": 666,
+      "draws": 110,
+      "losses": 224,
+      "mean_len": 104.8,
+      "a_deaths": [
+        219,
+        18,
+        33
+      ],
+      "b_deaths": [
+        589,
+        28,
+        95
+      ],
+      "a_shots": 3.56,
+      "b_shots": 6.36,
+      "a_jumps": 0.795,
+      "b_jumps": 1.239,
+      "elapsed_sec": 89.4
+    },
+    {
+      "label": "carbon_champ vs neon_apex1(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.679,
+      "ci95": [
+        0.6494,
+        0.7072
+      ],
+      "wins": 672,
+      "draws": 14,
+      "losses": 314,
+      "mean_len": 225.8,
+      "a_deaths": [
+        191,
+        48,
+        89
+      ],
+      "b_deaths": [
+        377,
+        87,
+        222
+      ],
+      "a_shots": 5.91,
+      "b_shots": 12.94,
+      "a_jumps": 1.352,
+      "b_jumps": 1.777,
+      "elapsed_sec": 194.9
+    },
+    {
+      "label": "carbon_champ vs neon_apex1(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.754,
+      "ci95": [
+        0.7264,
+        0.7797
+      ],
+      "wins": 702,
+      "draws": 104,
+      "losses": 194,
+      "mean_len": 112.9,
+      "a_deaths": [
+        201,
+        10,
+        22
+      ],
+      "b_deaths": [
+        611,
+        30,
+        100
+      ],
+      "a_shots": 3.57,
+      "b_shots": 6.48,
+      "a_jumps": 0.787,
+      "b_jumps": 1.265,
+      "elapsed_sec": 97.3
+    },
+    {
+      "label": "carbon_champ vs unified_main1(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.7075,
+      "ci95": [
+        0.6786,
+        0.7349
+      ],
+      "wins": 702,
+      "draws": 11,
+      "losses": 287,
+      "mean_len": 164.4,
+      "a_deaths": [
+        169,
+        46,
+        81
+      ],
+      "b_deaths": [
+        399,
+        79,
+        233
+      ],
+      "a_shots": 7.54,
+      "b_shots": 13.07,
+      "a_jumps": 1.153,
+      "b_jumps": 1.782,
+      "elapsed_sec": 142.8
+    },
+    {
+      "label": "carbon_champ vs unified_main1(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.745,
+      "ci95": [
+        0.7171,
+        0.771
+      ],
+      "wins": 691,
+      "draws": 108,
+      "losses": 201,
+      "mean_len": 104.6,
+      "a_deaths": [
+        205,
+        13,
+        33
+      ],
+      "b_deaths": [
+        600,
+        26,
+        115
+      ],
+      "a_shots": 3.9,
+      "b_shots": 5.86,
+      "a_jumps": 0.701,
+      "b_jumps": 1.214,
+      "elapsed_sec": 87.3
+    },
+    {
+      "label": "carbon_champ vs unified_boss(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.706,
+      "ci95": [
+        0.677,
+        0.7334
+      ],
+      "wins": 699,
+      "draws": 14,
+      "losses": 287,
+      "mean_len": 282.1,
+      "a_deaths": [
+        164,
+        59,
+        75
+      ],
+      "b_deaths": [
+        381,
+        100,
+        229
+      ],
+      "a_shots": 6.89,
+      "b_shots": 16.24,
+      "a_jumps": 1.204,
+      "b_jumps": 1.81,
+      "elapsed_sec": 237.1
+    },
+    {
+      "label": "carbon_champ vs unified_boss(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.7755,
+      "ci95": [
+        0.7486,
+        0.8003
+      ],
+      "wins": 726,
+      "draws": 99,
+      "losses": 175,
+      "mean_len": 110.4,
+      "a_deaths": [
+        164,
+        11,
+        26
+      ],
+      "b_deaths": [
+        614,
+        34,
+        104
+      ],
+      "a_shots": 4.3,
+      "b_shots": 5.54,
+      "a_jumps": 0.707,
+      "b_jumps": 1.271,
+      "elapsed_sec": 91.9
+    },
+    {
+      "label": "carbon_champ vs carbon_final_agent(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.603,
+      "ci95": [
+        0.5723,
+        0.6329
+      ],
+      "wins": 597,
+      "draws": 12,
+      "losses": 391,
+      "mean_len": 280.3,
+      "a_deaths": [
+        244,
+        53,
+        104
+      ],
+      "b_deaths": [
+        359,
+        72,
+        176
+      ],
+      "a_shots": 8.18,
+      "b_shots": 12.26,
+      "a_jumps": 1.51,
+      "b_jumps": 1.677,
+      "elapsed_sec": 248.3
+    },
+    {
+      "label": "carbon_champ vs carbon_final_agent(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.6435,
+      "ci95": [
+        0.6133,
+        0.6726
+      ],
+      "wins": 576,
+      "draws": 135,
+      "losses": 289,
+      "mean_len": 106.2,
+      "a_deaths": [
+        290,
+        22,
+        45
+      ],
+      "b_deaths": [
+        529,
+        19,
+        96
+      ],
+      "a_shots": 4.1,
+      "b_shots": 5.31,
+      "a_jumps": 0.931,
+      "b_jumps": 1.188,
+      "elapsed_sec": 96.4
+    },
+    {
+      "label": "carbon_champ vs carbon_final_agent_apex(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.5345,
+      "ci95": [
+        0.5035,
+        0.5652
+      ],
+      "wins": 110,
+      "draws": 849,
+      "losses": 41,
+      "mean_len": 777.5,
+      "a_deaths": [
+        28,
+        3,
+        13
+      ],
+      "b_deaths": [
+        60,
+        14,
+        39
+      ],
+      "a_shots": 1.35,
+      "b_shots": 2.22,
+      "a_jumps": 0.193,
+      "b_jumps": 0.307,
+      "elapsed_sec": 659.2
+    },
+    {
+      "label": "carbon_champ vs carbon_final_agent_apex(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.662,
+      "ci95": [
+        0.6321,
+        0.6906
+      ],
+      "wins": 557,
+      "draws": 210,
+      "losses": 233,
+      "mean_len": 210.8,
+      "a_deaths": [
+        245,
+        14,
+        33
+      ],
+      "b_deaths": [
+        503,
+        33,
+        80
+      ],
+      "a_shots": 3.76,
+      "b_shots": 5.72,
+      "a_jumps": 0.811,
+      "b_jumps": 1.088,
+      "elapsed_sec": 184.3
+    },
+    {
+      "label": "carbon_champ vs carbon_final_agent_partner(ONNX) [Classic]",
+      "random_orbit_prob": 0.0,
+      "n_games": 1000,
+      "score": 0.512,
+      "ci95": [
+        0.481,
+        0.5429
+      ],
+      "wins": 53,
+      "draws": 918,
+      "losses": 29,
+      "mean_len": 794.7,
+      "a_deaths": [
+        15,
+        6,
+        9
+      ],
+      "b_deaths": [
+        35,
+        5,
+        14
+      ],
+      "a_shots": 0.72,
+      "b_shots": 1.42,
+      "a_jumps": 0.109,
+      "b_jumps": 0.16,
+      "elapsed_sec": 699.6
+    },
+    {
+      "label": "carbon_champ vs carbon_final_agent_partner(ONNX) [Random]",
+      "random_orbit_prob": 1.0,
+      "n_games": 1000,
+      "score": 0.672,
+      "ci95": [
+        0.6423,
+        0.7004
+      ],
+      "wins": 568,
+      "draws": 208,
+      "losses": 224,
+      "mean_len": 199.8,
+      "a_deaths": [
+        227,
+        19,
+        38
+      ],
+      "b_deaths": [
+        514,
+        21,
+        93
+      ],
+      "a_shots": 3.67,
+      "b_shots": 5.67,
+      "a_jumps": 0.808,
+      "b_jumps": 1.061,
+      "elapsed_sec": 173.3
+    }
+  ]
+}

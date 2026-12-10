@@ -1,0 +1,22 @@
+{"iter": 50, "env_steps": 3276800, "env_sps": 85243.0, "entropy": 2.4122, "explained_var": 0.8961, "pg_loss": -0.0049, "train_score": 0.0099, "vf_loss": 0.0006}
+{"iter": 100, "env_steps": 6553600, "env_sps": 119527.0, "entropy": 2.1428, "explained_var": 0.8595, "pg_loss": -0.0042, "train_score": 0.0338, "vf_loss": 0.0005, "exploit_classic": 0.0312, "exploit_rand": 0.0547}
+{"iter": 150, "env_steps": 9830400, "env_sps": 131930.0, "entropy": 1.7166, "explained_var": 0.8882, "pg_loss": -0.005, "train_score": 0.0372, "vf_loss": 0.0005}
+{"iter": 200, "env_steps": 13107200, "env_sps": 144188.0, "entropy": 0.9979, "explained_var": 0.9674, "pg_loss": -0.0035, "train_score": 0.3936, "vf_loss": 0.0001, "exploit_classic": 0.3701, "exploit_rand": 0.082}
+{"iter": 250, "env_steps": 16384000, "env_sps": 150377.0, "entropy": 0.7856, "explained_var": 0.9635, "pg_loss": -0.0013, "train_score": 0.4125, "vf_loss": 0.0002}
+{"iter": 300, "env_steps": 19660800, "env_sps": 156847.0, "entropy": 0.4601, "explained_var": 0.9924, "pg_loss": -0.0002, "train_score": 0.4674, "vf_loss": 0.0, "exploit_classic": 0.4932, "exploit_rand": 0.0273}
+{"iter": 350, "env_steps": 22937600, "env_sps": 160099.0, "entropy": 0.7246, "explained_var": 0.9889, "pg_loss": 0.0023, "train_score": 0.4855, "vf_loss": 0.0}
+{"iter": 400, "env_steps": 26214400, "env_sps": 164163.0, "entropy": 0.8194, "explained_var": 0.9957, "pg_loss": 0.0036, "train_score": 0.5, "vf_loss": 0.0, "exploit_classic": 0.4971, "exploit_rand": 0.0459}
+{"iter": 450, "env_steps": 29491200, "env_sps": 165936.0, "entropy": 0.6245, "explained_var": 0.9931, "pg_loss": 0.0001, "train_score": 0.4892, "vf_loss": 0.0}
+{"iter": 500, "env_steps": 32768000, "env_sps": 168800.0, "entropy": 0.684, "explained_var": 0.9684, "pg_loss": 0.0001, "train_score": 0.4948, "vf_loss": 0.0, "exploit_classic": 0.4883, "exploit_rand": 0.0381}
+{"iter": 550, "env_steps": 36044800, "env_sps": 169985.0, "entropy": 0.5089, "explained_var": 0.9966, "pg_loss": 0.0015, "train_score": 0.5, "vf_loss": 0.0}
+{"iter": 600, "env_steps": 39321600, "env_sps": 172141.0, "entropy": 0.5529, "explained_var": 0.9834, "pg_loss": -0.0008, "train_score": 0.5, "vf_loss": 0.0, "exploit_classic": 0.4785, "exploit_rand": 0.0371}
+{"iter": 650, "env_steps": 42598400, "env_sps": 172986.0, "entropy": 0.5536, "explained_var": 0.9719, "pg_loss": 0.002, "train_score": 0.4598, "vf_loss": 0.0001}
+{"iter": 700, "env_steps": 45875200, "env_sps": 174657.0, "entropy": 0.536, "explained_var": 0.9955, "pg_loss": 0.0011, "train_score": 0.5, "vf_loss": 0.0, "exploit_classic": 0.4883, "exploit_rand": 0.0596}
+{"iter": 750, "env_steps": 49152000, "env_sps": 175081.0, "entropy": 0.4064, "explained_var": 0.9809, "pg_loss": -0.0012, "train_score": 0.4833, "vf_loss": 0.0}
+{"iter": 800, "env_steps": 52428800, "env_sps": 176422.0, "entropy": 0.318, "explained_var": 0.9892, "pg_loss": 0.0002, "train_score": 0.5, "vf_loss": 0.0, "exploit_classic": 0.499, "exploit_rand": 0.0518}
+{"iter": 850, "env_steps": 55705600, "env_sps": 176795.0, "entropy": 0.344, "explained_var": 0.9932, "pg_loss": 0.0008, "train_score": 0.5, "vf_loss": 0.0}
+{"iter": 900, "env_steps": 58982400, "env_sps": 177917.0, "entropy": 0.2917, "explained_var": 0.8913, "pg_loss": -0.0007, "train_score": 0.5077, "vf_loss": 0.0, "exploit_classic": 0.5, "exploit_rand": 0.0449}
+{"iter": 950, "env_steps": 62259200, "env_sps": 178106.0, "entropy": 0.2543, "explained_var": 0.9965, "pg_loss": -0.0007, "train_score": 0.5, "vf_loss": 0.0}
+{"iter": 1000, "env_steps": 65536000, "env_sps": 179071.0, "entropy": 0.2612, "explained_var": 0.9966, "pg_loss": -0.0012, "train_score": 0.5, "vf_loss": 0.0, "exploit_classic": 0.498, "exploit_rand": 0.0361}
+{"iter": 1050, "env_steps": 68812800, "env_sps": 179176.0, "entropy": 0.2512, "explained_var": 0.9889, "pg_loss": -0.0012, "train_score": 0.4815, "vf_loss": 0.0}
+{"iter": 1068, "env_steps": 69992448, "env_sps": 179479.0, "entropy": 0.2386, "explained_var": 0.9396, "pg_loss": -0.0006, "train_score": 0.4946, "vf_loss": 0.0, "exploit_classic": 0.4863, "exploit_rand": 0.0498}

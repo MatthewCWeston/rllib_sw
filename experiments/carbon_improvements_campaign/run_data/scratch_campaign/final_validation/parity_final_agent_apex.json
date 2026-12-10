@@ -1,0 +1,10 @@
+{
+  "rllib_ckpt": "/workspace/rllib_sw/experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/final_validation/exported/final_agent_apex/rllib_ckpt",
+  "onnx": "experiments/carbon_improvements_campaign/local_runs/ci_runs/full_campaign/final_validation/exported/final_agent_apex/actor.onnx",
+  "states": 4060,
+  "episodes": 8,
+  "max_logit_diff": 3.886222839355469e-05,
+  "max_prob_diff": 1.0669231414794922e-05,
+  "argmax_mismatches": 0,
+  "max_env_desync": 0.0
+}
