@@ -119,7 +119,7 @@ config = (
 	)
 	.env_runners(
 		num_cpus_per_env_runner=args.cpus_per_env_runner,
-		num_gpus_per_env_runner=0 if args.num_env_runners==0 else max(0.0, (torch.cuda.device_count() - args.gpus_per_learner) / args.num_env_runners),
+		num_gpus_per_env_runner=0 if args.num_env_runners==0 else (torch.cuda.device_count() - args.gpus_per_learner) / args.num_env_runners,
 		num_envs_per_env_runner=args.envs_per_env_runner,
 		num_env_runners=args.num_env_runners,
 		remote_worker_envs=args.remote_worker_envs,

@@ -41,9 +41,6 @@ ma_env = hasattr(env, 'agents')
 if (ma_env): # Handle envs in the multi-agent format
     agent_name = env.agents[0]
     ad = ad[agent_name]
-    action_space = env.action_spaces[agent_name]
-else:
-    action_space = env.action_space
 o, _ = env.reset()
 size = env.size
 
@@ -111,7 +108,7 @@ while run:
                 a[x[0]] = 0
     if ((done or paused) == False):
         if (agent_control): # If we're running an agent
-            a = query_model(agent, (o[agent_name] if ma_env else o), action_space)
+            a = query_model(agent, (o[agent_name] if ma_env else o))
         if ma_env:
             o, r, term, trunc, _ = env.step({agent_name: a})
             r = r[agent_name]

@@ -1,8 +1,6 @@
 import abc
-import math
 from typing import Any, List, Dict
 import torch
-import torch.nn.functional as F
 
 from ray.rllib.algorithms.ppo.ppo import (
     LEARNER_RESULTS_CURR_ENTROPY_COEFF_KEY,
@@ -53,41 +51,11 @@ from ray.rllib.utils.postprocessing.zero_padding import (
 from ray.rllib.utils.typing import EpisodeType
 
 from classes.obs_norm import ObsNorm
-from classes.shared_critic import (
-    SHARED_CRITIC_ID,
-    SIMPLEX_TARGETS,
-    simplex4_cross_entropy_loss,
-    simplex4_reward_weights,
-    simplex4_td_lambda,
-)
-
-
-def _make_cosine_lr_schedule(lr_start: float, total_steps: int, lr_min_ratio: float = 0.35, num_knots: int = 32):
-    """Build an RLlib piecewise-linear approximation to cosine decay with a non-freezing floor."""
-    total_steps = max(int(total_steps), 1)
-    lr_end = lr_start * lr_min_ratio
-    schedule = []
-    for i in range(num_knots + 1):
-        frac = i / num_knots
-        cos_w = 0.5 * (1.0 + math.cos(math.pi * frac))
-        lr_val = lr_end + (lr_start - lr_end) * cos_w
-        schedule.append([int(round(frac * total_steps)), float(lr_val)])
-    return schedule
-
+from classes.shared_critic import SHARED_CRITIC_ID
 
 class BatchedCriticPPOLearner(PPOTorchLearner):
     @override(Learner)
     def build(self) -> None:
-        lcd = self.config.learner_config_dict
-        self.use_adamw = bool(lcd.get("use_adamw", False))
-        self.weight_decay = float(lcd.get("weight_decay", 1e-4))
-        self.adam_eps = float(lcd.get("adam_eps", 1e-5))
-        self.module_lrs: Dict[str, Any] = dict(lcd.get("module_lrs", {}))
-        self.module_ent_coeffs: Dict[str, Any] = dict(lcd.get("module_ent_coeffs", {}))
-        self.module_reward_shaping: Dict[str, tuple] = dict(lcd.get("module_reward_shaping", {}))
-        self.lr_min_ratio = lcd.get("lr_min_ratio", None)
-        self.lr_decay_steps = int(lcd.get("lr_decay_steps", 0))
-
         TorchLearner.build(self) # We don't want to use super() because we're creating an alternative version of PPOLearner's build method, and we don't want to do certain things twice.
 
         # Dict mapping module IDs to the respective entropy Scheduler instance.
@@ -96,10 +64,7 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
         ] = LambdaDefaultDict(
           lambda module_id: Scheduler(
               fixed_value_or_schedule=(
-                  self.module_ent_coeffs.get(
-                      module_id,
-                      self.config.get_config_for_module(module_id).entropy_coeff,
-                  )
+                  self.config.get_config_for_module(module_id).entropy_coeff
               ),
               framework=self.framework,
               device=self._device,
@@ -135,40 +100,11 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
               BatchedGeneralAdvantageEstimation(
                   gamma=self.config.gamma, lambda_=self.config.lambda_, 
                   batch_size=self.config.learner_config_dict["critic_batch_size"],
-                  module_reward_shaping=self.module_reward_shaping,
-                  should_module_be_updated=self.should_module_be_updated,
               )
           )
         # Cold start the value function?
-        self.vf_cold_start=int(self.config.learner_config_dict.get("vf_cold_start", 0))
+        self.vf_cold_start=self.config.learner_config_dict.get("vf_cold_start", False)
         self.cold_start_counter=0
-        self.module_vf_warmup: Dict[str, int] = dict(lcd.get("module_vf_warmup", {}))
-
-    @override(TorchLearner)
-    def configure_optimizers_for_module(self, module_id: ModuleID, config=None) -> None:
-        if not self.should_module_be_updated(module_id):
-            return
-        module = self._module[module_id]
-        params = self.get_parameters(module)
-        if not params:
-            return
-        if self.use_adamw:
-            optimizer = torch.optim.AdamW(params, eps=self.adam_eps, weight_decay=self.weight_decay)
-        else:
-            optimizer = torch.optim.Adam(params)
-
-        lr_spec = self.module_lrs.get(module_id, config.lr)
-        if isinstance(lr_spec, (int, float)) and self.lr_min_ratio is not None and self.lr_decay_steps > 0:
-            # Apply cosine decay with non-freezing floor to main policies; keep shared critic & exploiters responsive
-            if module_id != SHARED_CRITIC_ID and not module_id.startswith("exp_") and module_id != "main_exploiter":
-                lr_spec = _make_cosine_lr_schedule(float(lr_spec), self.lr_decay_steps, float(self.lr_min_ratio))
-
-        self.register_optimizer(
-            module_id=module_id,
-            optimizer=optimizer,
-            params=params,
-            lr_or_lr_schedule=lr_spec,
-        )
     
     @override(TorchLearner)
     def compute_loss_for_module(
@@ -185,7 +121,7 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
         '''
         if Columns.LOSS_MASK in batch:
             mask = batch[Columns.LOSS_MASK]
-            num_valid = torch.sum(mask).clamp(min=1)
+            num_valid = torch.sum(mask)
 
             def possibly_masked_mean(data_):
                 return torch.sum(data_[mask]) / num_valid
@@ -223,59 +159,29 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
             * torch.clamp(logp_ratio, 1 - config.clip_param, 1 + config.clip_param),
         )
 
-        # Compute a value function loss (supports both legacy scalar MSE and 4-simplex cross-entropy).
+        # Compute a value function loss.
         if config.use_critic:
-            critic_mod = (
-                self.module[SHARED_CRITIC_ID].unwrapped()
-                if SHARED_CRITIC_ID in self.module
-                else module
-            )
-            use_simplex = (
-                getattr(critic_mod, "critic_head", "scalar") == "simplex4"
-                and SIMPLEX_TARGETS in batch
-            )
-            if use_simplex:
-                if SHARED_CRITIC_ID in self.module:
-                    vf_logits = critic_mod.compute_simplex_logits(batch)
-                else:
-                    vf_logits = critic_mod.compute_simplex_logits(
-                        batch, embeddings=fwd_out.get(Columns.EMBEDDINGS)
-                    )
-                vf_loss = simplex4_cross_entropy_loss(vf_logits, batch[SIMPLEX_TARGETS])
-                vf_loss_clipped = vf_loss
-                mean_vf_loss = possibly_masked_mean(vf_loss)
-                mean_vf_unclipped_loss = mean_vf_loss
-                r_draw, c_step = self.module_reward_shaping.get(module_id, (0.0, 0.0))
-                w_mod = simplex4_reward_weights(r_draw, c_step, config.gamma, device=vf_logits.device)
-                value_fn_out = torch.sum(F.softmax(vf_logits, dim=-1) * w_mod, dim=-1)
+            if SHARED_CRITIC_ID in self.module:
+                value_fn_out = self.module[SHARED_CRITIC_ID].unwrapped().compute_values(batch)
             else:
-                if SHARED_CRITIC_ID in self.module:
-                    value_fn_out = critic_mod.compute_values(batch)
-                else:
-                    value_fn_out = module.compute_values(
-                        batch, embeddings=fwd_out.get(Columns.EMBEDDINGS)
-                    )
-                vf_loss = torch.pow(value_fn_out - batch[Postprocessing.VALUE_TARGETS], 2.0)
-                vf_loss_clipped = torch.clamp(vf_loss, 0, config.vf_clip_param)
-                mean_vf_loss = possibly_masked_mean(vf_loss_clipped)
-                mean_vf_unclipped_loss = possibly_masked_mean(vf_loss)
+                value_fn_out = module.compute_values(
+                    batch, embeddings=fwd_out.get(Columns.EMBEDDINGS)
+                )
+            vf_loss = torch.pow(value_fn_out - batch[Postprocessing.VALUE_TARGETS], 2.0)
+            vf_loss_clipped = torch.clamp(vf_loss, 0, config.vf_clip_param)
+            mean_vf_loss = possibly_masked_mean(vf_loss_clipped)
+            mean_vf_unclipped_loss = possibly_masked_mean(vf_loss)
         # Ignore the value function -> Set all to 0.0.
         else:
             z = torch.tensor(0.0, device=surrogate_loss.device)
             value_fn_out = mean_vf_unclipped_loss = vf_loss_clipped = mean_vf_loss = z
 
-        mod_warm = self.module_vf_warmup.get(module_id, 0)
         if (self.vf_cold_start > self.cold_start_counter):
             # Compute loss for the critic only
             total_loss = possibly_masked_mean(
                 config.vf_loss_coeff * vf_loss_clipped
             )
             self.cold_start_counter += 1
-        elif mod_warm > 0:
-            total_loss = possibly_masked_mean(
-                config.vf_loss_coeff * vf_loss_clipped
-            )
-            self.module_vf_warmup[module_id] = mod_warm - 1
         else: # Compute loss normally
             total_loss = possibly_masked_mean(
                 -surrogate_loss
@@ -297,8 +203,7 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
                 VF_LOSS_KEY: mean_vf_loss,
                 LEARNER_RESULTS_VF_LOSS_UNCLIPPED_KEY: mean_vf_unclipped_loss,
                 LEARNER_RESULTS_VF_EXPLAINED_VAR_KEY: explained_variance(
-                    batch[Postprocessing.VALUE_TARGETS][mask] if Columns.LOSS_MASK in batch else batch[Postprocessing.VALUE_TARGETS],
-                    value_fn_out[mask] if Columns.LOSS_MASK in batch else value_fn_out,
+                    batch[Postprocessing.VALUE_TARGETS], value_fn_out
                 ),
                 ENTROPY_KEY: mean_entropy,
                 LEARNER_RESULTS_KL_KEY: mean_kl_loss,
@@ -310,32 +215,8 @@ class BatchedCriticPPOLearner(PPOTorchLearner):
         return total_loss
         
     @override(Learner)
-    def after_gradient_based_update(self, *, timesteps): # Handle observation normalization & active-module PPO schedules
-        TorchLearner.after_gradient_based_update(self, timesteps=timesteps)
-        for module_id in self.module._rl_modules.keys():
-            if not self.should_module_be_updated(module_id) or module_id == SHARED_CRITIC_ID:
-                continue
-            config = self.config.get_config_for_module(module_id)
-            new_entropy_coeff = self.entropy_coeff_schedulers_per_module[
-                module_id
-            ].update(timestep=timesteps.get(NUM_ENV_STEPS_SAMPLED_LIFETIME, 0))
-            self.metrics.log_value(
-                (module_id, LEARNER_RESULTS_CURR_ENTROPY_COEFF_KEY),
-                new_entropy_coeff,
-                window=1,
-            )
-            if (
-                config.use_kl_loss
-                and (module_id, LEARNER_RESULTS_KL_KEY) in self.metrics
-            ):
-                kl_loss = convert_to_numpy(
-                    self.metrics.peek((module_id, LEARNER_RESULTS_KL_KEY))
-                )
-                self._update_module_kl_coeff(
-                    module_id=module_id,
-                    config=config,
-                    kl_loss=kl_loss,
-                )
+    def after_gradient_based_update(self, *, timesteps): # Handle observation normalization (update after weight updates)
+        super().after_gradient_based_update(timesteps=timesteps)
         for mid in self.module.keys():
             for m in self.module[mid].modules():
                 if isinstance(m, ObsNorm):
@@ -357,11 +238,9 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
 
     This subclass uses the minibatch size specified in the learner config to batch the value computations, preventing OOM errors when working with complex modules and large batch sizes.
     """
-    def __init__(self,input_observation_space=None,input_action_space=None,*,gamma,lambda_, batch_size, batch_hooks=None, module_reward_shaping=None, should_module_be_updated=None):
+    def __init__(self,input_observation_space=None,input_action_space=None,*,gamma,lambda_, batch_size, batch_hooks=[]):
         super().__init__(input_observation_space, input_action_space, gamma=gamma, lambda_=lambda_)
         self.batch_size = batch_size
-        self.module_reward_shaping = dict(module_reward_shaping or {})
-        self.should_module_be_updated = should_module_be_updated
 
     @override(ConnectorV2)
     def __call__(
@@ -387,120 +266,74 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
             #  For now, we'll just check, whether `mid` is in batch and skip if it isn't.
             def computeValuesForModule(mid, module):
               # For now, we implement our own minibatching; I'm not sure there's a clean 1:1 match with anything already there.
-              if mid not in batch:
-                  return None
-              if self.should_module_be_updated is not None and not self.should_module_be_updated(mid):
-                  return None
-              critic_mod = rl_module[SHARED_CRITIC_ID] if (SHARED_CRITIC_ID in rl_module) else module
-              if not isinstance(critic_mod, ValueFunctionAPI):
-                  return None
-              use_simplex = getattr(critic_mod, "critic_head", "scalar") == "simplex4"
-              values = []
-              was_training = critic_mod.training
-              critic_mod.eval() # Run the critic deterministically mode when computing values.
-              m_in = batch[mid]
-              for s in range(0, len(m_in[Columns.REWARDS]), self.batch_size):
-                  v_mb = batch_dict(m_in, s, self.batch_size)
-                  if use_simplex:
-                      values.append(critic_mod.compute_simplex_probs(v_mb))
-                  else:
-                      values.append(critic_mod.compute_values(v_mb))
-              critic_mod.train(was_training)
-              if use_simplex:
-                  return ("simplex4", torch.cat(values, dim=0))
-              return ("scalar", torch.hstack(values))
+              if mid in batch and isinstance(module, ValueFunctionAPI):
+                  values = []
+                  if (SHARED_CRITIC_ID in rl_module): # Swap in shared critic, if present
+                      module = rl_module[SHARED_CRITIC_ID]
+                  was_training = module.training
+                  module.eval() # Run the critic deterministically mode when computing values.
+                  m_in = batch[mid]
+                  for s in range(0, len(m_in[Columns.REWARDS]), self.batch_size):
+                      v_mb = batch_dict(m_in, s, self.batch_size)
+                      values.append(module.compute_values(v_mb))
+                  module.train(was_training)
+                  values = torch.hstack(values)
+                  return values
+              return None
 
             vf_preds = rl_module.foreach_module(
                 func=lambda mid, module: computeValuesForModule(mid, module),
                 return_dict=True,
             )
-            to_convert = {}
             # Loop through all modules and perform each one's GAE computation.
-            for module_id, pred_entry in vf_preds.items():
+            for module_id, module_vf_preds in vf_preds.items():
                 # Skip those outputs of RLModules that are not implementers of
                 # `ValueFunctionAPI`.
-                if pred_entry is None:
+                if module_vf_preds is None:
                     continue
-                pred_kind, pred_tensor = pred_entry
 
                 module = rl_module[module_id]
-                device = pred_tensor.device
+                device = module_vf_preds.device
                 # Convert to numpy for the upcoming GAE computations.
-                pred_np = convert_to_numpy(pred_tensor)
+                module_vf_preds = convert_to_numpy(module_vf_preds)
 
                 # Collect (single-agent) episode lengths for this particular module.
                 episode_lens = [
                     len(e) for e in sa_episodes_list if e.module_id in [None, module_id]
                 ]
 
-                raw_rewards = unpad_data_if_necessary(
-                    episode_lens,
-                    convert_to_numpy(batch[module_id][Columns.REWARDS]),
+                # Remove all zero-padding again, if applicable, for the upcoming
+                # GAE computations.
+                module_vf_preds = unpad_data_if_necessary(episode_lens, module_vf_preds)
+                # Compute value targets.
+                module_value_targets = compute_value_targets(
+                    values=module_vf_preds,
+                    rewards=unpad_data_if_necessary(
+                        episode_lens,
+                        convert_to_numpy(batch[module_id][Columns.REWARDS]),
+                    ),
+                    terminateds=unpad_data_if_necessary(
+                        episode_lens,
+                        convert_to_numpy(batch[module_id][Columns.TERMINATEDS]),
+                    ),
+                    truncateds=unpad_data_if_necessary(
+                        episode_lens,
+                        convert_to_numpy(batch[module_id][Columns.TRUNCATEDS]),
+                    ),
+                    gamma=self.gamma,
+                    lambda_=self.lambda_,
                 )
-                terminateds = unpad_data_if_necessary(
-                    episode_lens,
-                    convert_to_numpy(batch[module_id][Columns.TERMINATEDS]),
-                )
-                truncateds = unpad_data_if_necessary(
-                    episode_lens,
-                    convert_to_numpy(batch[module_id][Columns.TRUNCATEDS]),
-                )
-                r_draw, c_step = self.module_reward_shaping.get(module_id, (0.0, 0.0))
-
-                if pred_kind == "simplex4":
-                    probs_np = unpad_data_if_necessary(episode_lens, pred_np) if pred_np.ndim == 3 else pred_np
-                    ret_probs_np = simplex4_td_lambda(
-                        raw_rewards=raw_rewards,
-                        terminateds=terminateds,
-                        truncateds=truncateds,
-                        probs=probs_np,
-                        gamma=self.gamma,
-                        lambda_=self.lambda_,
-                    )
-                    w_np = simplex4_reward_weights(r_draw, c_step, self.gamma).numpy()
-                    module_vf_preds = probs_np @ w_np
-                    module_value_targets = (ret_probs_np @ w_np).astype(np.float32)
-                else:
-                    # Remove all zero-padding again, if applicable, for the upcoming
-                    # GAE computations.
-                    module_vf_preds = unpad_data_if_necessary(episode_lens, pred_np)
-                    shaped_rewards = raw_rewards
-                    if c_step != 0.0 or r_draw != 0.0:
-                        shaped_rewards = raw_rewards.astype(np.float32).copy()
-                        if c_step != 0.0:
-                            shaped_rewards = shaped_rewards - (1.0 - terminateds) * c_step
-                        if r_draw != 0.0:
-                            is_draw = (terminateds > 0.5) & (np.abs(raw_rewards) < 0.5)
-                            shaped_rewards = shaped_rewards + is_draw.astype(np.float32) * r_draw
-                    # Compute value targets.
-                    module_value_targets = compute_value_targets(
-                        values=module_vf_preds,
-                        rewards=shaped_rewards,
-                        terminateds=terminateds,
-                        truncateds=truncateds,
-                        gamma=self.gamma,
-                        lambda_=self.lambda_,
-                    )
-                    ret_probs_np = None
                 assert module_value_targets.shape[0] == sum(episode_lens)
 
                 module_advantages = module_value_targets - module_vf_preds
-                # Standardize advantages over valid (non-phantom) timesteps only so
-                # AddOneTsToEpisodesAndTruncate bootstrap slots don't inflate std or bias mean.
-                if Columns.LOSS_MASK in batch[module_id]:
-                    adv_mask = unpad_data_if_necessary(
-                        episode_lens,
-                        convert_to_numpy(batch[module_id][Columns.LOSS_MASK]),
-                    ).astype(bool)
-                else:
-                    adv_mask = None
-                if adv_mask is not None and adv_mask.any():
-                    adv_mean = float(module_advantages[adv_mask].mean())
-                    adv_std = max(1e-4, float(module_advantages[adv_mask].std()))
-                else:
-                    adv_mean = float(module_advantages.mean())
-                    adv_std = max(1e-4, float(module_advantages.std()))
-                module_advantages = (module_advantages - adv_mean) / adv_std
+                # Drop vf-preds, not needed in loss. Note that in the DefaultPPORLModule,
+                # vf-preds are recomputed with each `forward_train` call anyway to compute
+                # the vf loss.
+                # Standardize advantages (used for more stable and better weighted
+                # policy gradient computations).
+                module_advantages = (module_advantages - module_advantages.mean()) / max(
+                    1e-4, module_advantages.std()
+                )
 
                 # Zero-pad the new computations, if necessary.
                 if module.is_stateful():
@@ -520,38 +353,30 @@ class BatchedGeneralAdvantageEstimation(GeneralAdvantageEstimation):
                         ),
                         axis=0,
                     )
-                    if ret_probs_np is not None:
-                        ret_probs_np = np.stack(
-                            split_and_zero_pad_n_episodes(
-                                ret_probs_np,
-                                episode_lens=episode_lens,
-                                max_seq_len=module.model_config["max_seq_len"],
-                            ),
-                            axis=0,
-                        )
                 batch[module_id][Postprocessing.ADVANTAGES] = module_advantages
                 batch[module_id][Postprocessing.VALUE_TARGETS] = module_value_targets
-                to_convert[module_id] = {
-                    Postprocessing.ADVANTAGES: module_advantages,
-                    Postprocessing.VALUE_TARGETS: module_value_targets,
-                }
-                if ret_probs_np is not None:
-                    batch[module_id][SIMPLEX_TARGETS] = ret_probs_np
-                    to_convert[module_id][SIMPLEX_TARGETS] = ret_probs_np
 
             # Convert all GAE results to tensors.
-            if to_convert:
-                if self._numpy_to_tensor_connector is None:
-                    self._numpy_to_tensor_connector = NumpyToTensor(
-                        as_learner_connector=True, device=device
-                    )
-                tensor_results = self._numpy_to_tensor_connector(
-                    rl_module=rl_module,
-                    batch=to_convert,
-                    episodes=episodes,
+            if self._numpy_to_tensor_connector is None:
+                self._numpy_to_tensor_connector = NumpyToTensor(
+                    as_learner_connector=True, device=device
                 )
-                # Move converted tensors back to `batch`.
-                for mid, module_batch in tensor_results.items():
-                    batch[mid].update(module_batch)
+            tensor_results = self._numpy_to_tensor_connector(
+                rl_module=rl_module,
+                batch={
+                    mid: {
+                        Postprocessing.ADVANTAGES: module_batch[Postprocessing.ADVANTAGES],
+                        Postprocessing.VALUE_TARGETS: (
+                            module_batch[Postprocessing.VALUE_TARGETS]
+                        ),
+                    }
+                    for mid, module_batch in batch.items()
+                    if vf_preds[mid] is not None
+                },
+                episodes=episodes,
+            )
+            # Move converted tensors back to `batch`.
+            for mid, module_batch in tensor_results.items():
+                batch[mid].update(module_batch)
 
             return batch

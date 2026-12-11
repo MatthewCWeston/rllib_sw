@@ -1,0 +1,6 @@
+# The JAX harness runs in its own environment, apart from the RLlib one (requirements.txt at the repo root):
+#   pip install -r jax_harness/requirements.txt
+# This is the GPU build; on a TPU, install jax[tpu] instead.
+jax[cuda12]==0.12.1
+flax==0.12.12
+optax==0.2.9

@@ -82,10 +82,7 @@ class EPPOTorchRLModule(DeterministicTorchModule):
     ) -> TensorType:
         # Used by the learner, to optimize the predicted value distribution
         if embeddings is None:
-            if hasattr(self.encoder, "critic_encoder"):
-                embeddings = self.encoder.critic_encoder(batch)[ENCODER_OUT]
-            else:
-                embeddings = self.encoder(batch)[ENCODER_OUT][CRITIC]
+            embeddings = self.encoder(batch)[ENCODER_OUT]
         vf_out = self.vf(embeddings)
         gamma, logv, log_alpha_minus_one, log_beta = [x.squeeze() for x in vf_out.chunk(4, dim=-1)]
         return gamma, torch.exp(logv), torch.exp(log_alpha_minus_one) + 1, torch.exp(log_beta)

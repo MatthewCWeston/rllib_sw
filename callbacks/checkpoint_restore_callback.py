@@ -54,12 +54,8 @@ class LoadOnAlgoInitCallback(RLlibCallback):
             original_state = copy.deepcopy(m_to_load.state_dict())
             if (self.vf_cold_start):
                 print("COLD STARTING VF")
-                if getattr(m_to_load, "pi", None) is None:
-                    # Standalone SharedCriticModule: all parameters belong to the value function.
-                    original_states[dest_module] = dict(original_state)
-                else:
-                    keys_to_load = [x for x in original_state.keys() if x.startswith('vf') or 'critic' in x]
-                    original_states[dest_module] = {k: original_state[k] for k in keys_to_load}
+                keys_to_load = filter(lambda x: x[:2]=='vf' or x[8:14]=='critic', list(original_state.keys()))
+                original_states[dest_module] = {k: original_state[k] for k in keys_to_load}
             # Cold start: Could edit restore_from_path for cold start; remember that Algorithm has its own override.
             algorithm.restore_from_path(
                 self.ckpt_path,
@@ -73,11 +69,10 @@ class LoadOnAlgoInitCallback(RLlibCallback):
                 ),
             )
             new_state = m_to_load.state_dict()
-            # Build a list of parameters that *weren't* changed (or will be VF-cold-started).
+            # Build a list of parameters that *weren't* changed. Those are our new values.
             if (self.iters_to_warmup_new != -1):
-                cold_keys = set(original_states.get(dest_module, ()))
                 for (on, op), (nn, np) in zip(original_state.items(), new_state.items()):
-                    if (nn in cold_keys or torch.equal(op, np)):
+                    if (torch.equal(op, np)):
                         print(f'{on} unchanged after load. Marked as new.')
                         new_parameters[dest_module].append(nn)
         # Now, set weight on VF to initial values if we're cold-starting them.

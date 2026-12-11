@@ -61,23 +61,20 @@ The aim of this repository is to demonstrate the subtleties of practical reinfor
  python launch_game_MA.py SW_1v1_env --env-config '{"speed": 5.0, "ep_length": 4096, "aug_obs": true, "stochastic_hspace": true}' --ckpt-path <path_to_your_pfsp_checkpoint_here>
  ```
 
-### Improved Recipe (`--carbon-recipe`)
+### Training at scale (`jax_harness/`)
 
-All validated improvements from `carbon_sw` are integrated as opt-in flags (preserving `master` defaults and checkpoint compatibility) and bundled under `--carbon-recipe`: deterministic physics-scale normalization, Keplerian/lead-aim/CPA/hyperspace features (`physics_obs=True`), and the tight active-missile observation buffer (`compact_missile_buffer=True`, derived from missile lifetime & reload cadence) live cleanly in `SW_1v1_env` (`environments/physics_features.py`), while the 2L Pre-LN SwiGLU Transformer, entity+cross readout, Joint-24 action head, Shared Pi-Equivariant 4-Simplex Critic, fixed PPO recipe (`num_epochs=2`, `lambda=0.80`), and draw-aware PFSP/Nash-PSRO league can be enabled together via `--carbon-recipe` — no single-player curriculum required:
+The strongest agents need about four billion decision steps of training, far more than RLlib's env runners can deliver in reasonable time. `jax_harness/` reimplements `SW_1v1_env` and PPO in [JAX](https://github.com/jax-ml/jax), so that the games, the opponents and the learner all run on one accelerator: the campaign below takes about 12 hours on an RTX 4090. Its actor is the transformer of `classes/attention_encoder.py`, reading the physics features of `environments/physics_features.py`, so harness checkpoints export to RLlib modules that play in `SW_1v1_env`. There, the agent it produced scores about 90% against the `pfsp` agent, both from classic starts and from random orbits.
 
-**1. Direct 1v1 Self-Play + Draw-Aware Hybrid PFSP from scratch (recommended for modest compute budgets):**
+The harness has its own requirements (`pip install -r jax_harness/requirements.txt`, best in a separate environment). `run_campaign` runs the stages below in turn, and picks up where it left off if interrupted:
+1. **Phase 1** (`train_ppo`): three agents train from scratch for 100M steps each, in self-play and against their own snapshots (PFSP), with different settings: two of them also play scripted bots.
+2. **Wave 1** (`train_league`): a league in the style of [AlphaStar](https://www.nature.com/articles/s41586-019-1724-z), seeded with the Phase 1 agents. Two main agents and four exploiters train against each other and against a pool of snapshots, picked by PFSP and by their weights in the pool's Nash equilibrium. All six share one critic, which predicts the outcome of a game from both players' observations and identities.
+3. **Red team** (`gauntlet`, `redteam`): round robins pick the best agents of Wave 1, and eight exploiters train against them.
+4. **Wave 2**: a second league, seeded with the best of Wave 1, with the red team's exploiters in its pool.
+5. **Selection**: round robins between Wave 2's snapshots pick the final agent by Elo and worst-case score.
 ```
-python run_training_MA.py --carbon-recipe --batch-size 49152 --minibatch-size 2048 --critic-batch-size 2048 --stop-iters 2000 --num-env-runners 40 --envs-per-env-runner 8 --steps-to-clone 20 --checkpoint-freq 100 --checkpoint-at-end
-```
-
-**2. Full AlphaStar / Nash-PSRO Multi-Main + 4-Specialist-Exploiter League (with Shared Pi-Equivariant 4-Simplex Critic & Scripted Anchor Bots):**
-```
-python run_training_MA.py --carbon-recipe --league --anchor-bots --batch-size 61440 --minibatch-size 2048 --critic-batch-size 2048 --stop-iters 4000 --num-env-runners 40 --envs-per-env-runner 8 --steps-to-clone 50 --checkpoint-freq 100 --checkpoint-at-end --restore-checkpoint <optional_stage1_checkpoint>
-```
-
-**3. Evaluate `--carbon-recipe` checkpoints (Draw-Aware Bradley-Terry + Nash Equilibrium + Worst-Case H2H):**
-```
-python -m agent_comparison.BradleyTerry_rllib --carbon-recipe --env-config '{"speed": 5.0, "ep_length": 4096, "aug_obs": true, "stochastic_hspace": true}' --envs-per-env-runner 4 --evaluation-duration 1000 --eval-batch-size 200 --evaluation-num-env-runners 40 --agent-folder <folder_containing_agent_checkpoints_here>
+python -m jax_harness.run_campaign --out-dir runs
+python -m jax_harness.export_rllib runs/final_agent.pkl runs/final_agent  # In the RLlib environment
+python launch_game_MA.py SW_1v1_env --env-config '{"speed": 5.0, "stochastic_hspace": true, "physics_obs": true}' --ckpt-path runs/final_agent
 ```
  
  ## Some things I learned that worked

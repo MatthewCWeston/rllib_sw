@@ -30,14 +30,13 @@ class RenderCallback(RLlibCallback):
         rl_module,
         **kwargs,
     ) -> None:
-        target_worker = 1 if env_runner.config.num_env_runners > 0 else 0
         if ((self.sample_number%self.render_every != 0) or 
-            (env_runner.worker_index != target_worker) or 
+            (env_runner.worker_index != 1) or 
             ((episode.id_ != self.recorded_episode) and (self.recorded_episode is not None))):
             return # Only the first episode on the first runner
-        # If we have a vector env, render the matching sub-env for this episode.
+        # If we have a vector env, only render the sub-env at index 0.
         if isinstance(env.unwrapped, (gym.vector.VectorEnv, VectorMultiAgentEnv)):
-            image = env.unwrapped.envs[env_index].render()
+            image = env.unwrapped.envs[0].render()
         # Render the gym.Env.
         else:
             image = env.unwrapped.render()
@@ -70,9 +69,8 @@ class RenderCallback(RLlibCallback):
         rl_module,
         **kwargs,
     ) -> None:
-        target_worker = 1 if env_runner.config.num_env_runners > 0 else 0
         if ((self.sample_number%self.render_every != 0) or  # No video this epoch
-            (env_runner.worker_index != target_worker) or   # We only want a single worker
+            (env_runner.worker_index != 1) or               # We only want a single worker
             (self.recorded_episode is None) or              # Can't log a video we don't have
             (episode.id_ != self.recorded_episode)):        # Can't log an episode we haven't recorded
             return # Only the first episode on the first runner

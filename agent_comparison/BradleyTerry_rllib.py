@@ -27,10 +27,8 @@ from ray.rllib.utils.metrics import (
 )
 
 from agent_comparison.print_score_table import print_score_table
-from classes.attention_encoder import AttentionPPOCatalog, DeterministicTorchModule, ENTITY_POOL
+from classes.attention_encoder import AttentionPPOCatalog
 from classes.hash_episode import hash_episode
-from classes.scripted_bots import SCRIPTED_BOT_PREFIX
-from classes.shared_critic import SHARED_CRITIC_ID
 from callbacks.checkpoint_restore_callback import LoadOnAlgoInitCallback
 
 from environments.SW_1v1_env import SW_1v1_env
@@ -69,47 +67,24 @@ def get_win_counts(algorithm, module_list):
                 algorithm.metrics.log_value(("WIN_COUNTS", a1, a2), 0, reduce="lifetime_sum")
     return wcs
     
-def get_BT_skill(module_list, wins, max_iter=2000, tol=1e-9, laplace_prior=0.25): # Returns a name -> skill dictionary
-    """MM algorithm for Bradley-Terry ratings with Laplace smoothing (handles draws & undefeated agents cleanly)."""
+def get_BT_skill(module_list, wins, max_iter=1000, tol=1e-8): # Returns a name -> skill dictionary
     n = len(module_list)
-    if n == 0:
-        return {}
-    if n == 1:
-        return {module_list[0]: 1.0}
-    w = np.asarray(wins, dtype=np.float64) + laplace_prior * (1.0 - np.eye(n))
-    skill = np.ones(n, dtype=np.float64)
+    skill = np.ones(n)
     for i in range(max_iter):
         prev_skill = skill.copy()
-        for ix in range(n):
-            num = 0.0
-            denom = 1e-12
+        for ix in range(n): # Calculate skill for each module
+            num, denom = 0, 1e-6
             for ox in range(n):
-                if ix == ox:
-                    continue
-                num += w[ix, ox]
-                denom += (w[ix, ox] + w[ox, ix]) / (skill[ix] + skill[ox])
-            skill[ix] = num / denom
-        skill /= np.exp(np.mean(np.log(np.maximum(skill, 1e-12))))
-        if np.linalg.norm(skill - prev_skill, ord=1) < tol:
+                st = skill[ox] + skill[ix] + 1e-6 # total skill
+                num += wins[ix][ox] * skill[ox] / st # wins * opp_skill / skill_total
+                denom += wins[ox][ix] / st # losses / skill_total
+            skill[ix] = num / (denom+1e-6)
+        skill /= skill[skill!=0].prod()**(1/n) # Normalize
+        delta = np.linalg.norm(skill - prev_skill, ord=1)
+        if delta < tol: # Check convergence
             print(f"Converged in {i+1} iterations.")
-            return {a: float(s) for a, s in zip(module_list, skill)}
-    return {a: float(s) for a, s in zip(module_list, skill)}
-
-
-def compute_nash_meta(payoff_matrix: np.ndarray, iters: int = 4000, lr: float = 0.05) -> np.ndarray:
-    """Multiplicative-weights Nash equilibrium meta-strategy for a symmetric zero-sum payoff matrix."""
-    n = payoff_matrix.shape[0]
-    if n == 0:
-        return np.array([], dtype=np.float64)
-    p = np.ones(n, dtype=np.float64) / n
-    p_avg = np.zeros(n, dtype=np.float64)
-    for _ in range(iters):
-        u = payoff_matrix @ p
-        u = u - np.max(u)
-        p = p * np.exp(lr * u)
-        p /= np.sum(p)
-        p_avg += p
-    return p_avg / iters
+            return {a: s for a, s in zip(module_list, skill)}
+    return {a: s for a, s in zip(module_list, skill)}
 
 def elo_eval_fn(
     algorithm: Algorithm,
@@ -145,32 +120,19 @@ def elo_eval_fn(
         rewards = episode.get_rewards()
         agents = list(rewards.keys())
         assert len(agents)==2
-        m0 = episode.module_for(agents[0])
-        m1 = episode.module_for(agents[1])
         score_diff = np.sum(rewards[agents[0]]) - np.sum(rewards[agents[1]])
-        if score_diff == 0:
-            # Count draws as 0.5 credit to each player (draw-aware BT & Nash)
-            new_wins[m0][m1] += 0.5
-            new_wins[m1][m0] += 0.5
-        elif score_diff > 0:
-            new_wins[m0][m1] += 1.0
-        else:
-            new_wins[m1][m0] += 1.0
+        if (score_diff==0):
+            continue # draw
+        winner = 0 if score_diff > 0 else 1
+        w_module = episode.module_for(agents[winner])
+        l_module = episode.module_for(agents[(winner+1)%2])
+        new_wins[w_module][l_module] += 1
     for a1, wd in new_wins.items(): # Update metrics
         for a2, c in wd.items():
             algorithm.metrics.log_value(("WIN_COUNTS", a1, a2), c, reduce="lifetime_sum")
-    wcs = get_win_counts(algorithm, module_list) # Load updated score-wins into a matrix
+    wcs = get_win_counts(algorithm, module_list) # Load updated WRs into a dict
     skills = get_BT_skill(module_list, wcs)
     print_score_table(skills)
-    # Also compute & print game-theoretic Nash equilibrium meta-strategy and worst-case H2H floor
-    totals = wcs + wcs.T
-    payoff = np.where(totals > 0, (wcs - wcs.T) / np.maximum(totals, 1e-12), 0.0)
-    nash = compute_nash_meta(payoff)
-    print("Nash Equilibrium Weights & Worst-Case H2H Floor:")
-    for idx, nm in enumerate(module_list):
-        others = [wcs[idx, j] / totals[idx, j] for j in range(len(module_list)) if j != idx and totals[idx, j] > 0]
-        worst = min(others) if others else 0.5
-        print(f"  {nm:24s}: Nash={nash[idx]*100:5.1f}% | Worst-H2H={worst*100:5.1f}%")
     for k, v in skills.items():
         algorithm.metrics.log_value(("BradleyTerry", k), v, reduce="item")
     return eval_results, env_steps, agent_steps
@@ -187,7 +149,6 @@ if __name__ == '__main__':
     )
     # Env 
     parser.add_argument("--env-config", type=json.loads, default={})
-    parser.add_argument("--carbon-recipe", action="store_true", help="Match architecture for checkpoints trained with --carbon-recipe")
     # Architecture should match that of the base agent
     parser.add_argument("--attn-dim", type=int, default=128) # Encoder dimensionality
     parser.add_argument("--attn-ff-dim", type=int, default=2048) # Feedforward component of attention layers
@@ -204,14 +165,6 @@ if __name__ == '__main__':
     parser.add_argument("--envs-per-env-runner", type=int, default=4)
 
     args = parser.parse_args()
-
-    if args.carbon_recipe:
-        args.env_config.setdefault("speed", 5.0)
-        args.env_config.setdefault("ep_length", 4096)
-        args.env_config.setdefault("aug_obs", True)
-        args.env_config.setdefault("physics_obs", True)
-        args.env_config.setdefault("compact_missile_buffer", True)
-        args.env_config.setdefault("stochastic_hspace", True)
 
     target_env = SW_1v1_env
     register_env("env", lambda cfg: target_env(cfg))
@@ -239,10 +192,7 @@ if __name__ == '__main__':
     specs = {}
 
     lrelu_override = args.activation_fn=="leakyrelu"
-    checkpoint_list = [
-        f for f in Path(args.agent_folder).iterdir()
-        if f.is_dir() and f.name not in ('wandb', SHARED_CRITIC_ID) and not f.name.startswith(SCRIPTED_BOT_PREFIX)
-    ]
+    checkpoint_list = [f for f in Path(args.agent_folder).iterdir() if f.is_dir() and f.name != 'wandb']
 
     module_list = [x.name for x in checkpoint_list]
     module_weights = {}
@@ -257,20 +207,11 @@ if __name__ == '__main__':
 
     for checkpoint in checkpoint_list:
         print(f"Restoring checkpoint: {checkpoint.name}")
-        eval_mc = (
-            {
-                "attention_emb_dim": 128, "attn_ff_dim": 512, "attn_layers": 2,
-                "pre_ln": True, "ff_type": "swiglu", "use_embed_mlp": True,
-                "pool_operation": ENTITY_POOL, "cross_readout": True,
-                "residual_head": True, "ortho_init": True, "joint_actions": True,
-                "head_fcnet_hiddens": (256, 256), "head_fcnet_activation": "relu",
-                "override_activation_fn": True, "vf_share_layers": False,
-                "head_fcnet_use_layernorm": True, "full_transformer": False,
-                "recursive": False, "dropout": 0.0, "normalize_observations": False,
-                "shared_critic": True,
-            }
-            if args.carbon_recipe
-            else {
+        specs[checkpoint.name] = RLModuleSpec(
+            catalog_class=AttentionPPOCatalog,
+            observation_space=obs_space,
+            action_space=act_space,
+            model_config={
                 "attention_emb_dim": args.attn_dim,
                 "attn_ff_dim": args.attn_ff_dim,
                 "head_fcnet_hiddens": tuple(args.fcnet),
@@ -283,14 +224,7 @@ if __name__ == '__main__':
                 "recursive": False,
                 "dropout": args.dropout,
                 "normalize_observations": True, # Defaults to 1x everything, if didn't use during training
-            }
-        )
-        specs[checkpoint.name] = RLModuleSpec(
-            catalog_class=AttentionPPOCatalog,
-            module_class=DeterministicTorchModule if args.carbon_recipe else None,
-            observation_space=obs_space,
-            action_space=act_space,
-            model_config=eval_mc,
+            },
         )
         # Callback to load the respective checkpoint into this module on startup
         if os.path.isdir(os.path.join(checkpoint, 'learner_group')): # Get main policy from each checkpoint

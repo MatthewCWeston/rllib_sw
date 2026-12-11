@@ -25,3 +25,6 @@ HYPERSPACE_RECHARGE = 224 # Time for hyperspace to recharge after activation (12
 HYPERSPACE_REENTRY = 96 # Time after re-entering (5 seconds)
 
 S_HSPACE_MAXSPEED = 1/131072 * 256 * WRAP_BOUND * 2 # Maximum speed when leaving hyperspace, when stochastic hyperspace is enabled
+
+# A ship fires at most once every MISSILE_RELOAD_TIME + 1 ticks, so at most this many of its missiles are alive at once.
+MAX_ACTIVE_MISSILES = int(np.ceil(MISSILE_LIFE / (MISSILE_RELOAD_TIME + 1))) # 6

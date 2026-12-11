@@ -1,6 +1,5 @@
 import os
 import torch
-from torch.distributions import Categorical
 
 from ray.rllib.core.rl_module.rl_module import RLModule
 from ray.rllib.core.columns import Columns
@@ -24,41 +23,20 @@ def obs_to_tensor(obs):
         return r
     else:
         obs = torch.tensor(obs)
-        if obs.is_floating_point():
-            obs = obs.float().unsqueeze(0) # for non-Discrete observations
+        if (obs.dtype is torch.float64):
+          obs = obs.float().unsqueeze(0) # for non-Discrete observations
         return obs
 
-def query_model(agent, obs, action_space):
-    # Model expects a vector instead of a dictionary
-    obs = obs_to_tensor(obs)
-    input_dict = {Columns.OBS: obs}
-    action_shape = tuple(int(x) for x in action_space.nvec)
+def query_model(agent, obs):
+    input_dict = {Columns.OBS: obs_to_tensor(obs)}
     module_out = agent.forward_inference(input_dict)
-    a = module_out['action_dist_inputs'][0]
-    joint_dim = 1
-    for ax in action_shape:
-        joint_dim *= ax
-    if a.shape[0] == joint_dim:
-        # Joint-24 Categorical head over MultiDiscrete([2, 3, 2, 2])
-        idx = Categorical(logits=a).sample().item()
-        actions = []
-        for ax in reversed(action_shape):
-            actions.append(idx % ax)
-            idx //= ax
-        return list(reversed(actions))
-    p = 0
-    actions = []
-    for ax in action_shape:
-        a_logits = a[p:p+ax]
-        probs = torch.nn.Softmax(dim=0)(a_logits)
-        action = Categorical(probs).sample()
-        actions.append(action.item())
-        p += ax
-    return actions
+    action_dist = agent.get_inference_action_dist_cls().from_logits(module_out[Columns.ACTION_DIST_INPUTS])
+    return action_dist.sample()[0].tolist()
     
 def query_value(agent, obs, env):
-    if getattr(agent, "vf", None) is None:
-        return 0.0  # Shared-critic actor modules omit a local value head
+    if (agent.vf is None): # Agents trained with a shared critic have no value function of their own
+        return float('nan')
     input_dict = {Columns.OBS: obs_to_tensor(obs)}
+    #
     module_out = agent.compute_values(input_dict)
     return module_out.item()

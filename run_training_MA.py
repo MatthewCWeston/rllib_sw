@@ -1,6 +1,5 @@
 import os
 import sys
-import zlib
 import importlib.util
 import json
 import torch
@@ -33,35 +32,13 @@ from ray.rllib.utils.metrics import (
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
 )
 
-from classes.attention_encoder import (
-    AttentionPPOCatalog,
-    DeterministicTorchModule,
-    MEAN_POOL,
-    MAX_POOL,
-    CLS_TOKEN,
-    ENTITY_POOL,
-)
+from classes.attention_encoder import AttentionPPOCatalog, DeterministicTorchModule
 from classes.shared_critic import SharedCriticModule, SHARED_CRITIC_ID
-from classes.scripted_bots import ScriptedBotRLModule, SCRIPTED_BOT_NAMES
 from classes.run_tune_training import run_tune_training
 from classes.batched_critic_ppo import BatchedCriticPPOLearner
 from classes.hash_episode import hash_episode
 from callbacks.checkpoint_restore_callback import LoadOnAlgoInitCallback
-from callbacks.pfsp_callback import (
-    MAIN_MODULE,
-    MAIN_MODULE_2,
-    MAIN_EXPLOITER,
-    EXP_PERSIST,
-    EXP_CLASSIC,
-    EXP_RESET,
-    EXP_LEAGUE,
-    APFSP_MODULES,
-    LEAGUE_MODULES,
-    MAX_OPPONENTS,
-    PFSPCallback,
-    create_atm_fn,
-    get_learning_agent,
-)
+from callbacks.pfsp_callback import MAIN_MODULE, MAIN_EXPLOITER, MAX_OPPONENTS
 
 from environments.SW_1v1_env import SW_1v1_env
 
@@ -118,173 +95,13 @@ parser.add_argument("--gpus-per-learner", type=float, default=1.0) # Remainder w
 parser.add_argument("--cpus-per-env-runner", type=float, default=1.0)
 parser.add_argument("--envs-per-env-runner", type=int, default=4)
 parser.add_argument("--remote-worker-envs", action='store_true')
-# Optional carbon_sw improvements (opt-in individually or together via --carbon-recipe)
-parser.add_argument("--carbon-recipe", action="store_true", help="Enable all validated carbon_sw improvements")
-parser.add_argument("--attn-layers", type=int, default=1)
-parser.add_argument("--critic-layers", type=int, default=None)
-parser.add_argument("--critic-ff-dim", type=int, default=None)
-parser.add_argument("--pre-ln", action="store_true")
-parser.add_argument("--ff-type", type=str, choices=["gelu", "swiglu"], default="gelu")
-parser.add_argument("--use-embed-mlp", action="store_true")
-parser.add_argument("--pool-operation", type=str, choices=[MEAN_POOL, MAX_POOL, CLS_TOKEN, ENTITY_POOL], default=MEAN_POOL)
-parser.add_argument("--cross-readout", action="store_true")
-parser.add_argument("--residual-head", action="store_true")
-parser.add_argument("--ortho-init", action="store_true")
-parser.add_argument("--joint-actions", action="store_true")
-parser.add_argument("--num-epochs", type=int, default=None, help="PPO epochs per batch (RLlib defaults to 30; 2 in --carbon-recipe)")
-parser.add_argument("--exp-lr", type=float, default=None, help="Optional separate LR for exploiters")
-parser.add_argument("--lr-min-ratio", type=float, default=None, help="Cosine LR decay floor ratio (e.g. 0.35)")
-parser.add_argument("--adamw", action="store_true")
-parser.add_argument("--weight-decay", type=float, default=1e-4)
-parser.add_argument("--clip-param", type=float, default=0.3)
-parser.add_argument("--ent-coef", type=float, default=0.0)
-parser.add_argument("--ent-coef-end", type=float, default=None)
-parser.add_argument("--exp-ent-coef", type=float, default=None)
-parser.add_argument("--vf-warmup-on-reset", type=int, default=0)
-parser.add_argument("--league", action="store_true", help="Full Multi-Main + 4-Specialist-Exploiter league")
-parser.add_argument("--anchor-bots", action="store_true", help="Include scripted anchor bots (sniper/rusher/dodger)")
-parser.add_argument("--pfsp-mode", choices=["hybrid", "draw_aware", "legacy_win_only"], default="legacy_win_only")
-parser.add_argument("--critic-time-frac", action="store_true", help="Augment critic with episode time-fraction features")
-parser.add_argument("--simplex-critic", action="store_true", help="Shared Pi-equivariant 4-simplex critic + unified agent ID")
-parser.add_argument("--exp-draw-reward", type=float, default=-0.20)
-parser.add_argument("--exp-step-cost", type=float, default=2e-4)
 
 args = parser.parse_args()
-
-# Apply validated carbon_sw defaults under --carbon-recipe while respecting explicit CLI overrides
-if args.carbon_recipe:
-    _cli = {a.split("=")[0] for a in sys.argv[1:] if a.startswith("--")}
-    def _set_default(attr, flag, val):
-        if flag not in _cli:
-            setattr(args, attr, val)
-
-    args.pre_ln = True
-    _set_default("ff_type", "--ff-type", "swiglu")
-    args.use_embed_mlp = True
-    _set_default("pool_operation", "--pool-operation", ENTITY_POOL)
-    args.cross_readout = True
-    args.residual_head = True
-    args.ortho_init = True
-    args.joint_actions = True
-    _set_default("dropout", "--dropout", 0.0)
-    args.use_layernorm = True
-    _set_default("activation_fn", "--activation-fn", "leakyrelu")
-    _set_default("attn_dim", "--attn-dim", 128)
-    _set_default("attn_layers", "--attn-layers", 2)
-    _set_default("attn_ff_dim", "--attn-ff-dim", 512)
-    _set_default("critic_layers", "--critic-layers", 2)
-    _set_default("critic_ff_dim", "--critic-ff-dim", 384)
-    args.adamw = True
-    _set_default("num_epochs", "--num-epochs", 2)
-    _set_default("gamma", "--gamma", 0.998)
-    _set_default("lambda_", "--lambda_", 0.80)
-    _set_default("grad_clip", "--grad-clip", 0.5)
-    args.identity_aug = True
-    args.critic_time_frac = True
-    args.shared_critic = True
-    args.vf_symmetry = True
-    args.simplex_critic = True
-    _set_default("pfsp_mode", "--pfsp-mode", "hybrid")
-    if args.league:
-        _set_default("lr", "--lr", 6e-5)
-        _set_default("exp_lr", "--exp-lr", 1.2e-4)
-        _set_default("lr_min_ratio", "--lr-min-ratio", 0.35)
-        _set_default("clip_param", "--clip-param", 0.15)
-        _set_default("ent_coef", "--ent-coef", 0.0008)
-        _set_default("ent_coef_end", "--ent-coef-end", 0.00035)
-        _set_default("exp_ent_coef", "--exp-ent-coef", 0.0007)
-    else:
-        args.pfsp = True
-        _set_default("lr", "--lr", 3e-4)
-        _set_default("lr_min_ratio", "--lr-min-ratio", 0.15)
-        _set_default("clip_param", "--clip-param", 0.2)
-        _set_default("ent_coef", "--ent-coef", 0.004)
-        _set_default("ent_coef_end", "--ent-coef-end", 0.0008)
-    args.env_config.setdefault("speed", 5.0)
-    args.env_config.setdefault("ep_length", 4096)
-    args.env_config.setdefault("aug_obs", True)
-    args.env_config.setdefault("physics_obs", True)
-    args.env_config.setdefault("compact_missile_buffer", True)
-    args.env_config.setdefault("stochastic_hspace", True)
-    args.env_config.setdefault("random_orbit_prob", 0.60)
-    args.env_config.setdefault("asymmetric_res_prob", 0.15)
-    args.env_config.setdefault("allow_early_ammo_trunc", "random_orbit_only")
-    args.env_config.setdefault("terminate_on_draw", True)
-elif args.simplex_critic:
-    args.critic_time_frac = True
 
 target_env = SW_1v1_env
 register_env("env", lambda cfg: target_env(cfg))
 # Configure run
 callbacks = []
-total_train_steps = int(args.stop_iters) * int(args.batch_size)
-
-module_ent_coeffs, module_lrs, module_reward_shaping = {}, {}, {}
-if args.ent_coef_end is not None and args.ent_coef_end != args.ent_coef:
-    main_ent_sched = [[0, float(args.ent_coef)], [max(total_train_steps, 1), float(args.ent_coef_end)]]
-else:
-    main_ent_sched = float(args.ent_coef)
-
-if args.league:
-    learning_modules = list(LEAGUE_MODULES)
-    for m in (MAIN_MODULE, MAIN_MODULE_2):
-        module_ent_coeffs[m] = main_ent_sched
-        module_reward_shaping[m] = (0.0, 0.0)
-    module_reward_shaping[EXP_PERSIST] = (args.exp_draw_reward, args.exp_step_cost)
-    module_reward_shaping[EXP_CLASSIC] = (-0.15, 1.5e-4)
-    module_reward_shaping[EXP_RESET] = (0.0, 0.0)
-    module_reward_shaping[EXP_LEAGUE] = (-0.10, 1e-4)
-    for em in (EXP_PERSIST, EXP_CLASSIC, EXP_RESET, EXP_LEAGUE):
-        if args.exp_lr is not None:
-            module_lrs[em] = float(args.exp_lr)
-        if args.exp_ent_coef is not None:
-            module_ent_coeffs[em] = float(args.exp_ent_coef)
-elif args.apfsp:
-    learning_modules = list(APFSP_MODULES)
-    module_ent_coeffs[MAIN_MODULE] = main_ent_sched
-    module_reward_shaping[MAIN_MODULE] = (0.0, 0.0)
-    if args.simplex_critic:
-        module_reward_shaping[MAIN_EXPLOITER] = (args.exp_draw_reward, args.exp_step_cost)
-    if args.exp_lr is not None:
-        module_lrs[MAIN_EXPLOITER] = float(args.exp_lr)
-    if args.exp_ent_coef is not None:
-        module_ent_coeffs[MAIN_EXPLOITER] = float(args.exp_ent_coef)
-else:
-    learning_modules = [MAIN_MODULE]
-    module_ent_coeffs[MAIN_MODULE] = main_ent_sched
-    module_reward_shaping[MAIN_MODULE] = (0.0, 0.0)
-
-if args.shared_critic and args.simplex_critic:
-    module_lrs[SHARED_CRITIC_ID] = max(float(args.lr) * 1.5, 6e-5)
-
-train_kwargs = dict(
-    train_batch_size=args.batch_size,
-    minibatch_size=args.minibatch_size,
-    gamma=args.gamma,
-    lr=args.lr,
-    clip_param=args.clip_param,
-    vf_clip_param=float(args.vf_clip),
-    entropy_coeff=main_ent_sched,
-    use_kl_loss=False,  # From hyperparameter search
-    lambda_=args.lambda_,
-    learner_class=BatchedCriticPPOLearner,
-    learner_config_dict={
-        'critic_batch_size': args.critic_batch_size, # Just to avoid OOM; not a hyperparameter
-        'vf_cold_start': args.vf_cold_start, # Pre-train the value function for K minibatches
-        'use_adamw': args.adamw,
-        'weight_decay': args.weight_decay,
-        'adam_eps': 1e-5,
-        'lr_min_ratio': args.lr_min_ratio,
-        'lr_decay_steps': total_train_steps,
-        'module_lrs': module_lrs,
-        'module_ent_coeffs': module_ent_coeffs,
-        'module_reward_shaping': module_reward_shaping,
-    },
-    grad_clip=args.grad_clip if hasattr(args, 'grad_clip') else None,
-    grad_clip_by="global_norm",
-)
-if args.num_epochs is not None:
-    train_kwargs["num_epochs"] = args.num_epochs
 
 config = (
     PPOConfig()
@@ -292,13 +109,28 @@ config = (
         env="env",
         env_config=args.env_config,
     )
-    .training(**train_kwargs)
+    .training(
+        train_batch_size=args.batch_size,
+        minibatch_size=args.minibatch_size,
+        gamma=args.gamma,
+        lr=args.lr,
+        vf_clip_param=float(args.vf_clip),
+        use_kl_loss=False,  # From hyperparameter search
+        lambda_=args.lambda_,
+        learner_class=BatchedCriticPPOLearner,
+        learner_config_dict={
+            'critic_batch_size': args.critic_batch_size, # Just to avoid OOM; not a hyperparameter
+            'vf_cold_start': args.vf_cold_start, # Pre-train the value function for K minibatches
+        },
+        grad_clip=args.grad_clip if hasattr(args, 'grad_clip') else None,
+        grad_clip_by="global_norm",
+    )
     .learners(
         num_gpus_per_learner=args.gpus_per_learner,
     )
     .env_runners(
         num_cpus_per_env_runner=args.cpus_per_env_runner,
-        num_gpus_per_env_runner=0 if args.num_env_runners==0 else max(0.0, (torch.cuda.device_count() - args.gpus_per_learner) / args.num_env_runners),
+        num_gpus_per_env_runner=0 if args.num_env_runners==0 else (torch.cuda.device_count() - args.gpus_per_learner) / args.num_env_runners,
         num_envs_per_env_runner=args.envs_per_env_runner,
         num_env_runners=args.num_env_runners,
         remote_worker_envs=args.remote_worker_envs,
@@ -312,18 +144,14 @@ act_space = env.action_spaces[agent_id]
 
 # Architecture
 specs = {}
-modules = list(learning_modules)
+modules = [MAIN_MODULE]
+if (args.apfsp):
+    modules.append(MAIN_EXPLOITER)
 
 # Load initial opponents from a folder
 opponents = []
 if (args.opponents_path is not None):
-    from classes.scripted_bots import SCRIPTED_BOT_PREFIX
-    opponents = sorted(
-        f for f in os.listdir(args.opponents_path)
-        if os.path.isdir(os.path.join(args.opponents_path, f))
-        and f not in ("wandb", SHARED_CRITIC_ID)
-        and not f.startswith(SCRIPTED_BOT_PREFIX)
-    )
+    opponents = [f for f in os.listdir(args.opponents_path) if os.path.isdir(os.path.join(args.opponents_path, f))]
     print(f"Loading opponents: {args.opponents_path}; {opponents}")
     for o in opponents:
         callbacks.append(partial(
@@ -332,8 +160,6 @@ if (args.opponents_path is not None):
             module_name=MAIN_MODULE,
             dest_module_names=[o],
         ))
-
-anchor_bots = list(SCRIPTED_BOT_NAMES) if args.anchor_bots else []
 
 if (args.add_v0):
     v0_name = f'{MAIN_MODULE}_v001'
@@ -350,105 +176,63 @@ else:
         return MAIN_MODULE
 
 lrelu_override = args.activation_fn=="leakyrelu"
-base_model_config = {
-    "attention_emb_dim": args.attn_dim,
-    "attn_ff_dim": args.attn_ff_dim,
-    "attn_layers": args.attn_layers,
-    "critic_layers": args.critic_layers,
-    "critic_ff_dim": args.critic_ff_dim,
-    "pre_ln": args.pre_ln,
-    "ff_type": args.ff_type,
-    "use_embed_mlp": args.use_embed_mlp,
-    "pool_operation": args.pool_operation,
-    "cross_readout": args.cross_readout,
-    "residual_head": args.residual_head,
-    "ortho_init": args.ortho_init,
-    "joint_actions": args.joint_actions,
-    "head_fcnet_hiddens": tuple(args.fcnet),
-    "head_fcnet_activation": "relu" if lrelu_override else args.activation_fn,
-    "override_activation_fn": lrelu_override,
-    "vf_share_layers": False,
-    "head_fcnet_use_layernorm": args.use_layernorm,
-    "full_transformer": False,
-    "recursive": False,
-    "dropout": args.dropout,
-    "normalize_observations": args.obs_norm,
-    "shared_critic": args.shared_critic,
-    "critic_head": "simplex4" if args.simplex_critic else "scalar",
-    "unified_agent_id": args.simplex_critic,
-    "use_opp_ego": args.simplex_critic,
-}
 for a in modules + opponents:
     specs[a] = RLModuleSpec(
         catalog_class=AttentionPPOCatalog,
         module_class=DeterministicTorchModule,
         action_space=act_space,
-        model_config=dict(base_model_config),
+        model_config={
+            "attention_emb_dim": args.attn_dim,
+            "attn_ff_dim": args.attn_ff_dim,
+            "head_fcnet_hiddens": tuple(args.fcnet),
+            "head_fcnet_activation": "relu" if lrelu_override else args.activation_fn,
+            "override_activation_fn": lrelu_override,
+            "vf_share_layers": False,
+            "head_fcnet_use_layernorm": args.use_layernorm,
+            "attn_layers": 1,
+            "full_transformer": False,
+            "recursive": False,
+            "dropout": args.dropout,
+            "normalize_observations": args.obs_norm,
+            "shared_critic": args.shared_critic,
+        },
     )
-
-for bot_name in anchor_bots:
-    specs[bot_name] = RLModuleSpec(
-        module_class=ScriptedBotRLModule,
-        action_space=act_space,
-        model_config={"bot_kind": bot_name.replace("bot_", "")},
-    )
-
+        
 # Load policy if applicable.
 if (args.restore_checkpoint):
     print(f"Restoring checkpoint: {args.restore_checkpoint}")
     dest_modules = modules.copy()
-    if args.no_load_main and MAIN_MODULE in dest_modules:
+    if args.no_load_main:
         dest_modules.remove(MAIN_MODULE)
-    shared_ckpt_dir = os.path.join(
-        args.restore_checkpoint, "learner_group", "learner", "rl_module", SHARED_CRITIC_ID
-    )
-    if args.shared_critic and os.path.isdir(shared_ckpt_dir):
-        callbacks.append(partial(
-            LoadOnAlgoInitCallback,
-            ckpt_path=args.restore_checkpoint,
-            module_name=SHARED_CRITIC_ID,
-            dest_module_names=[SHARED_CRITIC_ID],
-            vf_cold_start=args.vf_cold_start and not args.no_vf_reset,
-            iters_to_warmup_new=args.iters_to_warmup_new,
-        ))
-    elif args.shared_critic and not args.simplex_critic:
-        dest_modules.append(SHARED_CRITIC_ID) # Legacy master: load base agent's critic into shared_critic
-    elif args.shared_critic:
-        print(f"No {SHARED_CRITIC_ID} folder in checkpoint; initializing shared simplex4 critic from scratch.")
-    if dest_modules:
-        callbacks.append(partial(
-            LoadOnAlgoInitCallback,
-            ckpt_path=args.restore_checkpoint,
-            module_name=MAIN_MODULE,
-            dest_module_names=dest_modules, # Restore weights into all learning agents
-            vf_cold_start=args.vf_cold_start and not args.no_vf_reset,
-            iters_to_warmup_new=args.iters_to_warmup_new,
-        ))
-
-initial_league = modules + opponents + anchor_bots
+    if args.shared_critic:
+        dest_modules.append(SHARED_CRITIC_ID) # Shared critic loads the base agent's critic
+    callbacks.append(partial(
+        LoadOnAlgoInitCallback,
+        ckpt_path=args.restore_checkpoint,
+        module_name=MAIN_MODULE,
+        dest_module_names=dest_modules, # Restore weights into all learning agents
+        vf_cold_start=args.vf_cold_start and not args.no_vf_reset,
+        iters_to_warmup_new=args.iters_to_warmup_new,
+    ))
+    
 module_name_to_id = None
-if (args.identity_aug or args.shared_critic or args.simplex_critic): # Add a unique identity value to the critic's observations.
+if (args.identity_aug): # Add a unique identity value to the critic's observations.
     from callbacks.augment_critic_with_id import AugmentCriticWithOpponentID
-    _initial_ids = {m: i for i, m in enumerate(initial_league)}
     def module_name_to_id(mname):
-        if mname in _initial_ids:
-            return _initial_ids[mname]
-        if "_s" in mname:
-            suffix = mname.rsplit("_s", 1)[1]
-            if suffix.isdigit():
-                return int(suffix) % MAX_OPPONENTS
-        return zlib.crc32(mname.encode("utf-8")) % MAX_OPPONENTS
+        if (mname in opponents): # Unique indices for preset opponents
+            return MAX_OPPONENTS - 1 - opponents.index(mname)
+        elif (mname == MAIN_MODULE):
+            return 0
+        elif (mname.startswith(MAIN_MODULE)):
+            return int(mname.split('_v')[-1])
+        elif (mname == MAIN_EXPLOITER):
+            return MAX_OPPONENTS - 1 - len(opponents)
+        elif (mname.startswith(MAIN_EXPLOITER)):
+            return MAX_OPPONENTS - 1 - len(opponents) - int(mname.split('_v')[-1])
+        else:
+            raise Exception(f"{mname} ID not defined")
     print("Adding identity augmentation")
-    aug = AugmentCriticWithOpponentID(
-        max_opponents=MAX_OPPONENTS,
-        module_name_to_id=module_name_to_id,
-        shared_critic=args.shared_critic,
-        vf_symmetry=args.vf_symmetry,
-        pair_opp_obs=(args.vf_symmetry or args.simplex_critic),
-        add_time_frac=args.critic_time_frac,
-        env_speed=float(env.repeats * env.speed),
-        ep_length=float(env.maxTime),
-    )
+    aug = AugmentCriticWithOpponentID(max_opponents=MAX_OPPONENTS, module_name_to_id=module_name_to_id, shared_critic=args.shared_critic, vf_symmetry=args.vf_symmetry)
     config.env_runners(env_to_module_connector=lambda env, spaces, device: [aug],)
     if (args.shared_critic): # RLlib wants us to explicitly specify learner-only modules' obs spaces
         specs[SHARED_CRITIC_ID] = RLModuleSpec(
@@ -456,15 +240,14 @@ if (args.identity_aug or args.shared_critic or args.simplex_critic): # Add a uni
             module_class=SharedCriticModule,
             observation_space=aug.recompute_output_observation_space(env.observation_spaces, None)[agent_id],
             action_space=act_space,
-            model_config={**base_model_config, "vf_symmetry": args.vf_symmetry},
+            model_config={**specs[MAIN_MODULE].model_config, "vf_symmetry": args.vf_symmetry},
             learner_only=True,
         )
 
 # Evaluate under a fixed config demonstrating the hardest conditions
-use_league_callback = args.pfsp or args.apfsp or args.league
 if (args.elo_eval): 
     from callbacks.elo_eval import elo_eval_fn
-    assert not use_league_callback # PFSP uses BT instead
+    assert not (args.pfsp or args.apfsp) # PFSP uses BT instead
     checkpoint_path = os.path.join(args.results_path, args.experiment_name, args.trial_name)
     print(f"Using ELO evaluation: {checkpoint_path}")
     config.evaluation(
@@ -474,34 +257,28 @@ if (args.elo_eval):
         evaluation_interval=1,  # How often to evaluate while training
         evaluation_duration=args.evaluation_duration, # Episodes to evaluate (can be 'auto' when parallel)
     )
-elif use_league_callback:
+elif (args.pfsp or args.apfsp):
+    from callbacks.pfsp_callback import PFSPCallback, create_atm_fn, APFSP_MODULES, get_learning_agent
     callbacks.append(partial(PFSPCallback,
-                      league_initial=initial_league,
+                      league_initial=modules + opponents,
                       module_name_to_id=module_name_to_id,
                       clone_every=args.steps_to_clone,
-                      id_aug=(args.identity_aug or args.shared_critic or args.simplex_critic),
+                      id_aug=args.identity_aug,
                       warmup=max(0, args.iters_to_warmup_new),
-                      learning_modules=learning_modules,
-                      pfsp_mode=args.pfsp_mode,
-                      vf_warmup_on_reset=0 if (args.shared_critic and args.simplex_critic) else args.vf_warmup_on_reset,
                       ))
-    atm_fn = create_atm_fn(
-        initial_league, None, [],
-        learning_modules=learning_modules,
-        pfsp_mode=args.pfsp_mode,
-    )
-    if use_league_callback:
+    atm_fn = create_atm_fn(modules + opponents, None, [])
+    if (args.apfsp):
         from callbacks.strip_teacher_episodes import FilterTeacherCallback
         callbacks.append(partial(FilterTeacherCallback,
-            policies_to_train=learning_modules,
+            policies_to_train=APFSP_MODULES,
             get_learning_agent=get_learning_agent,
         ))
 
 config.multi_agent(
-    policies=initial_league + ([SHARED_CRITIC_ID] if args.shared_critic else []),
+    policies=modules + ([SHARED_CRITIC_ID] if args.shared_critic else []),
     policy_mapping_fn=atm_fn,
     # Only the learned policy should be trained.
-    policies_to_train=learning_modules + ([SHARED_CRITIC_ID] if args.shared_critic else []),
+    policies_to_train=([MAIN_MODULE] if not args.apfsp else [MAIN_MODULE, MAIN_EXPLOITER]) + ([SHARED_CRITIC_ID] if args.shared_critic else []),
 )
 
 # Learning rate decay

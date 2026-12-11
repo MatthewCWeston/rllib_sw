@@ -10,12 +10,7 @@ from classes.attention_encoder import SELF
 
 from environments.SpaceWar_constants import *
 from environments.SpaceWar_objects import Missile, Ship
-from environments.physics_features import (
-    extract_missile_features_list_np,
-    extract_opp_features_np,
-    extract_self_features_np,
-    physics_feature_dims,
-)
+from environments.physics_features import MISSILE_FEATURES, OPPONENT_FEATURES, SELF_FEATURES, physics_features
 
 class SW_1v1_env(MultiAgentEnv):
     def __init__(self, env_config={}):
@@ -26,24 +21,10 @@ class SW_1v1_env(MultiAgentEnv):
         self.size = env_config.get('render_size', DEFAULT_RENDER_SIZE)
         self.egocentric = env_config.get('egocentric', True)
         self.augment_obs = env_config.get('aug_obs', self.egocentric)
-        # Opt-in deterministically scaled Keplerian/lead-aim/CPA/hyperspace features (preserves master defaults)
-        self.physics_obs = env_config.get('physics_obs', False)
-        self.hs_reentry_fix = env_config.get('hs_reentry_fix', True)
-        self.compact_missile_buffer = env_config.get('compact_missile_buffer', self.physics_obs)
+        self.physics_obs = env_config.get('physics_obs', False) # Observe physics features computed from augmented observations
         self.random_orbit_prob = env_config.get('random_orbit_prob', 0.0) # For 'curriculum' training
-        self.asymmetric_res_prob = env_config.get('asymmetric_res_prob', 0.0) # Independent per-ship resource sampling
-        # Controls zero-ammo early truncation:
-        #   None (default): legacy master behavior (enabled iff random_orbit_prob > 0)
-        #   "random_orbit_only": enabled only on random-orbit starts so Classic starts practice post-ammo survival
-        #   bool: explicitly force True or False on every episode
-        self.allow_early_ammo_trunc = env_config.get('allow_early_ammo_trunc', None)
-        # When True, time-limit / zero-ammo draws end as terminated=True (not truncated=True) so RLlib GAE
-        # does not bootstrap V(s_{t+1}) past a finite-horizon game-ending draw.
-        self.terminate_on_draw = env_config.get('terminate_on_draw', False)
-        self._is_random_orbit = False
-        self.next_random_orbit_prob = None
         assert (self.egocentric==True or self.augment_obs==False), "Augmentated observations supported for ego. obs. only"
-        assert (self.augment_obs==True or self.physics_obs==False), "physics_obs requires aug_obs=True"
+        assert (self.augment_obs==True or self.physics_obs==False), "Physics features are computed from augmented observations"
         # Traditional (stochastic) hyperspace behavior
         self.stochastic_hspace = env_config.get('stochastic_hspace', False)
         self.metadata['render_modes'].append('rgb_array')
@@ -51,31 +32,21 @@ class SW_1v1_env(MultiAgentEnv):
         # nop/thrust, nop/left/right, npo/shoot
         self.action_spaces = {i: MultiDiscrete([2,3,2,2]) for i in range(2)}
         # Observation spaces; fixed and variable
-        if self.compact_missile_buffer:
-            # Tight active-missile buffer derived dynamically from missile lifetime & reload cadence
-            ticks_alive = int(np.ceil(MISSILE_LIFE / self.speed))
-            ticks_between_shots = int(np.ceil(MISSILE_RELOAD_TIME / self.speed)) + 1
-            self.max_active_missiles = min(NUM_MISSILES, int(np.ceil(ticks_alive / ticks_between_shots)))
-        else:
-            self.max_active_missiles = NUM_MISSILES
-        if self.physics_obs:
-            s_dim, o_dim, m_dim = physics_feature_dims(use_physics=True, hs_reentry_fix=self.hs_reentry_fix)
-            missile_space = Box(-10.0, 10.0, shape=(m_dim,))
-            self.missile_space = RepeatedCustom(missile_space, self.max_active_missiles)
+        missile_space = Box(-1,1,shape=(Missile.REPR_SIZE+Missile.AUG_DIM*self.augment_obs,))
+        self.missile_space = RepeatedCustom(missile_space, NUM_MISSILES)
+        self.observation_spaces = {i: Dict({
+            SELF: Box(-1,1,shape=(Ship.REPR_SIZE+Ship.ALL_AUG_DIM*self.augment_obs,)), 
+            "opponent": Box(-1,1,shape=(Ship.REPR_SIZE+Ship.OTHER_AUG_DIM*self.augment_obs,)),
+            "missiles_friendly": self.missile_space, # Friendly missiles
+            "missiles_hostile": self.missile_space # Hostile missiles
+        }) for i in range(2)}
+        if (self.physics_obs): # See environments/physics_features.py
+            self.missile_space = RepeatedCustom(Box(-10,10,shape=(MISSILE_FEATURES,)), MAX_ACTIVE_MISSILES)
             self.observation_spaces = {i: Dict({
-                SELF: Box(-10.0, 10.0, shape=(s_dim,)),
-                "opponent": Box(-10.0, 10.0, shape=(o_dim,)),
-                "missiles_friendly": self.missile_space, # Friendly missiles
-                "missiles_hostile": self.missile_space # Hostile missiles
-            }) for i in range(2)}
-        else:
-            missile_space = Box(-1,1,shape=(Missile.REPR_SIZE+Missile.AUG_DIM*self.augment_obs,))
-            self.missile_space = RepeatedCustom(missile_space, self.max_active_missiles)
-            self.observation_spaces = {i: Dict({
-                SELF: Box(-1,1,shape=(Ship.REPR_SIZE+Ship.ALL_AUG_DIM*self.augment_obs,)), 
-                "opponent": Box(-1,1,shape=(Ship.REPR_SIZE+Ship.OTHER_AUG_DIM*self.augment_obs,)),
-                "missiles_friendly": self.missile_space, # Friendly missiles
-                "missiles_hostile": self.missile_space # Hostile missiles
+                SELF: Box(-10,10,shape=(SELF_FEATURES,)),
+                "opponent": Box(-10,10,shape=(OPPONENT_FEATURES,)),
+                "missiles_friendly": self.missile_space,
+                "missiles_hostile": self.missile_space
             }) for i in range(2)}
         self.agents = list(self.observation_spaces.keys())
         
@@ -83,28 +54,19 @@ class SW_1v1_env(MultiAgentEnv):
         obs = {}
         for i in range(2):
             ego = self.playerShips[i] if self.egocentric else None
-            s_raw = self.playerShips[i].get_obs(ego, self.augment_obs)
-            o_raw = self.playerShips[(i+1)%2].get_obs(ego, self.augment_obs)
-            mf_raw = [m.get_obs(ego, self.augment_obs) for m in self.missiles[i]]
-            mh_raw = [m.get_obs(ego, self.augment_obs) for m in self.missiles[(i+1)%2]]
-            if self.physics_obs:
-                s_feat = extract_self_features_np(s_raw, o_raw, use_physics=True, hs_reentry_fix=self.hs_reentry_fix)
-                o_feat = extract_opp_features_np(s_raw, o_raw, use_physics=True, hs_reentry_fix=self.hs_reentry_fix)
-                mf_feat = extract_missile_features_list_np(mf_raw, s_raw, o_raw, use_physics=True)
-                mh_feat = extract_missile_features_list_np(mh_raw, s_raw, o_raw, use_physics=True)
-                obs[i] = {
-                    SELF: s_feat,
-                    "opponent": o_feat,
-                    "missiles_friendly": self.missile_space.encode_obs(mf_feat),
-                    "missiles_hostile": self.missile_space.encode_obs(mh_feat),
-                }
-            else:
-                obs[i] = {
-                    SELF: s_raw,
-                    "opponent": o_raw,
-                    "missiles_friendly": self.missile_space.encode_obs(mf_raw),
-                    "missiles_hostile": self.missile_space.encode_obs(mh_raw),
-                }
+            obs[i] = {
+                SELF: self.playerShips[i].get_obs(ego, self.augment_obs),
+                "opponent": self.playerShips[(i+1)%2].get_obs(ego, self.augment_obs),
+                "missiles_friendly": [m.get_obs(ego, self.augment_obs) for m in self.missiles[(i)%2]],
+                "missiles_hostile": [m.get_obs(ego, self.augment_obs) for m in self.missiles[(i+1)%2]],
+              }
+            if (self.physics_obs):
+                missiles = lambda l: np.array(l, dtype=np.float32).reshape(-1, Missile.REPR_SIZE+Missile.AUG_DIM)
+                s, o, mf, mh = physics_features(np.float32(obs[i][SELF]), np.float32(obs[i]["opponent"]),
+                                                missiles(obs[i]["missiles_friendly"]), missiles(obs[i]["missiles_hostile"]))
+                obs[i] = {SELF: s, "opponent": o, "missiles_friendly": list(mf), "missiles_hostile": list(mh)}
+            for k in ["missiles_friendly", "missiles_hostile"]:
+                obs[i][k] = self.missile_space.encode_obs(obs[i][k])
         for p in [0,1]:
             for k, v in obs[p].items():
                 assert not np.isnan(v).any(), f"NaN in obs {k}"
@@ -149,19 +111,13 @@ class SW_1v1_env(MultiAgentEnv):
             Ship(pos_1, facing_1, vel=vel_1, stochastic_hspace=self.stochastic_hspace),
             Ship(pos_2, facing_2, vel=vel_2, stochastic_hspace=self.stochastic_hspace)
         ]
-        if self.asymmetric_res_prob > 0.0 and self.rng.random() < self.asymmetric_res_prob:
-            for p in self.playerShips:
-                p.stored_missiles = np.ceil(NUM_MISSILES * self.rng.uniform(0.05, 1))
-                p.h_charges = np.ceil(HYPERSPACE_CHARGES * self.rng.uniform(0.05, 1))
-                p.fuel = np.ceil(SHIP_FUEL * self.rng.uniform(0.25, 1))
-        else:
-            stored_missiles = np.ceil(NUM_MISSILES * self.rng.uniform(0.05,1))
-            h_charges = np.ceil(HYPERSPACE_CHARGES * self.rng.uniform(0.05,1))
-            fuel = np.ceil(SHIP_FUEL * self.rng.uniform(0.25,1))
-            for p in self.playerShips:
-                p.stored_missiles = stored_missiles
-                p.h_charges = h_charges
-                p.fuel = fuel
+        stored_missiles = np.ceil(NUM_MISSILES * self.rng.uniform(0.05,1))
+        h_charges = np.ceil(HYPERSPACE_CHARGES * self.rng.uniform(0.05,1))
+        fuel = np.ceil(SHIP_FUEL * self.rng.uniform(0.25,1))
+        for p in self.playerShips:
+            p.stored_missiles = stored_missiles
+            p.h_charges = h_charges
+            p.fuel = fuel
     
     def reset(self, seed=None, options={}):
         if seed is not None:
@@ -172,16 +128,10 @@ class SW_1v1_env(MultiAgentEnv):
         self.time = 0
         self.terminated = False # for rendering purposes
         self.last_acts = [[0,0,0],[0,0,0]]
-        ro_prob = self.next_random_orbit_prob if self.next_random_orbit_prob is not None else self.random_orbit_prob
-        self.next_random_orbit_prob = None
-        if options and 'random_orbit_prob' in options:
-            ro_prob = options['random_orbit_prob']
-        if self.rng.random() < ro_prob:
+        if self.rng.random() < self.random_orbit_prob:
             # Should give agents more diverse experience when training
-            self._is_random_orbit = True
             self.random_orbits()
         else:
-            self._is_random_orbit = False
             self.playerShips = [
                 Ship(np.array([-.5, -.5]) * WRAP_BOUND, 0., stochastic_hspace=self.stochastic_hspace),
                 Ship(np.array([.5, .5]) * WRAP_BOUND, 180., stochastic_hspace=self.stochastic_hspace)
@@ -216,29 +166,12 @@ class SW_1v1_env(MultiAgentEnv):
 
     def step(self, actions):
         self.rewards = {0:0,1:0}
-        if self.allow_early_ammo_trunc is None:
-            can_ammo_trunc = (self.random_orbit_prob > 0)
-        elif self.allow_early_ammo_trunc == "random_orbit_only":
-            can_ammo_trunc = self._is_random_orbit
-        else:
-            can_ammo_trunc = bool(self.allow_early_ammo_trunc)
-        draw_end = False
         for _ in range(self.repeats):
             self.update(actions)
-            # Early stop when both participants run out of ammo, only when enabled for this episode
-            draw_end = (self.time >= self.maxTime) or (
-                can_ammo_trunc
-                and (len(self.missiles[0]) + len(self.missiles[1]) == 0)
-                and (self.playerShips[0].stored_missiles == 0)
-                and (self.playerShips[1].stored_missiles == 0)
-            )
-            if self.terminated or draw_end:
+            # Early stop when both participants run out of ammo, but only when we're already messing with env initialization for training purposes
+            truncated = (self.time >= self.maxTime) or ((len(self.missiles[0]) + len(self.missiles[1]) == 0) and (self.playerShips[0].stored_missiles == 0) and (self.playerShips[1].stored_missiles == 0) and (self.random_orbit_prob > 0))
+            if (self.terminated or truncated):
                 break
-        if draw_end and not self.terminated and self.terminate_on_draw:
-            self.terminated = True
-            truncated = False
-        else:
-            truncated = draw_end and not self.terminated
         return self.get_obs(), self.rewards, {"__all__": self.terminated}, {"__all__": truncated}, {}
         
     def render(self): # Display the environment state

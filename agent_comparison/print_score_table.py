@@ -2,8 +2,6 @@ import numpy as np
 from tabulate import tabulate
 
 def print_score_table(scores):
-  if not scores:
-    return
   sorted_keys, v = sorted([k for k in scores.keys()]), list(scores.values())
   min_elo, max_elo = np.min(v)-1e-6, np.max(v)
   gap = max_elo - min_elo
